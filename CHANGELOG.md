@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### DISC-01.B.3–B.4 candidate (DEC-025)
+- Add isolated dynamic Npcap runtime diagnostics and typed read-only Windows neighbor cache bridge.
+- Record nine approved preview findings and future vector icons/typed protocol responses.
+
 ### DISC-01.B.1–B.2 — network context (DEC-024)
 - Introduce owned Windows adapter snapshots, scoped addresses, read-only OS route queries and bounded session context IDs compatible with HostStore.
 - Record approved B.1–B.6 and cross-track development sequence. No runtime scanner, GUI or Npcap activation yet.

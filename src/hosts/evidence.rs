@@ -12,6 +12,9 @@ pub enum Method {
 pub enum CacheState {
     Reachable,
     Stale,
+    Delay,
+    Probe,
+    Permanent,
     Other,
 }
 

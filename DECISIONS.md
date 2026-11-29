@@ -65,3 +65,7 @@
 Согласование концепции **не разрешает автоматически запускать активные запросы** в производственной сети, объявлять неизвестное устройство подтверждённым PLC, менять код без отдельного плана или публиковать релиз. Сведения из офлайн-файлов — описание *типа*, а не доказательство физического присутствия конкретной единицы оборудования. Все будущие изменения проходят обычный PR и CI.
 
 Связанные документы: [ROADMAP.md](ROADMAP.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DEVICE_DESCRIPTIONS.md](DEVICE_DESCRIPTIONS.md), [INDUSTRY_TRENDS_2026.md](INDUSTRY_TRENDS_2026.md).
+
+## DEC-025 — 2026-11-29 preview findings and B.3–B.4 approval
+
+Maintainer approved all nine ROADMAP findings, one embedded vector icon library without runtime internet, typed protocol responses in D, existing cross-track sequence, and B.3–B.4 under ENG-02. See [ROADMAP.md](ROADMAP.md) and [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md). No scope extension to equipment control; no merge before review.

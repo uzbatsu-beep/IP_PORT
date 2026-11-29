@@ -350,7 +350,7 @@ Separate PRs A–F, Windows-first. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARC
 | Stage | Deliverable | Status |
 |---|---|---|
 | DISC-01.A | Host identity/store, evidence fusion, discovery configuration contracts, tests, IEEE download staging helper | Merged (#31); PR CI passed; runtime integration pending |
-| DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | B.1–B.2 candidate; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md) |
+| DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | B.1–B.2 merged (#33); B.3–B.4 candidate; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md) |
 | DISC-01.C | ICMP, TCP/UDP response evidence, coordinator, modes, scope and cancellation | Planned |
 | DISC-01.D | MAC/PTR/OUI enrichment, IEEE startup/manual/automatic refresh and protocol evidence | Planned |
 | DISC-01.E | Host-aware projection/selection, UI status/filters/inspector and export integration | Planned |
@@ -364,7 +364,7 @@ UI-05.2.B–G and ENG-01.D4 remain open. EXP-02 report improvements are separate
 
 ## Approved cross-track execution sequence (DEC-024)
 
-1. DISC-01.B.1–B.2 adapter and route context (candidate).
+1. DISC-01.B.1–B.2 adapter and route context (merged #33).
 2. DISC-01.B.3–B.4 dynamic Npcap and native neighbor cache.
 3. DISC-01.B.5–B.6 active neighbor discovery and Windows backend QA.
 4. DISC-01.C coordinator, ICMP and TCP/UDP evidence, scope, cancellation and modes.
@@ -374,3 +374,19 @@ UI-05.2.B–G and ENG-01.D4 remain open. EXP-02 report improvements are separate
 8. Windows Preview 3 (new unused tag, exact main CI, explicit release approval), comparative lab tests and DISC-01.F performance acceptance.
 
 Engineering quality remains continuous: ENG-02 candidate + independent PR CI; ENG-01.D4 manual Windows D-01–20 with UDP and P0/P1 closure; C4.3 measured optimization only after D. See [ENGINEERING.md](ENGINEERING.md), [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md), [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARCHITECTURE.md). No claim of completion from this plan. No automatic merge/release.
+
+## Approved Windows preview findings (DEC-025)
+
+| ID | Finding / required outcome | Target |
+|---|---|---|
+| HD-DEF-01 | Discover scoped hosts even with no open ports | DISC-01.B.4–E |
+| HD-DEF-02 | Own local IP MAC from adapter snapshot, never gateway substitution | DISC-01.D |
+| HD-DEF-03 | Typed protocol response, validated text vs binary/HEX, no lossy binary banners | DISC-01.D |
+| GUI-DEF-01 | Single embedded vector icon library, no runtime internet downloads or font-dependent pictograms | UI-05.2.C |
+| GUI-DEF-02 | Exact IP, CIDR and range filtering, retain text search | DISC-01.E |
+| GUI-DEF-03 | Separate host and endpoint row semantics; preserve virtualization | UI-05.2.C |
+| GUI-DEF-04 | Full RU/EN | UI-05.2.E |
+| EXP-DEF-01 | HTML version from actual build | EXP-02 |
+| EXP-DEF-02 | Extended CSV fields | EXP-02 |
+
+All open until verified. User reports (2026-11-29) showed 3 hosts and 13 TCP results in JSON/HTML, two MAC/OUI matches and missing own MAC; GUI filter hid one host. Not a completed Host Discovery acceptance. Sequence DEC-024 unchanged.

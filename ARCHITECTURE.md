@@ -336,3 +336,7 @@ A introduces a pure width policy in `src/ui/layout.rs`: navigation width, bounde
 ## DISC-01.B.1–B.2 — network context foundation (DEC-024)
 
 See [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md). New library under src/discovery with owned adapter/route snapshots and session context IDs. Existing binary adapter selector and profile bind string are unchanged until integration. Windows IP Helper APIs are called outside GUI; route metadata does not constitute active network response. No new dependency, driver, capture or scan activation in B.1–B.2.
+
+## DISC-01.B.3–B.4
+
+[NETWORK_CONTEXT.md](NETWORK_CONTEXT.md): isolated optional Npcap dynamic runtime and read-only native cache, explicit capability check and scoped HostStore bridge. No scanner/GUI wiring or active network probes. Existing pipeline remains unchanged until C/E.
