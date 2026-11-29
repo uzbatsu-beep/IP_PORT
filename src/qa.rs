@@ -43,7 +43,9 @@ fn parse_ip(text: &str) -> Result<ScopedIp, String> {
     let text = text.trim();
     if let Some((address, zone)) = text.split_once('%') {
         let ip: Ipv6Addr = address.parse().map_err(|_| "Invalid IPv6 address")?;
-        let scope_id: u32 = zone.parse().map_err(|_| "Use a numeric IPv6 interface index")?;
+        let scope_id: u32 = zone
+            .parse()
+            .map_err(|_| "Use a numeric IPv6 interface index")?;
         if scope_id == 0 {
             return Err("IPv6 zone must be nonzero".into());
         }
@@ -74,15 +76,30 @@ fn execute(
             if cancel.load(Ordering::Acquire) {
                 return Ok(());
             }
-            emit(tx, format!(
-                "Adapter: {} | key={:?} | IPv4 index={} | IPv6 index={} | MAC={:02X?} | status={} | IP={:?}",
-                adapter.friendly_name, adapter.key, adapter.ipv4_index, adapter.ipv6_index,
-                adapter.physical_address, adapter.oper_status, adapter.addresses
-            ));
+            emit(
+                tx,
+                format!(
+                    "Adapter: {} | key={:?} | IPv4 index={} | IPv6 index={} | MAC={:02X?} | status={} | IP={:?}",
+                    adapter.friendly_name,
+                    adapter.key,
+                    adapter.ipv4_index,
+                    adapter.ipv6_index,
+                    adapter.physical_address,
+                    adapter.oper_status,
+                    adapter.addresses
+                ),
+            );
         }
         match windows::neighbors(&adapters) {
             Ok(cache) => {
-                emit(tx, format!("Neighbor cache: {} rows, {} omitted", cache.observations.len(), cache.omitted));
+                emit(
+                    tx,
+                    format!(
+                        "Neighbor cache: {} rows, {} omitted",
+                        cache.observations.len(),
+                        cache.omitted
+                    ),
+                );
                 for row in cache.observations.iter().take(256) {
                     emit(tx, format!("Cache: {row:?}"));
                 }
@@ -99,7 +116,9 @@ fn execute(
     let mut runtime = NpcapRuntime::load().map_err(|e| format!("Npcap: {e:?}"))?;
     emit(tx, format!("Npcap: {}", runtime.version()));
     if matches!(action, Action::Inspect) {
-        let devices = runtime.devices().map_err(|e| format!("Npcap devices: {e:?}"))?;
+        let devices = runtime
+            .devices()
+            .map_err(|e| format!("Npcap devices: {e:?}"))?;
         emit(tx, format!("Npcap devices: {}", devices.len()));
         for device in devices.iter().take(128) {
             emit(tx, format!("Capture device: {device:?}"));
@@ -133,12 +152,24 @@ fn execute(
         &HashSet::new(),
     )
     .map_err(|e| format!("Scope validation: {e:?}"))?;
-    emit(tx, format!("Explicit target: {:?}, timeout={} ms", destination, input.timeout_ms));
+    emit(
+        tx,
+        format!(
+            "Explicit target: {:?}, timeout={} ms",
+            destination, input.timeout_ms
+        ),
+    );
     let start = Instant::now();
     let outcome = runtime
         .probe_neighbor(request, Duration::from_millis(input.timeout_ms), cancel)
         .map_err(|e| format!("Active probe: {e:?}"))?;
-    emit(tx, format!("Outcome: {outcome:?}; total probe call: {} ms", start.elapsed().as_millis()));
+    emit(
+        tx,
+        format!(
+            "Outcome: {outcome:?}; total probe call: {} ms",
+            start.elapsed().as_millis()
+        ),
+    );
     if cancel.load(Ordering::Acquire) || outcome == ActiveOutcome::Cancelled {
         emit(tx, "Cancelled: no evidence committed".into());
         return Ok(());
@@ -148,7 +179,14 @@ fn execute(
     let id = apply_active(request, outcome, &mut contexts, &mut hosts, 0)
         .map_err(|e| format!("HostStore: {e:?}"))?;
     if let Some(record) = id.and_then(|id| hosts.resolve(id)) {
-        emit(tx, format!("HostStore: {:?}; presence={:?}", record.key(), record.presence()));
+        emit(
+            tx,
+            format!(
+                "HostStore: {:?}; presence={:?}",
+                record.key(),
+                record.presence()
+            ),
+        );
     }
     Ok(())
 }
@@ -174,11 +212,26 @@ impl QaApp {
                 if let Err(error) = execute(action, input, &tx, &flag) {
                     emit(&tx, format!("ERROR: {error}"));
                 }
-                emit(&tx, format!("Finished in {} ms; cancel requested={}", started.elapsed().as_millis(), flag.load(Ordering::Acquire)));
+                emit(
+                    &tx,
+                    format!(
+                        "Finished in {} ms; cancel requested={}",
+                        started.elapsed().as_millis(),
+                        flag.load(Ordering::Acquire)
+                    ),
+                );
             });
         match result {
-            Ok(_) => self.worker = Some(Worker { rx, cancel, started }),
-            Err(error) => self.report.push_str(&format!("Worker start error: {error}\n")),
+            Ok(_) => {
+                self.worker = Some(Worker {
+                    rx,
+                    cancel,
+                    started,
+                })
+            }
+            Err(error) => self
+                .report
+                .push_str(&format!("Worker start error: {error}\n")),
         }
     }
 
@@ -206,9 +259,10 @@ impl QaApp {
 }
 
 impl eframe::App for QaApp {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.poll();
-        egui::CentralPanel::default().show(ctx, |ui| {
+        let ctx = ui.ctx().clone();
+        egui::CentralPanel::default().show(ui, |ui| {
             ui.heading("IP_PORT — Windows Backend QA");
             ui.label("B.6 / DEC-026 — explicit single-target test; no automatic scan.");
             ui.label("Use only a local network and devices you are authorized to test.");
@@ -228,7 +282,13 @@ impl eframe::App for QaApp {
                     if ui.button("Inspect adapters / cache / Npcap").clicked() {
                         self.start(Action::Inspect);
                     }
-                    if ui.add_enabled(!self.target.trim().is_empty(), egui::Button::new("Probe one ARP/NDP target")).clicked() {
+                    if ui
+                        .add_enabled(
+                            !self.target.trim().is_empty(),
+                            egui::Button::new("Probe one ARP/NDP target"),
+                        )
+                        .clicked()
+                    {
                         self.start(Action::Probe);
                     }
                 });
@@ -238,7 +298,10 @@ impl eframe::App for QaApp {
                     if ui.button("Cancel").clicked() {
                         worker.cancel.store(true, Ordering::Release);
                     }
-                    ui.label(format!("Worker elapsed: {:.2} s", worker.started.elapsed().as_secs_f32()));
+                    ui.label(format!(
+                        "Worker elapsed: {:.2} s",
+                        worker.started.elapsed().as_secs_f32()
+                    ));
                     if worker.cancel.load(Ordering::Acquire) {
                         ui.label("Cancellation requested; waiting for native call");
                     }
@@ -246,14 +309,22 @@ impl eframe::App for QaApp {
                 if ui.button("Copy report").clicked() {
                     ctx.copy_text(self.report.clone());
                 }
-                if ui.add_enabled(idle, egui::Button::new("Clear report")).clicked() {
+                if ui
+                    .add_enabled(idle, egui::Button::new("Clear report"))
+                    .clicked()
+                {
                     self.report.clear();
                 }
             });
             ui.separator();
-            egui::ScrollArea::vertical().stick_to_bottom(true).show(ui, |ui| {
-                ui.add(egui::Label::new(egui::RichText::new(&self.report).monospace()).selectable(true));
-            });
+            egui::ScrollArea::vertical()
+                .stick_to_bottom(true)
+                .show(ui, |ui| {
+                    ui.add(
+                        egui::Label::new(egui::RichText::new(&self.report).monospace())
+                            .selectable(true),
+                    );
+                });
         });
         if self.worker.is_some() {
             ctx.request_repaint_after(Duration::from_millis(50));
@@ -279,10 +350,17 @@ pub fn run() -> eframe::Result<()> {
     eframe::run_native(
         "IP_PORT Backend QA",
         options,
-        Box::new(|_| Ok(Box::new(QaApp {
-            timeout_ms: 1000,
-            report: format!("IP_PORT {} / B.6 acceptance mode\n", env!("CARGO_PKG_VERSION")),
-            ..Default::default()
-        }))),
+        Box::new(|_| {
+            Ok(Box::new(QaApp {
+                timeout_ms: 1000,
+                report: format!(
+                    "IP_PORT {} / B.6 acceptance mode\n",
+                    env!("CARGO_PKG_VERSION")
+                ),
+                target: String::new(),
+                source: String::new(),
+                worker: None,
+            }))
+        }),
     )
 }
