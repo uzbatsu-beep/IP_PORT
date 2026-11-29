@@ -35,3 +35,7 @@ These rules apply to the entire repository, including automated contributors.
 - Preserve mandatory Quality Gate dependencies and fail-closed release verification. No advisory exceptions, new permitted licenses or automatic merges without review. Keep optimized performance scenarios complete and report cold start separately; do not discard measured samples.
 
 - DEC-020: D1/D2/D3 preparation precedes manual D4. Do not mark a manual scenario PASS without evidence. Keep baseline JSON immutable and do not turn diagnostic live timings into gates without approval. C4.3 requires measured bottlenecks after D.
+
+## ENG-02 — candidate preflight
+
+Follow [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md). Use preflight/ scoped branches; run pinned local formatting/full preflight when available. If unavailable, disclose it and require exact-SHA candidate push CI and all five jobs before opening Draft PR. Report candidate run URL, SHA and actual local checks separately. Independent PR CI and explicit merge approval remain mandatory. Never claim candidate CI is local execution.

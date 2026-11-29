@@ -90,3 +90,7 @@ cargo run --locked
 For CI-equivalent test execution use `python scripts/preflight.py --tests-only`: all functional tests followed by both isolated load tests. Test discovery fails closed if either benchmark is missing. See [TESTING.md](TESTING.md) for the distinction between cold-start and steady-state timing.
 
 ENG-01.B: full preflight includes optimized Performance QA. CI additionally runs mandatory Dependency Audit and Quality Gate; see [DEPENDENCIES.md](DEPENDENCIES.md) and [PERFORMANCE.md](PERFORMANCE.md).
+
+## ENG-02 — проверка до открытия PR
+
+См. [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md). Локально: `python scripts/setup_dev.py --install-toolchain`, `python scripts/preflight.py --fix-format`, затем полный preflight. Работайте в ветке preflight/<work>; отправьте её на GitHub и дождитесь пяти успешных проверок точного SHA до открытия Draft PR. `python scripts/verify_candidate_ci.py` проверяет кандидата через авторизованный GitHub CLI. CI PR, ручная Windows-приёмка и согласование слияния остаются обязательными.

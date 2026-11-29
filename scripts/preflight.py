@@ -91,6 +91,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--format-only", action="store_true", help="Only Rustfmt and local Markdown links")
+    mode.add_argument("--fix-format", action="store_true", help="Explicitly apply Rustfmt, then check formatting and docs")
     mode.add_argument("--tests-only", action="store_true", help="Functional tests and isolated performance tests")
     args = parser.parse_args()
     try:
@@ -98,6 +99,8 @@ def main() -> int:
     except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1
+    if args.fix_format:
+        return execute([["cargo", f"+{channel}", "fmt", "--all"], *commands(channel, True)])
     if args.format_only:
         return execute(commands(channel, True))
     if args.tests_only:

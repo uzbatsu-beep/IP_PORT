@@ -74,3 +74,7 @@ See [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md) for LA-01–LA-08. Unit tests exerc
 ## DISC-01.A (DEC-022)
 
 The new domain library is covered by the existing `cargo test --locked --all-targets` functional suite. Tests cover scoped host identity (including unresolved contexts), stable session IDs, typed positive/negative/cache/name evidence, duplicate aggregation and out-of-order timestamps, MAC conflicts, bounded stores, default modes and no synthetic endpoints. No network calls or Npcap installation in A. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARCHITECTURE.md) for acceptance and HD-P01–10 planned cases. Existing 20k/100k and live performance gates are unchanged. IEEE staging script has offline unit tests; actual download and app import need Windows/internet evidence. Local Rust toolchain unavailable; exact-head CI required.
+
+## ENG-02
+
+[Development workflow](DEVELOPMENT_WORKFLOW.md): existing CI runs unchanged on preflight/ pushes and PRs. Candidate verification regressions cover latest exact branch/SHA, event and all five successful jobs. Preflight --fix-format is explicit and rechecks; existing CI --format-only remains read-only. Candidate checks do not replace independent PR CI or manual Windows tests.

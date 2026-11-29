@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### ENG-02 — development workflow
+- Run existing CI on preflight/ candidate branches before opening PR; independent PR CI and release gates unchanged.
+- Add pinned development setup, opt-in Rustfmt repair, exact-SHA candidate verification and regression tests.
+
 ### DISC-01.A — host domain model (DEC-022)
 - Introduce session/context-scoped host identity, bounded HostStore and aggregated typed evidence with deterministic presence and MAC conflict derivation.
 - Define discovery configuration defaults and modes independently of existing TCP/UDP behavior. No runtime activation, new network probes or driver dependency in A.

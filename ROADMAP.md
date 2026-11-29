@@ -349,7 +349,7 @@ Separate PRs A–F, Windows-first. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARC
 
 | Stage | Deliverable | Status |
 |---|---|---|
-| DISC-01.A | Host identity/store, evidence fusion, discovery configuration contracts, tests, IEEE download staging helper | In development; CI pending |
+| DISC-01.A | Host identity/store, evidence fusion, discovery configuration contracts, tests, IEEE download staging helper | Merged (#31); PR CI passed; runtime integration pending |
 | DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | Planned |
 | DISC-01.C | ICMP, TCP/UDP response evidence, coordinator, modes, scope and cancellation | Planned |
 | DISC-01.D | MAC/PTR/OUI enrichment, IEEE startup/manual/automatic refresh and protocol evidence | Planned |
@@ -357,3 +357,7 @@ Separate PRs A–F, Windows-first. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARC
 | DISC-01.F | HD-P01–10, Windows/OT acceptance and comparison against reference scanners | Planned |
 
 UI-05.2.B–G and ENG-01.D4 remain open. EXP-02 report improvements are separate. Windows Preview 2 is published at source d529161f5cdcc2d1a10bbfd3a35e78c20c4e4051. Do not infer full Windows acceptance from CI.
+
+## ENG-02 — Development Environment & Preflight Automation
+
+[Development workflow](DEVELOPMENT_WORKFLOW.md). Prioritized before DISC-01.B and UI-05.2.B. 02.1 pinned toolchain setup; 02.2 explicit formatting; 02.3–4 candidate full CI; 02.5 exact-SHA evidence; 02.6 independent PR Quality Gate. Implementation on candidate branch; acceptance pending actual candidate and PR CI. No changes to existing functional scope or baseline.

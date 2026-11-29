@@ -21,6 +21,16 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(commands[3][-2:], ["-D", "warnings"])
         self.assertEqual(preflight.commands(channel, True), commands[:2])
 
+    @patch("preflight.execute", return_value=0)
+    @patch("sys.argv", ["preflight.py", "--fix-format"])
+    def test_fix_format_is_explicit_and_rechecks(self, execute):
+        self.assertEqual(preflight.main(), 0)
+        channel = preflight.pinned_channel()
+        execute.assert_called_once_with([
+            ["cargo", f"+{channel}", "fmt", "--all"],
+            *preflight.commands(channel, True),
+        ])
+
     def test_isolated_performance_commands(self):
         checks = preflight.test_commands("1.100.0")
         self.assertEqual(len(checks), 3)
