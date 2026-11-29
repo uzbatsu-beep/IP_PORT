@@ -316,3 +316,8 @@
 ### B.6 QA mode (unreleased)
 
 - Explicit Windows `--backend-qa` mode for adapter/cache/Npcap inspection, one authorized ARP/NDP probe, cooperative cancellation and copyable report. Ordinary startup unchanged.
+
+### DISC-01.B.6.1 (unreleased)
+
+- Restore system clipboard feature; QA hexadecimal MAC and categorized omitted neighbor rows.
+- Add explicit serial series, duration statistics, cancellation measurement and local TXT/JSON reports with CI build SHA; record Preview 1 manual acceptance. No network algorithm change.

@@ -344,3 +344,7 @@ See [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md). New library under src/discovery wi
 ## DISC-01.B.5–B.6
 
 Isolated active discovery request validation, Ethernet ARP/NDP codec and Npcap worker-only single-target probe, evidence bridge; no arbitrary frame API or GUI integration. Native driver-call deadlines and session supervision are unresolved; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md).
+
+## DISC-01.B.6.1 (DEC-027)
+
+QA harness only: serial series over existing probe, typed samples and statistics, local text/JSON export on writer thread, cancel-to-worker-finish metric; system clipboard feature restored application-wide. Native neighbor omission diagnostics retain filters. Scanner, protocol codec, Npcap runtime and production coordinator unchanged. See [qa/acceptance/windows-backend-b6.md](qa/acceptance/windows-backend-b6.md).

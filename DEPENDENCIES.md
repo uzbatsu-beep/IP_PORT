@@ -20,3 +20,7 @@ PR #22 merged dns-lookup 2.1.1 to 4.0.2; the following paragraph records the mig
 
 
 D1: get_if_addrs migration remains separate and the informational unmaintained advisory stays visible. See [TECHNICAL_DEBT.md](TECHNICAL_DEBT.md). No dependency or policy changes in ENG-01.D preparation.
+
+## DEC-027 — clipboard feature restoration
+
+Enable eframe 0.37 `clipboard` explicitly (default features disabled). Existing Cargo.lock already contains arboard and clipboard-win; no version updates or lockfile edits intended. Actual locked compile and audit must confirm. Upstream feature: https://docs.rs/crate/eframe/0.37.0/source/Cargo.toml.orig .

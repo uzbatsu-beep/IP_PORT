@@ -1,0 +1,37 @@
+# DISC-01.B.6 — Windows Backend QA acceptance
+
+## Preview 1 evidence (2026-11-29)
+
+Tested CI artifact from run 46278994909 at SHA 5231d5e961b3693bb6c8790926629581f33a1b90, PR #35 merged as 1cefb9dec1a08ef2a7a42d12b38a5aad3a4c1b54, main CI 46279974896 success. Evidence: maintainer screenshots in project conversation; no copied raw log because clipboard failed. Npcap 1.90 / libpcap 1.10.7, Windows version not supplied; Ethernet index 12, IPv4 /24. Private addresses omitted here except test category; no public raw network inventory.
+
+| ID | Status | Evidence / remaining action |
+|---|---|---|
+| B6-00 | PASS | QA GUI opened |
+| B6-01 | PASS | Npcap enumerated 5 capture devices; Windows 2 adapters; 13 cache observations (11 IPv4, 2 IPv6), 282 omitted initially; 117 ms inspect |
+| B6-02 | NOT RUN | Actual Windows without Npcap; ordinary TCP/UDP and explicit missing diagnostic |
+| B6-03 | NOT RUN | Restricted access configuration, no auto-elevation claim |
+| B6-04 | PASS | ARP gateway Reply, expected MAC, Responsive; 8 ms probe, 11 ms total |
+| B6-05 | PASS | IPv6 link-local NDP Reply, interface and scope 12, same MAC, Responsive; 9 ms probe, 13 ms total |
+| B6-06 | NOT RUN | Distinct active NICs, route/source association |
+| B6-07 | PASS | 5000 ms timeout; Cancelled, no evidence committed; 3916 ms probe, 3920 ms total; reaction time not measured |
+| B6-08 | PASS | 1000 ms configured, TimedOut, NoResponse; 1008 ms probe, 1011 ms total |
+| B6-09 | PARTIAL | Preliminary user-reported repeated probes, raw log unavailable; repeat with series report |
+| B6-10 | NOT RUN | Full subnet comparison deferred to coordinator/integration F; single-target observations only in B.6 |
+
+6/11 confirmed, one partial. No hard native call deadline, no sustained scheduler/performance acceptance. Preview 2 retest clipboard, reports and B6-07/09; remaining cases need actual suitable lab environment. No manual PASS inferred from CI.
+
+## DEC-027 approved fixes
+
+| ID | Requirement | Priority |
+|---|---|---|
+| QA-DEF-01 | OS clipboard for whole GUI; verify copy/paste/cut and existing quick actions | P1 |
+| QA-DEF-02 | MAC hex in QA report | P3 |
+| QA-DEF-03 | TXT and JSON report, explicit save result | P2 |
+| QA-DEF-04 | Counts by first exclusion reason, sum equals omitted | P3 |
+| QA-ENH-01 | Explicit serial single-target series, 1–1000, 50–1000 ms gap, default 10/100 ms | P2 |
+| QA-ENH-02 | Min/Avg/Max/P95 nearest rank, reply and timeout probe-call durations; cancelled/errors excluded and separately counted; distinct MAC conflict | P2 |
+| QA-ENH-03 | Cancel button to worker completion duration, not hard interruption or packet RTT | P2 |
+
+Report metadata: build version, CI SHA (unknown for unsupplied local builds), UTC Unix milliseconds, interface/Npcap diagnostics in log, structured series samples and summaries in JSON. Export local only, user chooses path. No automatic upload; reports contain local network identifiers. Stop series on first backend error; remaining samples not run. One worker at a time; existing scope and native algorithm unchanged. Limits 32 runs or 2 MB log before next run; a single run may exceed the soft log threshold. Save and clear before next run. Missing driver/access and multihomed tests remain manual.
+
+Preview 2: use exact successful preflight CI Windows artifact; no new public tag or stable release. Independent PR CI before acceptance of code; no merge without approval. Windows Native ARP/NDP B.7 explicitly deferred. See [NETWORK_CONTEXT.md](../../NETWORK_CONTEXT.md) and [TESTING.md](../../TESTING.md).

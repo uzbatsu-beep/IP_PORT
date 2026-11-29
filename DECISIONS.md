@@ -73,3 +73,7 @@ Maintainer approved all nine ROADMAP findings, one embedded vector icon library 
 ## DEC-026 — DISC-01.B.5–B.6 authorization
 
 2026-11-29: maintainer approved active ARP/NDP and Windows backend QA per DEC-022/024/025 under ENG-02. Detailed B.5.1–7 and B.6.1–5 in [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md). Candidate design: one outstanding target per runtime, non-promiscuous capture, one request, strict scope and reply association, cooperative cancellation. Global scheduling/hard native-call limitations remain open; no release or merge without approval.
+
+## DEC-027 — DISC-01.B.6.1 QA Tooling & Acceptance Improvements
+
+Maintainer approved QA-DEF-01–04, QA-ENH-01–03, report build metadata and recording existing B.6 evidence, Windows QA Preview 2, unchanged network algorithms and ENG-02, no merge before review. See [qa/acceptance/windows-backend-b6.md](qa/acceptance/windows-backend-b6.md). Native ARP/NDP alternative B.7 deferred; no Npcap redistribution. Candidate artifact only, no public release.
