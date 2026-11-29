@@ -54,12 +54,20 @@ impl Section {
 }
 
 fn item(ui: &mut Ui, icon: Icon, name: &str, expanded: bool, active: bool) -> bool {
-    let label = if expanded { name } else { "" };
+    let label = if expanded {
+        format!("    {name}")
+    } else {
+        String::new()
+    };
     let response = ui.add_sized(
         [ui.available_width(), 32.0],
-        egui::Button::new(RichText::new(format!("    {label}"))).selected(active),
+        egui::Button::new(RichText::new(label)).selected(active),
     );
-    let center = egui::pos2(response.rect.left() + 16.0, response.rect.center().y);
+    let center = if expanded {
+        egui::pos2(response.rect.left() + 16.0, response.rect.center().y)
+    } else {
+        response.rect.center()
+    };
     let rect = egui::Rect::from_center_size(center, egui::vec2(20.0, 20.0));
     let color = if active {
         super::theme::accent(ui)
@@ -67,7 +75,11 @@ fn item(ui: &mut Ui, icon: Icon, name: &str, expanded: bool, active: bool) -> bo
         ui.visuals().text_color()
     };
     icons::paint(ui.painter(), rect, icon, color);
-    response.on_hover_text(name).clicked()
+    if expanded {
+        response.clicked()
+    } else {
+        response.on_hover_text(name).clicked()
+    }
 }
 
 pub fn show(app: &mut App, ui: &mut Ui) -> Option<Section> {
@@ -80,6 +92,7 @@ pub fn show(app: &mut App, ui: &mut Ui) -> Option<Section> {
         .default_size(width)
         .size_range(width..=width)
         .show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 4.0;
             if item(
                 ui,
                 Icon::Menu,

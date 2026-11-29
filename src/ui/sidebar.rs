@@ -4,14 +4,27 @@ use crate::app::{App, StatusLevel};
 use crate::ui::{components, discovery, theme};
 
 pub fn show_appearance(app: &mut App, ui: &mut Ui) {
-    egui::CollapsingHeader::new("Appearance")
+    let lang = app.workspace.language;
+    egui::CollapsingHeader::new(lang.text("Appearance", "Внешний вид"))
         .default_open(true)
         .show(ui, |ui| {
-            let previous = app.appearance;
+            let mut selected_theme = app.appearance.theme;
             ui.horizontal(|ui| {
-                ui.selectable_value(&mut app.appearance.theme, theme::Theme::Light, "Light");
-                ui.selectable_value(&mut app.appearance.theme, theme::Theme::Dark, "Dark");
+                ui.selectable_value(
+                    &mut selected_theme,
+                    theme::Theme::Light,
+                    lang.text("Light", "Светлая"),
+                );
+                ui.selectable_value(
+                    &mut selected_theme,
+                    theme::Theme::Dark,
+                    lang.text("Dark", "Тёмная"),
+                );
             });
+            if selected_theme != app.appearance.theme {
+                super::commands::execute(app, ui.ctx(), super::commands::AppCommand::ToggleTheme);
+            }
+            let previous = app.appearance;
             egui::ComboBox::from_id_salt("appearance_palette")
                 .selected_text(app.appearance.palette.label())
                 .show_ui(ui, |ui| {
@@ -19,7 +32,9 @@ pub fn show_appearance(app: &mut App, ui: &mut Ui) {
                         ui.selectable_value(&mut app.appearance.palette, palette, palette.label());
                     }
                 });
-            let reset = ui.button("Reset appearance").clicked();
+            let reset = ui
+                .button(lang.text("Reset appearance", "Сброс оформления"))
+                .clicked();
             if reset {
                 app.appearance = theme::Appearance::default();
             }
@@ -28,7 +43,10 @@ pub fn show_appearance(app: &mut App, ui: &mut Ui) {
             }
             if let Some(error) = &app.appearance_error {
                 ui.label(RichText::new(error).color(theme::error(ui)).small());
-                if ui.button("Retry save").clicked() {
+                if ui
+                    .button(lang.text("Retry save", "Повторить сохранение"))
+                    .clicked()
+                {
                     app.save_appearance(ui.ctx());
                 }
             }
@@ -71,10 +89,17 @@ pub fn show(app: &mut App, ui: &mut Ui) {
 
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            ui.label(RichText::new("Network interface (Source IP)").strong());
-            if ui
-                .small_button("🔄")
-                .on_hover_text("Refresh network interfaces list")
+            ui.label(RichText::new(lang.text("Network interface (Source IP)", "Сетевой интерфейс (исходный IP)")).strong());
+            let response = ui.add_sized([24.0, 24.0], egui::Button::new(""));
+            let rect = egui::Rect::from_center_size(response.rect.center(), egui::vec2(16.0, 16.0));
+            super::icons::paint(
+                ui.painter(),
+                rect,
+                super::icons::Icon::Refresh,
+                ui.visuals().text_color(),
+            );
+            if response
+                .on_hover_text(lang.text("Refresh network interfaces list", "Обновить интерфейсы"))
                 .clicked()
             {
                 app.refresh_interfaces();
@@ -82,70 +107,96 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         });
 
         let current_bind = app.bind_addr_input.trim().to_owned();
-        let selected_label = if current_bind.is_empty()
+        let is_default = current_bind.is_empty()
             || current_bind.eq_ignore_ascii_case("default")
-            || current_bind.eq_ignore_ascii_case("any")
-        {
-            "Default (Operating system routing)".to_owned()
-        } else if let Some(iface) = app
-            .interfaces
-            .iter()
-            .find(|i| i.ip.to_string() == current_bind)
-        {
-            crate::scanner::interfaces::format_interface_label(iface)
+            || current_bind.eq_ignore_ascii_case("any");
+        let current_ip = current_bind.parse::<std::net::IpAddr>().ok();
+        let matching_interface = app.interfaces.iter().find(|i| Some(i.ip) == current_ip);
+        let manual = app.workspace.manual_bind || (!is_default && matching_interface.is_none());
+        let auto_label = lang.text("Automatic (OS routing)", "Авто (маршрутизация ОС)");
+        let manual_label = lang.text("Enter IP manually…", "Указать IP вручную…");
+        let selected_label = if manual {
+            manual_label.to_owned()
+        } else if let Some(iface) = matching_interface {
+            iface.ip.to_string()
         } else {
-            format!("Custom IP: {current_bind}")
+            auto_label.to_owned()
         };
 
         let mut chosen_bind = None;
+        let mut choose_manual = false;
         egui::ComboBox::from_id_salt("bind_interface_selector")
             .selected_text(selected_label)
             .width(ui.available_width())
             .show_ui(ui, |ui| {
-                let is_default = current_bind.is_empty()
-                    || current_bind.eq_ignore_ascii_case("default")
-                    || current_bind.eq_ignore_ascii_case("any");
                 if ui
-                    .selectable_label(is_default, "Default (Operating system routing)")
+                    .selectable_label(!manual && is_default, auto_label)
                     .clicked()
                 {
                     chosen_bind = Some(String::new());
                 }
                 for iface in &app.interfaces {
                     let ip_str = iface.ip.to_string();
-                    let is_active = current_bind == ip_str;
-                    let label = crate::scanner::interfaces::format_interface_label(iface);
-                    if ui.selectable_label(is_active, label).clicked() {
+                    let is_active = !manual && matching_interface.is_some_and(|i| i.ip == iface.ip);
+                    let label = if iface.is_loopback {
+                        format!("{ip_str} (loopback)")
+                    } else {
+                        ip_str.clone()
+                    };
+                    if ui
+                        .selectable_label(is_active, label)
+                        .on_hover_text(crate::scanner::interfaces::format_interface_label(iface))
+                        .clicked()
+                    {
                         chosen_bind = Some(ip_str);
                     }
                 }
+                if ui.selectable_label(manual, manual_label).clicked() {
+                    choose_manual = true;
+                }
             });
 
+        let show_manual = chosen_bind.is_none() && (manual || choose_manual);
         if let Some(new_bind) = chosen_bind {
             app.bind_addr_input = new_bind;
+            app.workspace.manual_bind = false;
+        } else if choose_manual {
+            app.workspace.manual_bind = true;
         }
 
-        ui.add(
-            egui::TextEdit::singleline(&mut app.bind_addr_input)
-                .desired_width(f32::INFINITY)
-                .hint_text("Default (Any) or custom IP e.g. 192.168.1.50"),
-        )
-        .on_hover_text("Select an interface above or manually type an IP to bind outgoing sockets");
+        if show_manual {
+            let response = ui
+                .add(
+                    egui::TextEdit::singleline(&mut app.bind_addr_input)
+                        .desired_width(f32::INFINITY)
+                        .hint_text(lang.text("Local IP address", "Локальный IP-адрес")),
+                )
+                .on_hover_text(lang.text(
+                    "Enter an IP assigned to this computer; empty means OS routing.",
+                    "Введите IP этого компьютера; пустое поле означает маршрутизацию ОС.",
+                ));
+            if response.changed() {
+                app.workspace.manual_bind = true;
+            }
+        }
 
         ui.add_space(8.0);
-        ui.label(RichText::new("Targets").strong());
+        ui.label(RichText::new(lang.text("Targets", "Цели")).strong());
         ui.add(
             egui::TextEdit::multiline(&mut app.targets_input)
                 .desired_rows(6)
                 .desired_width(f32::INFINITY)
-                .hint_text("10.0.0.1\n192.168.1.0/24\n10.0.0.1-10.0.0.50"),
+                .hint_text("10.0.0.1\n192.168.1.0/24\n192.168.1.1-254"),
         )
         .on_hover_text(
-            "One target per line: IPv4/IPv6 address, CIDR subnet or IPv4 range (# comments ignored)",
+            lang.text(
+                "One target per line: IP, hostname, CIDR or range (192.168.1.1-254).",
+                "Одна цель на строку: IP, имя узла, CIDR или диапазон (192.168.1.1-254).",
+            ),
         );
 
         ui.add_space(8.0);
-        egui::CollapsingHeader::new(RichText::new("Exclude targets (safety scope)").strong())
+        egui::CollapsingHeader::new(RichText::new(lang.text("Exclude targets (safety scope)", "Исключения сканирования")).strong())
             .default_open(false)
             .show(ui, |ui| {
                 ui.add(
@@ -165,11 +216,11 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             });
 
         ui.add_space(8.0);
-        ui.label(RichText::new("Ports").strong());
+        ui.label(RichText::new(lang.text("Ports", "Порты")).strong());
         ui.add(
             egui::TextEdit::singleline(&mut app.ports_input)
                 .desired_width(f32::INFINITY)
-                .hint_text("22,80,443 or 1-1024"),
+                .hint_text(lang.text("22,80,443 or 1-1024", "22,80,443 или 1-1024")),
         );
 
         discovery::show_presets(app, ui, lang);
@@ -179,7 +230,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             .default_open(false)
             .show(ui, |ui| {
                 ui.add_space(8.0);
-                ui.label(RichText::new("Connection timeout").strong());
+                ui.label(RichText::new(lang.text("Connection timeout", "Тайм-аут соединения")).strong());
                 ui.add(
                     egui::Slider::new(&mut app.timeout_ms, 50..=5000)
                         .suffix(" ms")
@@ -187,26 +238,26 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                 );
 
                 ui.add_space(4.0);
-                ui.label(RichText::new("Concurrency").strong());
+                ui.label(RichText::new(lang.text("Concurrency", "Параллелизм")).strong());
                 ui.add(egui::Slider::new(&mut app.concurrency, 1..=1024).logarithmic(true));
-                ui.label(RichText::new("Parallel connection attempts").weak().small());
+                ui.label(RichText::new(lang.text("Parallel connection attempts", "Параллельные попытки соединения")).weak().small());
 
                 ui.add_space(8.0);
-                ui.checkbox(&mut app.banner_grabbing, "Grab service banners")
+                ui.checkbox(&mut app.banner_grabbing, lang.text("Grab service banners", "Читать баннеры сервисов"))
                     .on_hover_text(
                         "Read service greetings or send probe to identify confirmed services (SSH, HTTP, FTP, etc.)",
                     );
 
                 if app.banner_grabbing {
                     ui.add_space(4.0);
-                    ui.label(RichText::new("Banner timeout").strong());
+                    ui.label(RichText::new(lang.text("Banner timeout", "Тайм-аут баннера")).strong());
                     ui.add(
                         egui::Slider::new(&mut app.banner_timeout_ms, 100..=5000)
                             .suffix(" ms")
                             .logarithmic(true),
                     );
                     ui.label(
-                        RichText::new("Per-port banner read timeout (max 256 bytes)")
+                        RichText::new(lang.text("Per-port banner read timeout (max 256 bytes)", "Тайм-аут чтения баннера (до 256 байт)"))
                             .weak()
                             .small(),
                     );
@@ -214,12 +265,12 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             });
 
         ui.add_space(8.0);
-        egui::CollapsingHeader::new(RichText::new("Host identification").strong())
+        egui::CollapsingHeader::new(RichText::new(lang.text("Host identification", "Идентификация узлов")).strong())
             .default_open(false)
             .show(ui, |ui| {
-                ui.checkbox(&mut app.resolve_ptr, "Resolve reverse DNS (PTR)")
+                ui.checkbox(&mut app.resolve_ptr, lang.text("Resolve reverse DNS (PTR)", "Обратное разрешение DNS (PTR)"))
                     .on_hover_text("Background OS resolver lookup for each discovered unique IP. May contact configured DNS servers.");
-                ui.checkbox(&mut app.read_neighbor_cache, "Read local ARP / NDP cache (MAC + OUI)")
+                ui.checkbox(&mut app.read_neighbor_cache, lang.text("Read local ARP / NDP cache (MAC + OUI)", "Читать кэш ARP / NDP (MAC + OUI)"))
                     .on_hover_text("Read-only local operating system neighbor cache; no active discovery packets and no admin access required.");
                 ui.label(RichText::new("Neighbor-cache MACs are read-only. IEEE CSV imports are offline and do not send probes.")
                     .small().weak());
@@ -227,7 +278,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                 if app.resolve_ptr {
                     ui.add(
                         egui::Slider::new(&mut app.ptr_soft_deadline_ms, 500..=30_000)
-                            .text("PTR warning (ms)"),
+                            .text(lang.text("PTR warning (ms)", "Порог PTR (мс)")),
                     ).on_hover_text("Soft deadline: mark a long-running lookup as overdue. The operating system DNS call is not forcibly stopped.");
                 }
                 if app.resolve_ptr || app.read_neighbor_cache {
@@ -294,9 +345,9 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             let display_name = path
                 .file_name()
                 .and_then(|n| n.to_str())
-                .unwrap_or("open file");
+                .unwrap_or(lang.text("Open file", "Открыть файл"));
             if ui
-                .link(format!("📁 {display_name}"))
+                .link(display_name)
                 .on_hover_text(format!("Click to reveal in folder:\n{}", path.display()))
                 .clicked()
             {
@@ -323,15 +374,15 @@ fn summary(app: &App, ui: &mut Ui) {
         .num_columns(2)
         .spacing([16.0, 4.0])
         .show(ui, |ui| {
-            components::metric_row(ui, "Targets", targets, false);
+            components::metric_row(ui, lang.text("Targets", "Цели"), targets, false);
 
-            components::metric_row(ui, "Ports", ports, false);
+            components::metric_row(ui, lang.text("Ports", "Порты"), ports, false);
 
-            components::metric_row(ui, "Probes", probes, false);
+            components::metric_row(ui, lang.text("Probes", "Проверки"), probes, false);
 
-            components::metric_row(ui, "Stored open results", app.results().len(), true);
+            components::metric_row(ui, lang.text("Stored open results", "Сохранённые результаты"), app.results().len(), true);
 
-            components::metric_row(ui, "Open probes", app.probe_counts.open, false);
+            components::metric_row(ui, lang.text("Open probes", "Открытые порты"), app.probe_counts.open, false);
 
             if app.probe_counts.open_filtered > 0 {
                 ui.label(RichText::new("Open|Filtered").color(theme::warning(ui)))
@@ -342,12 +393,12 @@ fn summary(app: &App, ui: &mut Ui) {
                 ui.end_row();
             }
 
-            components::metric_row(ui, "Refused", app.probe_counts.refused, false);
+            components::metric_row(ui, lang.text("Refused", "Отказано"), app.probe_counts.refused, false);
 
-            components::metric_row(ui, "Timed out", app.probe_counts.timed_out, false);
+            components::metric_row(ui, lang.text("Timed out", "Тайм-аут"), app.probe_counts.timed_out, false);
 
             if app.probe_counts.unreachable > 0 {
-                ui.label(RichText::new("Unreachable").color(theme::warning(ui)))
+                ui.label(RichText::new(lang.text("Unreachable", "Недоступно")).color(theme::warning(ui)))
                     .on_hover_text(
                         "Network or host unreachable (e.g. IPv6 unrouted or disabled on host)",
                     );
@@ -355,10 +406,10 @@ fn summary(app: &App, ui: &mut Ui) {
                 ui.end_row();
             }
 
-            components::metric_row(ui, "Other errors", app.probe_counts.errors, false);
+            components::metric_row(ui, lang.text("Other errors", "Прочие ошибки"), app.probe_counts.errors, false);
 
             if app.results().dropped() > 0 {
-                ui.label(RichText::new("Not stored (limit)").color(theme::warning(ui)));
+                ui.label(RichText::new(lang.text("Not stored (limit)", "Не сохранено (лимит)")).color(theme::warning(ui)));
                 ui.label(app.results().dropped().to_string());
                 ui.end_row();
             }
