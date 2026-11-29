@@ -69,3 +69,7 @@
 ## DEC-025 — 2026-11-29 preview findings and B.3–B.4 approval
 
 Maintainer approved all nine ROADMAP findings, one embedded vector icon library without runtime internet, typed protocol responses in D, existing cross-track sequence, and B.3–B.4 under ENG-02. See [ROADMAP.md](ROADMAP.md) and [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md). No scope extension to equipment control; no merge before review.
+
+## DEC-026 — DISC-01.B.5–B.6 authorization
+
+2026-11-29: maintainer approved active ARP/NDP and Windows backend QA per DEC-022/024/025 under ENG-02. Detailed B.5.1–7 and B.6.1–5 in [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md). Candidate design: one outstanding target per runtime, non-promiscuous capture, one request, strict scope and reply association, cooperative cancellation. Global scheduling/hard native-call limitations remain open; no release or merge without approval.

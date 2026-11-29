@@ -350,7 +350,7 @@ Separate PRs A–F, Windows-first. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARC
 | Stage | Deliverable | Status |
 |---|---|---|
 | DISC-01.A | Host identity/store, evidence fusion, discovery configuration contracts, tests, IEEE download staging helper | Merged (#31); PR CI passed; runtime integration pending |
-| DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | B.1–B.2 merged (#33); B.3–B.4 candidate; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md) |
+| DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | B.1–B.2 merged (#33); B.3–B.4 merged (#34); B.5–B.6 candidate, native QA pending; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md) |
 | DISC-01.C | ICMP, TCP/UDP response evidence, coordinator, modes, scope and cancellation | Planned |
 | DISC-01.D | MAC/PTR/OUI enrichment, IEEE startup/manual/automatic refresh and protocol evidence | Planned |
 | DISC-01.E | Host-aware projection/selection, UI status/filters/inspector and export integration | Planned |
@@ -365,8 +365,8 @@ UI-05.2.B–G and ENG-01.D4 remain open. EXP-02 report improvements are separate
 ## Approved cross-track execution sequence (DEC-024)
 
 1. DISC-01.B.1–B.2 adapter and route context (merged #33).
-2. DISC-01.B.3–B.4 dynamic Npcap and native neighbor cache.
-3. DISC-01.B.5–B.6 active neighbor discovery and Windows backend QA.
+2. DISC-01.B.3–B.4 dynamic Npcap and native neighbor cache (merged #34).
+3. DISC-01.B.5–B.6 active neighbor discovery and Windows backend QA (candidate; manual evidence pending; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md)).
 4. DISC-01.C coordinator, ICMP and TCP/UDP evidence, scope, cancellation and modes.
 5. DISC-01.D IEEE OUI refresh/cache, PTR/MAC and scanner-only protocol identification.
 6. UI-05.2.B design tokens, compact/standard density and interactive Design Lab; C–G remain approved, separate PRs, coordinate dependencies with E.
@@ -390,3 +390,5 @@ Engineering quality remains continuous: ENG-02 candidate + independent PR CI; EN
 | EXP-DEF-02 | Extended CSV fields | EXP-02 |
 
 All open until verified. User reports (2026-11-29) showed 3 hosts and 13 TCP results in JSON/HTML, two MAC/OUI matches and missing own MAC; GUI filter hid one host. Not a completed Host Discovery acceptance. Sequence DEC-024 unchanged.
+
+B.6 early QA delivery: isolated Windows `--backend-qa` mode and exact candidate CI artifact for native tests before production coordinator integration. Public Preview remains subject to main CI and release policy. Full range comparison and sustained scheduler testing remain C/F.

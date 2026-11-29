@@ -54,3 +54,7 @@ A: unit/integration tests for context and session IDs, no synthetic endpoints, p
 ## DEC-025 preview findings
 
 See [ROADMAP.md](ROADMAP.md). D must enrich own adapter MAC, preserve source provenance, distinguish typed text protocol summaries from binary responses (HEX fallback), and confirm only supported validated protocol responses. No generic control or writes. E exact IP/CIDR/range filter alongside text. B.3–B.4 isolated capability/cache bridge described in [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md).
+
+## DEC-026 — active neighbor backend
+
+[NETWORK_CONTEXT.md](NETWORK_CONTEXT.md): single-target ActiveRequest, Npcap solicitation and strict reply parsing, typed active outcome and HostStore bridge. C must provide global scheduling, authoritative scope, session cancellation, route refresh and late-result rejection; B.6 native lab tests pending. No automatic activation in current binary.

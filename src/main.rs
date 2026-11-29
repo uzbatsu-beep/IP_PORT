@@ -7,11 +7,18 @@ mod knowledge_service;
 mod oui_registry;
 mod oui_store;
 mod profile;
+#[cfg(windows)]
+mod qa;
 mod results;
 mod scanner;
 mod ui;
 
 fn main() -> eframe::Result<()> {
+    #[cfg(windows)]
+    if std::env::args().any(|arg| arg == "--backend-qa") {
+        return qa::run();
+    }
+
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1180.0, 760.0])
