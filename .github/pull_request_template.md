@@ -42,3 +42,12 @@ Fixes #
 - [ ] PR не будет автоматически слит, пока не проведено ревью и не получено согласование
 
 **Для релиза:** приложите ссылку на тег, GitHub Release, полную матрицу сборок и `SHA256SUMS.txt`; используйте [RELEASE_CHECKLIST.md](../RELEASE_CHECKLIST.md).
+
+## ENG-02 — Pre-PR evidence
+
+- Candidate branch / exact SHA:
+- Candidate push CI run URL / attempt:
+- Formatting, Windows Test & Clippy, MSRV, Dependency Audit, Quality Gate: PASS / FAIL / NOT RUN (each separately)
+- Local full preflight: PASS / FAIL / NOT RUN; environment and blocker if unavailable:
+- Independent PR CI: pending until executed. Candidate evidence does not replace it.
+- Manual Windows / equipment QA (if applicable):

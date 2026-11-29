@@ -70,3 +70,7 @@ DEC-019: C4 baseline and integration in one PR; optimize separately only after e
 ## ENG-01.D — DEC-020
 
 D1/D2/D3 preparation: [audit](qa/ENG-01.D-AUDIT.md), [baseline](qa/baselines/v0.5.0-eng-01/README.md), [manual acceptance](qa/acceptance/windows-v0.5.0-preview-1.md), [technical debt](TECHNICAL_DEBT.md). D4 remains pending actual Windows evidence. No P0/P1 may remain open at acceptance; absence of open issues alone is not evidence. Quality Gate workflow is green, but branch enforcement is not confirmed: rulesets GET returned an empty list, branch protection GET 403. Maintainer imports the existing active template after checking protection settings and confirms enforcement. No bypass or automatic merge. C4.3 is discussed after D, no new timing barriers.
+
+## ENG-02 — pre-PR validation
+
+[Development workflow](DEVELOPMENT_WORKFLOW.md) adds a local toolchain check/bootstrap, explicit formatting repair, and preflight/ candidate push trigger for the existing five-job CI. Candidate checks are a pre-PR fallback, not local pre-commit checks. No changes to job bodies, mandatory gate, release validation, performance or dependencies. Candidate and independent PR evidence required; manual Windows acceptance remains open.
