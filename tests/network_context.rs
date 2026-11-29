@@ -62,7 +62,10 @@ fn explicit_source_is_never_guessed_across_adapters() {
         Err(ContextError::AmbiguousSource)
     );
     query.adapter = Some(adapters[1].key);
-    assert_eq!(select_source_adapter(&adapters, query), Ok(Some(&adapters[1])));
+    assert_eq!(
+        select_source_adapter(&adapters, query),
+        Ok(Some(&adapters[1]))
+    );
     query.source = Some(ipv4(30));
     assert_eq!(
         select_source_adapter(&adapters, query),
@@ -153,7 +156,10 @@ fn mismatched_ipv6_zone_cannot_become_resolved_context() {
         ..route(1)
     };
     let mut contexts = ContextRegistry::new(4);
-    assert_eq!(contexts.host_key(invalid), Err(ContextError::InvalidAddress));
+    assert_eq!(
+        contexts.host_key(invalid),
+        Err(ContextError::InvalidAddress)
+    );
 }
 
 #[cfg(windows)]

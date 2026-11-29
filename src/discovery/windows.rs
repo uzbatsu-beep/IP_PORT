@@ -89,9 +89,7 @@ fn decode(address: &SOCKADDR_INET) -> Option<ScopedIp> {
 }
 
 fn normalize_scope(mut address: ScopedIp, index: u32) -> ScopedIp {
-    if matches!(address.ip, IpAddr::V6(ip) if ip.is_unicast_link_local())
-        && address.scope_id == 0
-    {
+    if matches!(address.ip, IpAddr::V6(ip) if ip.is_unicast_link_local()) && address.scope_id == 0 {
         address.scope_id = index;
     }
     address
@@ -166,8 +164,8 @@ pub fn adapters() -> Result<Vec<Adapter>, ContextError> {
                         .to_string_lossy()
                         .into_owned()
                 };
-                let physical_len = (row.PhysicalAddressLength as usize)
-                    .min(row.PhysicalAddress.len());
+                let physical_len =
+                    (row.PhysicalAddressLength as usize).min(row.PhysicalAddress.len());
                 result.push(Adapter {
                     key: AdapterKey {
                         compartment: row.CompartmentId,
@@ -213,10 +211,7 @@ unsafe fn wide_string(value: *const u16) -> String {
 /// Query the current OS route for a target using a fresh adapter snapshot.
 /// Auto uses GetBestInterfaceEx, followed by GetBestRoute2 for that interface.
 /// Explicit adapter/source constraints are checked against the returned route.
-pub fn best_route(
-    adapters: &[Adapter],
-    query: RouteQuery,
-) -> Result<RouteContext, ContextError> {
+pub fn best_route(adapters: &[Adapter], query: RouteQuery) -> Result<RouteContext, ContextError> {
     let selected = select_source_adapter(adapters, query)?;
     let destination = encode(query.destination);
     let source = query.source.map(encode);
@@ -231,9 +226,7 @@ pub fn best_route(
     };
     if selected.is_none() {
         // SAFETY: destination is initialized and index is a writable out-param.
-        let code = unsafe {
-            GetBestInterfaceEx(ptr::from_ref(&destination).cast(), &mut index)
-        };
+        let code = unsafe { GetBestInterfaceEx(ptr::from_ref(&destination).cast(), &mut index) };
         if code != 0 {
             return Err(ContextError::Native(code));
         }
