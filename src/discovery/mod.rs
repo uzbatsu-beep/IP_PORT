@@ -11,7 +11,7 @@ pub use context::{
     ScopedIp, select_source_adapter,
 };
 
-pub use neighbors::{CacheObservation, NeighborSnapshot, apply_neighbor, NeighborError};
-pub use npcap::{CaptureCapability, CaptureDevice, NpcapError, match_capture_device};
+pub use neighbors::{CacheObservation, NeighborError, NeighborSnapshot, apply_neighbor};
 #[cfg(windows)]
 pub use npcap::NpcapRuntime;
+pub use npcap::{CaptureCapability, CaptureDevice, NpcapError, match_capture_device};

@@ -2,8 +2,8 @@ use std::collections::HashSet;
 use std::net::{IpAddr, Ipv4Addr};
 
 use ip_port_scanner::discovery::{
-    Adapter, AdapterKey, CacheObservation, CaptureDevice, ContextRegistry, NeighborError, NpcapError,
-    RouteContext, ScopedIp, apply_neighbor, match_capture_device,
+    Adapter, AdapterKey, CacheObservation, CaptureDevice, ContextRegistry, NeighborError,
+    NpcapError, RouteContext, ScopedIp, apply_neighbor, match_capture_device,
 };
 use ip_port_scanner::hosts::{CacheState, HostStore, Limits, MacAddress, Presence, SessionId};
 
@@ -16,7 +16,10 @@ fn ip(last: u8) -> ScopedIp {
 
 fn adapter() -> Adapter {
     Adapter {
-        key: AdapterKey { compartment: 1, luid: 9 },
+        key: AdapterKey {
+            compartment: 1,
+            luid: 9,
+        },
         system_name: "{12345678-1234-1234-1234-123456789ABC}".into(),
         friendly_name: "Ethernet".into(),
         description: String::new(),
@@ -40,13 +43,23 @@ fn npcap_adapter_mapping_is_exact_and_unique() {
         name: format!(r"\Device\NPF_{}", adapter.system_name.to_ascii_lowercase()),
         description: "Unrelated friendly name".into(),
     };
-    assert_eq!(match_capture_device(&adapter, std::slice::from_ref(&device)), Ok(&device));
-    assert_eq!(match_capture_device(&adapter, &[]), Err(NpcapError::AdapterNotFound));
-    assert_eq!(match_capture_device(&adapter, &[device.clone(), device]), Err(NpcapError::AmbiguousAdapter));
+    assert_eq!(
+        match_capture_device(&adapter, std::slice::from_ref(&device)),
+        Ok(&device)
+    );
+    assert_eq!(
+        match_capture_device(&adapter, &[]),
+        Err(NpcapError::AdapterNotFound)
+    );
+    assert_eq!(
+        match_capture_device(&adapter, &[device.clone(), device]),
+        Err(NpcapError::AmbiguousAdapter)
+    );
 }
 
 #[test]
-fn cache_can_create_host_without_open_port_and_never_claim_active_response() -> Result<(), NeighborError> {
+fn cache_can_create_host_without_open_port_and_never_claim_active_response()
+-> Result<(), NeighborError> {
     let mac = MacAddress::new([0, 1, 2, 3, 4, 5]).ok_or(NeighborError::RouteMismatch)?;
     let observation = CacheObservation {
         adapter: adapter().key,
@@ -67,22 +80,63 @@ fn cache_can_create_host_without_open_port_and_never_claim_active_response() -> 
     let exclusions = HashSet::new();
     let mut contexts = ContextRegistry::new(8);
     let mut hosts = HostStore::new(SessionId(1), Limits::default());
-    let result = apply_neighbor(observation, route, &targets, &exclusions, &mut contexts, &mut hosts, 1);
+    let result = apply_neighbor(
+        observation,
+        route,
+        &targets,
+        &exclusions,
+        &mut contexts,
+        &mut hosts,
+        1,
+    );
     assert!(result.is_ok());
     assert_eq!(hosts.len(), 1);
     assert_eq!(hosts.records()[0].presence(), Presence::CacheObserved);
-    let wrong_route = RouteContext { next_hop: Some(ip(1)), ..route };
+    let wrong_route = RouteContext {
+        next_hop: Some(ip(1)),
+        ..route
+    };
     assert_eq!(
-        apply_neighbor(observation, wrong_route, &targets, &exclusions, &mut contexts, &mut hosts, 2),
+        apply_neighbor(
+            observation,
+            wrong_route,
+            &targets,
+            &exclusions,
+            &mut contexts,
+            &mut hosts,
+            2
+        ),
         Err(NeighborError::RouteMismatch)
     );
-    let other_adapter = RouteContext { adapter: AdapterKey { luid: 10, ..route.adapter }, ..route };
+    let other_adapter = RouteContext {
+        adapter: AdapterKey {
+            luid: 10,
+            ..route.adapter
+        },
+        ..route
+    };
     assert_eq!(
-        apply_neighbor(observation, other_adapter, &targets, &exclusions, &mut contexts, &mut hosts, 2),
+        apply_neighbor(
+            observation,
+            other_adapter,
+            &targets,
+            &exclusions,
+            &mut contexts,
+            &mut hosts,
+            2
+        ),
         Err(NeighborError::RouteMismatch)
     );
     assert_eq!(
-        apply_neighbor(observation, route, &targets, &targets, &mut contexts, &mut hosts, 2),
+        apply_neighbor(
+            observation,
+            route,
+            &targets,
+            &targets,
+            &mut contexts,
+            &mut hosts,
+            2
+        ),
         Err(NeighborError::OutsideScope)
     );
     assert_eq!(hosts.len(), 1);

@@ -58,7 +58,8 @@ mod native {
 
     use windows_sys::Win32::Foundation::{FreeLibrary, GetLastError, HMODULE};
     use windows_sys::Win32::System::LibraryLoader::{
-        GetProcAddress, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW,
+        GetProcAddress, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR, LOAD_LIBRARY_SEARCH_SYSTEM32,
+        LoadLibraryExW,
     };
     use windows_sys::Win32::System::SystemInformation::GetSystemDirectoryW;
 
@@ -165,7 +166,9 @@ mod native {
             let path = system_npcap_path()?;
             match path.try_exists() {
                 Ok(false) => return Err(NpcapError::Missing),
-                Err(error) => return Err(NpcapError::Loader(error.raw_os_error().unwrap_or(1) as u32)),
+                Err(error) => {
+                    return Err(NpcapError::Loader(error.raw_os_error().unwrap_or(1) as u32));
+                }
                 Ok(true) => {}
             }
             let wide: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
@@ -186,10 +189,8 @@ mod native {
             macro_rules! symbol {
                 ($name:literal, $ty:ty) => {{
                     // SAFETY: exported C ABI signatures are defined by Npcap.
-                    let raw = unsafe {
-                        GetProcAddress(module, concat!($name, "\0").as_ptr())
-                    }
-                    .ok_or(NpcapError::MissingSymbol($name))?;
+                    let raw = unsafe { GetProcAddress(module, concat!($name, "\0").as_ptr()) }
+                        .ok_or(NpcapError::MissingSymbol($name))?;
                     // SAFETY: the resolved export has the specified function signature.
                     unsafe { std::mem::transmute::<_, $ty>(raw) }
                 }};
@@ -234,7 +235,10 @@ mod native {
             if result != 0 {
                 return Err(NpcapError::Enumeration(errbuf_text(&error)));
             }
-            let owner = Devices { head, free: self.free };
+            let owner = Devices {
+                head,
+                free: self.free,
+            };
             let mut cursor = owner.head;
             let mut devices = Vec::new();
             // SAFETY: list and its strings remain alive in owner until return.
@@ -251,7 +255,9 @@ mod native {
                         description: if row.description.is_null() {
                             String::new()
                         } else {
-                            CStr::from_ptr(row.description).to_string_lossy().into_owned()
+                            CStr::from_ptr(row.description)
+                                .to_string_lossy()
+                                .into_owned()
                         },
                     });
                     cursor = row.next;
@@ -264,10 +270,7 @@ mod native {
         /// exactly mapped adapter without promiscuous mode, then closes it.
         /// Npcap itself may prompt for elevation in administrator-only mode.
         /// No packet reads, sends, or claim of injection capability.
-        pub fn probe_adapter(
-            &self,
-            adapter: &Adapter,
-        ) -> Result<CaptureCapability, NpcapError> {
+        pub fn probe_adapter(&self, adapter: &Adapter) -> Result<CaptureCapability, NpcapError> {
             let devices = self.devices()?;
             let device = match_capture_device(adapter, &devices)?;
             let name = CString::new(device.name.as_str()).map_err(|_| NpcapError::InvalidDevice)?;
@@ -277,21 +280,33 @@ mod native {
             if ptr.is_null() {
                 return Ok(CaptureCapability::OpenFailed(errbuf_text(&error)));
             }
-            let handle = Handle { ptr, close: self.close };
+            let handle = Handle {
+                ptr,
+                close: self.close,
+            };
             // SAFETY: handle is valid and owned until the end of this call.
             unsafe {
-                for (setter, value) in [(self.snaplen, 128), (self.promisc, 0), (self.timeout, 100)] {
+                for (setter, value) in [(self.snaplen, 128), (self.promisc, 0), (self.timeout, 100)]
+                {
                     let code = setter(handle.ptr, value);
                     if code != 0 {
-                        return Ok(CaptureCapability::ActivationFailed(code, self.message(handle.ptr)));
+                        return Ok(CaptureCapability::ActivationFailed(
+                            code,
+                            self.message(handle.ptr),
+                        ));
                     }
                 }
                 let code = (self.activate)(handle.ptr);
                 if code == -8 || code == -11 {
-                    return Ok(CaptureCapability::PermissionDenied(self.message(handle.ptr)));
+                    return Ok(CaptureCapability::PermissionDenied(
+                        self.message(handle.ptr),
+                    ));
                 }
                 if code < 0 {
-                    return Ok(CaptureCapability::ActivationFailed(code, self.message(handle.ptr)));
+                    return Ok(CaptureCapability::ActivationFailed(
+                        code,
+                        self.message(handle.ptr),
+                    ));
                 }
                 if code > 0 {
                     return Ok(CaptureCapability::Warning(code, self.message(handle.ptr)));
