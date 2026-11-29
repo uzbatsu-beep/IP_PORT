@@ -50,3 +50,7 @@ A: unit/integration tests for context and session IDs, no synthetic endpoints, p
 ## DISC-01.B approved (DEC-024)
 
 [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md) records all NB-01–14, B.1–B.6, interface selector concept and acceptance. B.1–B.2 introduce a read-only library for Windows adapter snapshots and route queries, and a bounded session-local context registry using adapter LUID/compartment, source address including IPv6 zone, and next hop. Route lookup is OS evidence, not observed packet egress. No UI or scan lifecycle wiring, Npcap or new active requests in this candidate. Full Discovery still depends on B.3–E; no false host presence from route metadata.
+
+## DEC-025 preview findings
+
+See [ROADMAP.md](ROADMAP.md). D must enrich own adapter MAC, preserve source provenance, distinguish typed text protocol summaries from binary responses (HEX fallback), and confirm only supported validated protocol responses. No generic control or writes. E exact IP/CIDR/range filter alongside text. B.3–B.4 isolated capability/cache bridge described in [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md).

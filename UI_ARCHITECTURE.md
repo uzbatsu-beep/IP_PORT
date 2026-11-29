@@ -55,3 +55,7 @@ Local authoring environment has no Rust toolchain; fmt/preflight/build not execu
 ## Approved GUI follow-up and Discovery coordination (DEC-024)
 
 A merged (#30); visual smoke evidence exists; DPI/keyboard/persistence/full localization still open. B: interactive IP_PORT Design Lab, design tokens, typography, compact/standard density independent of palette. C: vector icons including table expansion/sort/quick actions/RTT, reusable controls, semantically distinct host and endpoint rows without losing virtualization. D: typed state and commands. E: complete RU/EN typed messages, preserve raw technical data. F: persist layout, density, panel widths, reset and restart. G: geometry, Windows DPI 100/125/150/200, both themes/languages, accessibility and performance acceptance. All remain separate PRs. B follows DISC-01.D in the approved sequence; coordinate C–G with DISC-01.E, not a bulk rewrite. Approved Network Context Lab interface concept: friendly adapter name, source IP/prefix, MAC, type, link rate, gateways, actual method availability and explicit degraded state, Auto/manual modes retained. Data foundation B.1–B.2 does not implement this GUI. See [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md).
+
+## DEC-025 visual defects
+
+C must unify all pictograms (navigation, sort, expansion, quick actions, diagnostics) under an embedded vector icon library; no runtime external fetch or missing glyph dependency. Separate host/endpoint semantics and retain virtualization. E typed full RU/EN. See [ROADMAP.md](ROADMAP.md).

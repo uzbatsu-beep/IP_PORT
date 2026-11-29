@@ -23,8 +23,8 @@ DEC-024 approved 2026-11-29. Base 422a77bbe1e9c87b72f138f0cacdadc19eb6a381. All 
 
 | Stage | Deliverable | State |
 |---|---|---|
-| B.1.1–1.3 | Owned adapter model, Windows GetAdaptersAddresses, friendly/system names, LUID/indices, compartment, prefixes/zones, physical address, MTU, type/status/link speeds/gateways | Candidate code |
-| B.2.1–2.3 | Route query, explicit source/adapter validation, Auto GetBestInterfaceEx then GetBestRoute2, session context registry, HostKey | Candidate code |
+| B.1.1–1.3 | Owned adapter model, Windows GetAdaptersAddresses, friendly/system names, LUID/indices, compartment, prefixes/zones, physical address, MTU, type/status/link speeds/gateways | Merged (#33) |
+| B.2.1–2.3 | Route query, explicit source/adapter validation, Auto GetBestInterfaceEx then GetBestRoute2, session context registry, HostKey | Merged (#33) |
 | B.3 | Dynamic Npcap presence/version, access and adapter matching, safe library search, missing/denied/unsupported capability diagnostics | Planned |
 | B.4 | Read-only GetIpNetTable2 with native state, interface identity, scope/exclusions, validated MAC, typed cache evidence | Planned |
 | B.5 | Scoped active ARP/NDP with verified response association, bounded tasks, deadlines and cancellation; no equipment writes | Planned |
@@ -55,3 +55,13 @@ Auto/manual preserved; list friendly name and IP/prefix; optional details MAC, t
 Manual Windows cases NOT RUN. Local Rust toolchain absent; no local fmt, clippy, build or tests claimed. Candidate CI required.
 
 References: https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getadaptersaddresses ; https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getbestroute2 ; https://docs.rs/windows-sys/0.61.2/windows_sys/Win32/NetworkManagement/IpHelper/index.html .
+
+## B.3–B.4 candidate (DEC-025)
+
+B.1–B.2 merged #33, main CI 46263747620 passed. B.3 uses absolute System32/Npcap/wpcap.dll, restricted DLL search, no global path changes or WinPcap fallback, required ABI exports, runtime version, exact NPF GUID matching, explicit worker-only diagnostic activation (non-promiscuous, snaplen 128, packet read timeout 100 ms), RAII cleanup, no frame reads or sends. Missing, loader/symbol errors, enumeration/adapter mismatch, permission denial, warnings, non-Ethernet and successful Ethernet activation are separate results. Activation success does not prove injection support. Opening may prompt elevation depending on installation; never auto-elevate. Packet read timeout is NOT a hard activation deadline. Hard cancellation/worker supervision is still required before runtime integration; B.5/C own active operations. No Npcap bundled or installed. New features only in existing windows-sys dependency, Cargo.lock unchanged.
+
+B.4 reads native neighbor table, caps accepted table at 262,144 rows, uses owned typed observations (LUID+compartment/index, scoped IP, validated unicast MAC, reachable/stale/delay/probe/permanent). Incomplete/unreachable/unknown and invalid rows omitted with count. Native table is freed by RAII. HostStore bridge consumes existing resolved target and exclusion sets and per-target route snapshot; rejects wrong adapter, destination or routed next hop. No synthetic endpoint or active response from cache; fresh route association and session cancellation remain C. Own adapter MAC enrichment remains D. Existing binary still not wired to this backend. The UI remains unchanged until integration.
+
+Manual Windows tests: installed/missing/access restricted Npcap, adapter mismatch, non-Ethernet, cache comparison Get-NetNeighbor, multiple NICs and routed targets. NOT RUN. No local Rust tools; exact Candidate CI required. See https://npcap.com/guide/npcap-devguide.html and https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getipnettable2 .
+
+Native empty neighbor table (ERROR_NOT_FOUND or zero entries) is successful empty observation, not a backend error. Broadcast/multicast cache observations cannot be applied as unicast host evidence.

@@ -69,7 +69,7 @@ fn encode(address: ScopedIp) -> SOCKADDR_INET {
     }
 }
 
-fn decode(address: &SOCKADDR_INET) -> Option<ScopedIp> {
+pub(super) fn decode(address: &SOCKADDR_INET) -> Option<ScopedIp> {
     // SAFETY: The initialized family discriminates the sockaddr union.
     unsafe {
         match address.si_family {
@@ -88,7 +88,7 @@ fn decode(address: &SOCKADDR_INET) -> Option<ScopedIp> {
     }
 }
 
-fn normalize_scope(mut address: ScopedIp, index: u32) -> ScopedIp {
+pub(super) fn normalize_scope(mut address: ScopedIp, index: u32) -> ScopedIp {
     if matches!(address.ip, IpAddr::V6(ip) if ip.is_unicast_link_local()) && address.scope_id == 0 {
         address.scope_id = index;
     }
@@ -298,4 +298,9 @@ pub fn best_route(adapters: &[Adapter], query: RouteQuery) -> Result<RouteContex
         next_hop: (!next_hop.ip.is_unspecified()).then_some(next_hop),
         route_metric: route.Metric,
     })
+}
+
+/// Read-only neighbor snapshot, independent of Npcap and port results.
+pub fn neighbors(adapters: &[Adapter]) -> Result<super::NeighborSnapshot, ContextError> {
+    super::neighbors::native::read(adapters)
 }
