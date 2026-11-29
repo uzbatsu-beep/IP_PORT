@@ -38,10 +38,7 @@ impl MacAddress {
 pub enum Evidence {
     ArpReply(MacAddress),
     NdpReply(MacAddress),
-    NeighborCache {
-        mac: MacAddress,
-        state: CacheState,
-    },
+    NeighborCache { mac: MacAddress, state: CacheState },
     IcmpReply,
     TcpOpen,
     TcpRefused,

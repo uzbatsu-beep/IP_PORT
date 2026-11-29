@@ -161,8 +161,8 @@ impl HostStore {
             return self.reject(ObserveError::InvalidEvidence);
         }
         let existing = self.index.get(&key).copied();
-        let duplicate = existing
-            .is_some_and(|index| self.records[index].evidence.contains_key(&evidence));
+        let duplicate =
+            existing.is_some_and(|index| self.records[index].evidence.contains_key(&evidence));
         if existing.is_none() && self.records.len() >= self.limits.hosts {
             return self.reject(ObserveError::HostLimit);
         }
