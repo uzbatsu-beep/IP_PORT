@@ -81,4 +81,4 @@ The new domain library is covered by the existing `cargo test --locked --all-tar
 
 ## DISC-01.B.1–B.2 (DEC-024)
 
-See [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md): pure tests for duplicate source IP, explicit adapter constraint, scoped IPv6, independent host contexts and bounded ID allocation; Windows-only read-only native adapter query smoke test. Manual route validation against Windows route/interface tables, multiple NICs/VPN, route change, IPv6 zones and unavailable route is pending; no active frames or packet capture in this increment. Existing CI and baselines unchanged; exact candidate and PR CI required.
+See [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md): pure tests for duplicate source IP, explicit adapter constraint, scoped IPv6, independent host contexts and bounded ID allocation; Windows-only read-only native adapter and IPv4 loopback route smoke tests. Manual route validation against Windows route/interface tables, multiple NICs/VPN, route change, IPv6 zones and unavailable route is pending; no active frames or packet capture in this increment. Existing CI and baselines unchanged; exact candidate and PR CI required.

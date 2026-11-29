@@ -48,7 +48,7 @@ Auto/manual preserved; list friendly name and IP/prefix; optional details MAC, t
 - NC-02 auto/explicit route and source; compare Get-NetRoute/Find-NetRoute; route changes, disconnected NIC, VPN and multi-NIC.
 - NC-03 duplicate source, explicit adapter, source mismatch, IPv6 zone and family validation; pure tests.
 - NC-04 stable HostKey for equivalent context, separate contexts, unresolved IDs, capacity and HostStore compatibility; pure tests.
-- NC-05 native Windows read-only query smoke; no new network probes, no port scanner regression.
+- NC-05 native Windows read-only adapter and IPv4 loopback route (Auto and explicit) smoke; no new network probes, no port scanner regression.
 - NC-06 existing baseline, exact candidate and independent PR CI; no weakened gates.
 - NC-07–09 later B.3–B.6: Npcap capabilities, cache provenance, active scope, timeout/cancel and lab proof.
 

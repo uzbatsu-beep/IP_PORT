@@ -117,6 +117,45 @@ fn ipv6_link_local_requires_zone_and_family_match() {
     );
 }
 
+#[test]
+fn route_key_distinguishes_next_hop_and_compartment() -> Result<(), ContextError> {
+    let mut contexts = ContextRegistry::new(4);
+    let direct = route(1);
+    let first = contexts.host_key(direct)?;
+    let routed = RouteContext {
+        next_hop: Some(ipv4(1)),
+        ..direct
+    };
+    assert_ne!(contexts.host_key(routed)?, first);
+    let other_compartment = RouteContext {
+        adapter: AdapterKey {
+            compartment: 2,
+            ..direct.adapter
+        },
+        ..direct
+    };
+    assert_ne!(contexts.host_key(other_compartment)?, first);
+    let mut changed_metric = direct;
+    changed_metric.route_metric = 200;
+    assert_eq!(contexts.host_key(changed_metric)?, first);
+    Ok(())
+}
+
+#[test]
+fn mismatched_ipv6_zone_cannot_become_resolved_context() {
+    let link_local = ScopedIp {
+        ip: IpAddr::V6(Ipv6Addr::new(0xfe80, 0, 0, 0, 0, 0, 0, 1)),
+        scope_id: 3,
+    };
+    let invalid = RouteContext {
+        destination: link_local,
+        source: link_local,
+        ..route(1)
+    };
+    let mut contexts = ContextRegistry::new(4);
+    assert_eq!(contexts.host_key(invalid), Err(ContextError::InvalidAddress));
+}
+
 #[cfg(windows)]
 #[test]
 fn native_adapter_query_is_read_only() -> Result<(), ContextError> {
@@ -127,5 +166,37 @@ fn native_adapter_query_is_read_only() -> Result<(), ContextError> {
             assert!(address.address.valid());
         }
     }
+    Ok(())
+}
+
+#[cfg(windows)]
+#[test]
+fn native_loopback_route_is_read_only() -> Result<(), ContextError> {
+    use ip_port_scanner::discovery::windows;
+
+    let adapters = windows::adapters()?;
+    let loopback = ScopedIp {
+        ip: IpAddr::V4(Ipv4Addr::LOCALHOST),
+        scope_id: 0,
+    };
+    let query = RouteQuery {
+        destination: loopback,
+        source: None,
+        adapter: None,
+    };
+    let route = windows::best_route(&adapters, query)?;
+    assert_eq!(route.source, loopback);
+    assert_eq!(route.destination, loopback);
+    assert!(route.next_hop.is_none());
+    let explicit = windows::best_route(
+        &adapters,
+        RouteQuery {
+            source: Some(loopback),
+            adapter: Some(route.adapter),
+            ..query
+        },
+    )?;
+    assert_eq!(explicit.adapter, route.adapter);
+    assert_eq!(explicit.source, loopback);
     Ok(())
 }

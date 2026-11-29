@@ -163,6 +163,10 @@ impl ContextRegistry {
             || route.source.ip.is_ipv4() != route.destination.ip.is_ipv4()
             || route.adapter.luid == 0
             || route.interface_index == 0
+            || (matches!(route.destination.ip, IpAddr::V6(ip) if ip.is_unicast_link_local())
+                && route.destination.scope_id != route.interface_index)
+            || (matches!(route.source.ip, IpAddr::V6(ip) if ip.is_unicast_link_local())
+                && route.source.scope_id != route.interface_index)
             || route.next_hop.is_some_and(|hop| {
                 !hop.valid()
                     || hop.ip.is_unspecified()
