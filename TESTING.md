@@ -66,3 +66,7 @@ Live QA runs isolated in optimized mode; functional suite excludes this large ma
 
 
 DEC-020: D-01–D-20 выполняются последовательно, один сценарий за раз. UDP D-08 имеет отдельные проверяемые состояния и лабораторный сценарий; отсутствие ответа не означает закрытый или открытый порт. Все исходные статусы NOT RUN, результаты заполняются только по факту. D4 фиксирует дефекты и принятие исключений.
+
+## UI-05.2.A — Layout Engine
+
+See [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md) for LA-01–LA-08. Unit tests exercise bounds, exact right/inline thresholds, no-selection/non-result routes, view-specific preferred widths and bounded inline inspector height. Existing shell, selection, 100k and performance tests remain mandatory. Native DPI and interactive resizing at 100/125/150/200% require real Windows evidence; do not mark manual acceptance PASS from CI.

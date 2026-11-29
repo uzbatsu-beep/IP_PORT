@@ -9,6 +9,15 @@
 
 ## [Unreleased]
 
+### UI-05.2.A — Layout Engine (DEC-021)
+- Centralize logical navigation and discovery geometry; choose inspector placement from actual remaining width and active table mode.
+- Bound expanded inline inspector height; preserve existing selection, virtualized tables, scanner behavior and preference schemas.
+- Add width-policy regressions and approved A–G architecture plan. Windows visual acceptance pending.
+
+### UI-05.1 (#29)
+- Consolidate toolbar, initial RU/EN labels, navigation density, vector refresh and conditional source IP editor; hide unselected inspector.
+- Accept inclusive short IPv4 last-octet ranges through the existing parser, with preview/exclusion regressions. Full localization and manual UI acceptance remain open.
+
 ### ENG-01.D preparation (DEC-020)
 - Reconcile engineering documentation with Windows-first CI and published Preview 1; retain exact-source steady/live baseline JSON, sequential Windows acceptance and technical debt. No runtime changes, new timing gate or completed manual acceptance claimed.
 

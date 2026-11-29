@@ -3,6 +3,7 @@ pub mod components;
 pub mod discovery;
 pub mod icons;
 pub mod knowledge;
+pub mod layout;
 pub mod navigation;
 pub mod preferences;
 pub mod quick_actions;

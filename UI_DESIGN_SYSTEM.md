@@ -24,3 +24,7 @@ Use [UI appearance](UI_APPEARANCE.md) as the source of theme tokens. Maintain ex
 ## Acceptance
 
 CI: formatting, Markdown links, Clippy, unit tests, MSRV and builds for three operating systems. New headless tests render components and populated flat/grouped views in every theme/palette combination; this is not pixel-level visual validation. Manual Windows check: compare Start/Stop, status indicators, disabled Clear, RTT chart, inspector, table selection and empty state in both themes; confirm unchanged scanning and export behavior. Check 880×560 and 125–200% DPI. UI-03 may change layout only after review of this foundation.
+
+## UI-05.2 evolution
+
+[UI_ARCHITECTURE.md](UI_ARCHITECTURE.md) records the approved layered component system and density modes. A centralizes panel geometry only; B introduces visual tokens/density, C expands reusable widgets. Keep semantic colors independent of palette and preserve virtualized table rendering.

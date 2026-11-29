@@ -1,6 +1,6 @@
 # План разработки IP / PORT Scanner
 
-Последняя актуализация: **2026-11-27** (исторические этапы сохранены), стабильная версия **v0.4.0** опубликована 2026-11-20. Это план приоритетов, не обещание сроков. Реализованная архитектура — в [ARCHITECTURE.md](ARCHITECTURE.md), проверки и критерии готовности — в [TESTING.md](TESTING.md).
+Последняя актуализация: **2026-11-29** (исторические этапы сохранены), стабильная версия **v0.4.0** опубликована 2026-11-20. Это план приоритетов, не обещание сроков. Реализованная архитектура — в [ARCHITECTURE.md](ARCHITECTURE.md), проверки и критерии готовности — в [TESTING.md](TESTING.md).
 
 ## Цель и принципы
 
@@ -317,7 +317,7 @@ Shared components, semantic status colors, reusable panel surfaces and table met
 | ENG-01.C3 | Typed SelectionState, stable IDs and command guards | Merged; Windows-first CI passed |
 | ENG-01.C4.1–C4.2 | Live harness and integration QA (LIVE-01–11) | Merged; Windows-first CI passed |
 | ENG-01.C4.3 | Analyze baseline and optimize measured bottlenecks | Discuss after D; separate PR if needed |
-| ENG-01.D1–D2 + D3 preparation | Engineering audit, baseline, step-by-step Windows acceptance | In review; manual execution pending |
+| ENG-01.D1–D2 + D3 preparation | Engineering audit, baseline, step-by-step Windows acceptance | Merged (#28); manual execution pending |
 | ENG-01.D4 | Acceptance report, defect triage and closure | After manual evidence; P0/P1 block closure |
 | UI-03.6 | Universal inspector and evidence sections | Planned; after ENG-01 |
 | UI-03.7 | Complete status bar and RU/EN localization | Planned |
@@ -326,3 +326,19 @@ Shared components, semantic status colors, reusable panel surfaces and table met
 See [UI_WORKSPACE.md](UI_WORKSPACE.md). UI-01 and UI-02 are merged; manual Windows acceptance is still a release gate. Existing grouped-by-host view is transitional; it is not a persistent Asset Store. No new protocol adapters or database are authorized here.
 
 Windows Preview 1 published: [v0.5.0](https://github.com/uzbatsu-beep/IP_PORT/releases/tag/preview-windows-v0.5.0-1), exact source 0c9108b5bc9e176963404e98ef2b00320adaefa4. Full stable release acceptance remains unchanged. Windows-first: Linux/macOS acceptance deferred to stable release (DEC-020).
+
+## UI-05.2 — GUI Architecture & Design System (DEC-021)
+
+UI-05.1 merged (#29); unfinished localization and manual DPI/appearance/preferences acceptance remain open. A–G are separate PRs; no automatic merge. See [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md).
+
+| Stage | Scope | Status |
+|---|---|---|
+| UI-05.2.A | Layout Engine: pure policy, actual width budgets, adaptive inspector | In development; CI/manual review pending |
+| UI-05.2.B | Design tokens, compact/standard density | Planned |
+| UI-05.2.C | Layered component library | Planned |
+| UI-05.2.D | GUI/application state boundaries and command architecture | Planned |
+| UI-05.2.E | Typed RU/EN localization and structured messages | Planned |
+| UI-05.2.F | Layout preference persistence | Planned |
+| UI-05.2.G | Integrated UI QA, DPI, accessibility and performance | Planned |
+
+UI-03.6/03.7 remain functional goals (inspector/evidence and full localization), coordinated with C/E rather than duplicated. ENG-01.D4 remains pending manual evidence; ENG-01.C4.3 remains after D. Existing baseline and quality gates are unchanged.
