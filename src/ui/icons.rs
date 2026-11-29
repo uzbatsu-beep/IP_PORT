@@ -10,6 +10,7 @@ pub enum Icon {
     Reports,
     Settings,
     Menu,
+    Refresh,
 }
 
 pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
@@ -79,6 +80,16 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
                     (0.5 + cos * 0.44, 0.5 + sin * 0.44),
                 );
             }
+        }
+        Icon::Refresh => {
+            line((0.8, 0.2), (0.8, 0.45));
+            line((0.8, 0.45), (0.55, 0.45));
+            line((0.8, 0.45), (0.65, 0.2));
+            line((0.65, 0.2), (0.35, 0.2));
+            line((0.35, 0.2), (0.15, 0.45));
+            line((0.15, 0.45), (0.2, 0.7));
+            line((0.2, 0.7), (0.45, 0.85));
+            line((0.45, 0.85), (0.75, 0.7));
         }
         Icon::Menu => {
             for y in [0.25, 0.5, 0.75] {

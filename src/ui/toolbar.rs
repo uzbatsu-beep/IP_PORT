@@ -1,6 +1,6 @@
 //! Global toolbar: commands and scan context are available in every route.
 use super::commands::{self, AppCommand};
-use super::{components, preferences::Language, theme::Theme};
+use super::{components, preferences::Language};
 use crate::app::{App, StatusLevel};
 use crate::scanner::ScanProtocol;
 use egui::{RichText, Ui};
@@ -130,19 +130,7 @@ fn controls(app: &mut App, ui: &mut Ui, lang: Language) {
         if app.is_exporting() {
             ui.spinner();
         }
-        ui.separator();
-        let theme_label = match app.appearance.theme {
-            Theme::Dark => lang.text("Light", "Светлая"),
-            Theme::Light => lang.text("Dark", "Тёмная"),
-        };
-        if ui.button(theme_label).clicked() {
-            commands::execute(app, ui.ctx(), AppCommand::ToggleTheme);
-        }
-        if ui.button(lang.text("Settings", "Настройки")).clicked() {
-            commands::execute(app, ui.ctx(), AppCommand::OpenSettings);
-        }
-        ui.selectable_value(&mut app.workspace.language, Language::English, "EN");
-        ui.selectable_value(&mut app.workspace.language, Language::Russian, "RU");
+
     });
 }
 
@@ -182,10 +170,10 @@ fn context(app: &App, ui: &mut Ui, lang: Language) {
             "—",
             18,
         );
-        ui.label(match current.protocol {
+        ui.label(RichText::new(match current.protocol {
             ScanProtocol::Tcp => "TCP",
             ScanProtocol::Udp => "UDP",
-        });
+        }).small());
     });
     if running {
         let (label, level) = if app.is_stopping() {
@@ -221,14 +209,11 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     egui::Panel::top("workspace_header")
         .resizable(false)
         .show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 3.0;
             controls(app, ui, lang);
             ui.separator();
             context(app, ui, lang);
         });
-    if app.workspace.language != lang {
-        app.workspace.save_language();
-        ui.ctx().request_repaint();
-    }
 }
 
 #[cfg(test)]

@@ -60,8 +60,14 @@ pub fn show_presets(app: &mut App, ui: &mut Ui, lang: Language) {
                     ui.input(|i| i.modifiers.command || i.modifiers.ctrl || i.modifiers.shift);
                 for preset in presets::presets_for_protocol(app.protocol) {
                     let active = presets::ports_input_matches(&app.ports_input, preset.ports);
+                    let name = match preset.name {
+                        "Common" => lang.text("Common", "Основные"),
+                        "Top 100" => lang.text("Top 100", "Топ-100"),
+                        "Web" => lang.text("Web", "Веб"),
+                        name => name,
+                    };
                     if ui
-                        .add(egui::Button::new(preset.name).selected(active))
+                        .add(egui::Button::new(name).selected(active))
                         .on_hover_text(format!(
                             "{}\n{}\nCtrl/Shift: append",
                             preset.description, preset.ports

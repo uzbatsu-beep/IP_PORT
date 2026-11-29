@@ -114,7 +114,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             });
     }
 
-    if wide && app.workspace.section.has_results() {
+    if wide && app.workspace.section.has_results() && app.selected_host().is_some() {
         egui::Panel::right("workspace_inspector")
             .resizable(false)
             .default_size(240.0)

@@ -231,8 +231,8 @@ pub fn apply_appearance(ctx: &egui::Context, appearance: Appearance) {
     ctx.set_visuals_of(theme, visuals(appearance));
     ctx.set_theme(preference);
     ctx.all_styles_mut(|style| {
-        style.spacing.item_spacing = egui::vec2(8.0, 8.0);
-        style.spacing.button_padding = egui::vec2(12.0, 6.0);
+        style.spacing.item_spacing = egui::vec2(6.0, 4.0);
+        style.spacing.button_padding = egui::vec2(8.0, 4.0);
         style.spacing.interact_size.y = 26.0;
         style
             .text_styles
