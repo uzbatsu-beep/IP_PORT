@@ -91,10 +91,10 @@ mod tests {
                     let plan = discovery_widths(available, mode);
                     assert!(plan.min <= plan.default && plan.default <= plan.max);
                     assert!(plan.max <= DISCOVERY_MAX);
-                    if available >= preferred_results_width(mode) + DISCOVERY_MIN + PANEL_ALLOWANCE {
+                    if available >= preferred_results_width(mode) + DISCOVERY_MIN + PANEL_ALLOWANCE
+                    {
                         assert!(
-                            available - plan.max - PANEL_ALLOWANCE
-                                >= preferred_results_width(mode)
+                            available - plan.max - PANEL_ALLOWANCE >= preferred_results_width(mode)
                         );
                     }
                 }
