@@ -333,7 +333,7 @@ UI-05.1 merged (#29); unfinished localization and manual DPI/appearance/preferen
 
 | Stage | Scope | Status |
 |---|---|---|
-| UI-05.2.A | Layout Engine: pure policy, actual width budgets, adaptive inspector | In development; CI/manual review pending |
+| UI-05.2.A | Layout Engine: pure policy, actual width budgets, adaptive inspector | Merged (#30); visual smoke evidence, full DPI acceptance pending |
 | UI-05.2.B | Design tokens, compact/standard density | Planned |
 | UI-05.2.C | Layered component library | Planned |
 | UI-05.2.D | GUI/application state boundaries and command architecture | Planned |
@@ -342,3 +342,18 @@ UI-05.1 merged (#29); unfinished localization and manual DPI/appearance/preferen
 | UI-05.2.G | Integrated UI QA, DPI, accessibility and performance | Planned |
 
 UI-03.6/03.7 remain functional goals (inspector/evidence and full localization), coordinated with C/E rather than duplicated. ENG-01.D4 remains pending manual evidence; ENG-01.C4.3 remains after D. Existing baseline and quality gates are unchanged.
+
+## DISC-01 — Multi-Method Host Discovery (DEC-022)
+
+Separate PRs A–F, Windows-first. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARCHITECTURE.md). The historical restriction on new adapters in UI-03 does not prohibit explicitly approved DISC-01 scanner-only detection.
+
+| Stage | Deliverable | Status |
+|---|---|---|
+| DISC-01.A | Host identity/store, evidence fusion, discovery configuration contracts, tests, IEEE download staging helper | In development; CI pending |
+| DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | Planned |
+| DISC-01.C | ICMP, TCP/UDP response evidence, coordinator, modes, scope and cancellation | Planned |
+| DISC-01.D | MAC/PTR/OUI enrichment, IEEE startup/manual/automatic refresh and protocol evidence | Planned |
+| DISC-01.E | Host-aware projection/selection, UI status/filters/inspector and export integration | Planned |
+| DISC-01.F | HD-P01–10, Windows/OT acceptance and comparison against reference scanners | Planned |
+
+UI-05.2.B–G and ENG-01.D4 remain open. EXP-02 report improvements are separate. Windows Preview 2 is published at source d529161f5cdcc2d1a10bbfd3a35e78c20c4e4051. Do not infer full Windows acceptance from CI.

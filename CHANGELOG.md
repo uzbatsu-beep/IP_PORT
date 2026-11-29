@@ -9,6 +9,11 @@
 
 ## [Unreleased]
 
+### DISC-01.A — host domain model (DEC-022)
+- Introduce session/context-scoped host identity, bounded HostStore and aggregated typed evidence with deterministic presence and MAC conflict derivation.
+- Define discovery configuration defaults and modes independently of existing TCP/UDP behavior. No runtime activation, new network probes or driver dependency in A.
+- Add an opt-in official IEEE download staging helper and offline validation tests; application refresh/cache integration remains pending.
+
 ### UI-05.2.A — Layout Engine (DEC-021)
 - Centralize logical navigation and discovery geometry; choose inspector placement from actual remaining width and active table mode.
 - Bound expanded inline inspector height; preserve existing selection, virtualized tables, scanner behavior and preference schemas.

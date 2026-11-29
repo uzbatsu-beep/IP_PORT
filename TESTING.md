@@ -70,3 +70,7 @@ DEC-020: D-01–D-20 выполняются последовательно, од
 ## UI-05.2.A — Layout Engine
 
 See [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md) for LA-01–LA-08. Unit tests exercise bounds, exact right/inline thresholds, no-selection/non-result routes, view-specific preferred widths and bounded inline inspector height. Existing shell, selection, 100k and performance tests remain mandatory. Native DPI and interactive resizing at 100/125/150/200% require real Windows evidence; do not mark manual acceptance PASS from CI.
+
+## DISC-01.A (DEC-022)
+
+The new domain library is covered by the existing `cargo test --locked --all-targets` functional suite. Tests cover scoped host identity (including unresolved contexts), stable session IDs, typed positive/negative/cache/name evidence, duplicate aggregation and out-of-order timestamps, MAC conflicts, bounded stores, default modes and no synthetic endpoints. No network calls or Npcap installation in A. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARCHITECTURE.md) for acceptance and HD-P01–10 planned cases. Existing 20k/100k and live performance gates are unchanged. IEEE staging script has offline unit tests; actual download and app import need Windows/internet evidence. Local Rust toolchain unavailable; exact-head CI required.
