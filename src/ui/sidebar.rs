@@ -28,7 +28,9 @@ pub fn show_appearance(app: &mut App, ui: &mut Ui) {
                         ui.selectable_value(&mut app.appearance.palette, palette, palette.label());
                     }
                 });
-            let reset = ui.button(lang.text("Reset appearance", "Сброс оформления")).clicked();
+            let reset = ui
+                .button(lang.text("Reset appearance", "Сброс оформления"))
+                .clicked();
             if reset {
                 app.appearance = theme::Appearance::default();
             }
@@ -37,7 +39,10 @@ pub fn show_appearance(app: &mut App, ui: &mut Ui) {
             }
             if let Some(error) = &app.appearance_error {
                 ui.label(RichText::new(error).color(theme::error(ui)).small());
-                if ui.button(lang.text("Retry save", "Повторить сохранение")).clicked() {
+                if ui
+                    .button(lang.text("Retry save", "Повторить сохранение"))
+                    .clicked()
+                {
                     app.save_appearance(ui.ctx());
                 }
             }

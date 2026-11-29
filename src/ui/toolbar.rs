@@ -130,7 +130,6 @@ fn controls(app: &mut App, ui: &mut Ui, lang: Language) {
         if app.is_exporting() {
             ui.spinner();
         }
-
     });
 }
 
@@ -170,10 +169,13 @@ fn context(app: &App, ui: &mut Ui, lang: Language) {
             "—",
             18,
         );
-        ui.label(RichText::new(match current.protocol {
-            ScanProtocol::Tcp => "TCP",
-            ScanProtocol::Udp => "UDP",
-        }).small());
+        ui.label(
+            RichText::new(match current.protocol {
+                ScanProtocol::Tcp => "TCP",
+                ScanProtocol::Udp => "UDP",
+            })
+            .small(),
+        );
     });
     if running {
         let (label, level) = if app.is_stopping() {
