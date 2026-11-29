@@ -90,7 +90,8 @@ mod native {
     type Datalink = unsafe extern "C" fn(*mut c_void) -> c_int;
     type Nonblock = unsafe extern "C" fn(*mut c_void, c_int, *mut c_char) -> c_int;
     type SendPacket = unsafe extern "C" fn(*mut c_void, *const u8, c_int) -> c_int;
-    type NextPacket = unsafe extern "C" fn(*mut c_void, *mut *const PacketHeader, *mut *const u8) -> c_int;
+    type NextPacket =
+        unsafe extern "C" fn(*mut c_void, *mut *const PacketHeader, *mut *const u8) -> c_int;
 
     // Windows timeval uses 32-bit long fields on x64 (LLP64).
     #[repr(C)]
@@ -356,9 +357,13 @@ mod native {
             let route = request.route();
             let adapters = windows::adapters()
                 .map_err(|e| NpcapError::Active(format!("adapter snapshot: {e:?}")))?;
-            let adapter = adapters.iter().find(|a| a.key == route.adapter)
+            let adapter = adapters
+                .iter()
+                .find(|a| a.key == route.adapter)
                 .ok_or(NpcapError::AdapterNotFound)?;
-            if adapter.physical_address.as_slice() != request.mac().octets() || adapter.oper_status != 1 {
+            if adapter.physical_address.as_slice() != request.mac().octets()
+                || adapter.oper_status != 1
+            {
                 return Err(NpcapError::Active("adapter changed".into()));
             }
             let query = RouteQuery {
@@ -374,8 +379,9 @@ mod native {
             macro_rules! active_symbol {
                 ($name:literal, $ty:ty) => {{
                     // SAFETY: the loaded Npcap module owns the named ABI export.
-                    let raw = unsafe { GetProcAddress(self._library.0, concat!($name, "\0").as_ptr()) }
-                        .ok_or(NpcapError::MissingSymbol($name))?;
+                    let raw =
+                        unsafe { GetProcAddress(self._library.0, concat!($name, "\0").as_ptr()) }
+                            .ok_or(NpcapError::MissingSymbol($name))?;
                     // SAFETY: export signature matches the declared Npcap C ABI.
                     unsafe { std::mem::transmute::<RawProc, $ty>(raw) }
                 }};
@@ -395,13 +401,17 @@ mod native {
             if ptr.is_null() {
                 return Err(NpcapError::Active(errbuf_text(&error)));
             }
-            let handle = Handle { ptr, close: self.close };
+            let handle = Handle {
+                ptr,
+                close: self.close,
+            };
             let frame = frames::solicitation(request)
                 .ok_or_else(|| NpcapError::Active("invalid request family".into()))?;
             // SAFETY: this call exclusively owns the live pcap handle. Packet
             // pointers are consumed before the next read and never retained.
             unsafe {
-                for (setter, value) in [(self.snaplen, 1514), (self.promisc, 0), (self.timeout, 10)] {
+                for (setter, value) in [(self.snaplen, 1514), (self.promisc, 0), (self.timeout, 10)]
+                {
                     if setter(handle.ptr, value) != 0 {
                         return Err(NpcapError::Active(self.message(handle.ptr)));
                     }
@@ -410,7 +420,9 @@ mod native {
                     return Ok(ActiveOutcome::Cancelled);
                 }
                 if (self.activate)(handle.ptr) != 0 || (self.datalink)(handle.ptr) != 1 {
-                    return Err(NpcapError::Active("activation warning/error or unsupported link".into()));
+                    return Err(NpcapError::Active(
+                        "activation warning/error or unsupported link".into(),
+                    ));
                 }
                 if nonblock(handle.ptr, 1, error.as_mut_ptr()) != 0 {
                     return Err(NpcapError::Active(errbuf_text(&error)));

@@ -1,8 +1,8 @@
 //! Staged network discovery backend; no automatic scan activation.
 mod active;
+mod context;
 #[cfg(any(windows, test))]
 mod frames;
-mod context;
 mod neighbors;
 mod npcap;
 

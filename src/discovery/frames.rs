@@ -148,10 +148,19 @@ mod tests {
     use super::*;
 
     fn request(source: IpAddr, destination: IpAddr) -> Option<ActiveRequest> {
-        let source = ScopedIp { ip: source, scope_id: 0 };
-        let destination = ScopedIp { ip: destination, scope_id: 0 };
+        let source = ScopedIp {
+            ip: source,
+            scope_id: 0,
+        };
+        let destination = ScopedIp {
+            ip: destination,
+            scope_id: 0,
+        };
         let adapter = Adapter {
-            key: AdapterKey { compartment: 1, luid: 1 },
+            key: AdapterKey {
+                compartment: 1,
+                luid: 1,
+            },
             system_name: String::new(),
             friendly_name: String::new(),
             description: String::new(),
@@ -163,7 +172,10 @@ mod tests {
             transmit_bps: 0,
             receive_bps: 0,
             physical_address: vec![0, 1, 2, 3, 4, 5],
-            addresses: vec![AdapterAddress { address: source, prefix_len: if source.ip.is_ipv4() { 24 } else { 64 } }],
+            addresses: vec![AdapterAddress {
+                address: source,
+                prefix_len: if source.ip.is_ipv4() { 24 } else { 64 },
+            }],
             gateways: vec![],
         };
         let route = RouteContext {
@@ -174,7 +186,13 @@ mod tests {
             next_hop: None,
             route_metric: 1,
         };
-        ActiveRequest::new(&adapter, route, &HashSet::from([destination.ip]), &HashSet::new()).ok()
+        ActiveRequest::new(
+            &adapter,
+            route,
+            &HashSet::from([destination.ip]),
+            &HashSet::new(),
+        )
+        .ok()
     }
 
     #[test]
