@@ -47,6 +47,8 @@ pub fn apply_neighbor(
     if observation.adapter != route.adapter
         || observation.interface_index != route.interface_index
         || observation.address != route.destination
+        || observation.address.ip.is_multicast()
+        || observation.address.ip == IpAddr::V4(std::net::Ipv4Addr::BROADCAST)
         || route.next_hop.is_some()
     {
         return Err(NeighborError::RouteMismatch);
@@ -68,6 +70,7 @@ pub fn apply_neighbor(
 pub(super) mod native {
     use std::ptr;
 
+    use windows_sys::Win32::Foundation::ERROR_NOT_FOUND;
     use windows_sys::Win32::NetworkManagement::IpHelper::{
         FreeMibTable, GetIpNetTable2, MIB_IPNET_TABLE2,
     };
@@ -92,6 +95,12 @@ pub(super) mod native {
         let mut table = ptr::null_mut();
         // SAFETY: writable output pointer; API owns the returned allocation.
         let status = unsafe { GetIpNetTable2(AF_UNSPEC, &mut table) };
+        if status == ERROR_NOT_FOUND {
+            if !table.is_null() {
+                drop(Table(table));
+            }
+            return Ok(NeighborSnapshot::default());
+        }
         if status != 0 {
             return Err(ContextError::Native(status));
         }
@@ -101,6 +110,9 @@ pub(super) mod native {
         let owner = Table(table);
         // SAFETY: successful API call initializes the header.
         let count = unsafe { (*owner.0).NumEntries as usize };
+        if count == 0 {
+            return Ok(NeighborSnapshot::default());
+        }
         if count > MAX_ROWS {
             return Err(ContextError::Capacity);
         }

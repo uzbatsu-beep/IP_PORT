@@ -231,10 +231,10 @@ mod native {
             let mut error = [0; 256];
             // SAFETY: writable list output and PCAP_ERRBUF_SIZE buffer.
             let result = unsafe { (self.find)(&mut head, error.as_mut_ptr()) };
-            let owner = Devices { head, free: self.free };
             if result != 0 {
                 return Err(NpcapError::Enumeration(errbuf_text(&error)));
             }
+            let owner = Devices { head, free: self.free };
             let mut cursor = owner.head;
             let mut devices = Vec::new();
             // SAFETY: list and its strings remain alive in owner until return.
