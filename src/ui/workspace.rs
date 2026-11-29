@@ -254,6 +254,47 @@ mod tests {
     }
 
     #[test]
+    fn adaptive_layout_preserves_scan_draft_and_selection() {
+        let mut app = App::default_state();
+        app.targets_input = "192.0.2.1-254".to_owned();
+        app.ports_input = "80,502".to_owned();
+        let expected_scope = app.refresh_input_preview().unwrap();
+        app.push_result(crate::scanner::ScanResult::new(
+            IpAddr::V4(Ipv4Addr::LOCALHOST),
+            80,
+            crate::scanner::probe::service_name(80),
+            Duration::from_millis(1),
+        ));
+        app.select_endpoint(0);
+        let ctx = egui::Context::default();
+        crate::ui::theme::apply(&ctx);
+        for expanded in [false, true] {
+            app.workspace.expanded = expanded;
+            for mode in [ResultsViewMode::GroupedByHost, ResultsViewMode::Flat] {
+                app.view_mode = mode;
+                for section in [Section::Discovery, Section::Devices, Section::Settings] {
+                    select_section(&mut app, section);
+                    for width in [880.0, 1180.0, 1440.0, 1920.0] {
+                        let input = egui::RawInput {
+                            screen_rect: Some(egui::Rect::from_min_size(
+                                egui::Pos2::ZERO,
+                                egui::vec2(width, 560.0),
+                            )),
+                            ..Default::default()
+                        };
+                        let mut output = ctx.run_ui(input, |ui| app.update_ui(ui));
+                        output.textures_delta.clear();
+                        assert!(!output.shapes.is_empty());
+                        assert_eq!(app.selected_endpoint_index(), Some(0));
+                        assert_eq!(app.results().len(), 1);
+                        assert_eq!(app.refresh_input_preview().unwrap(), expected_scope);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
     fn workspace_shell_renders_at_supported_widths_and_languages() {
         let mut app = App::default_state();
         app.push_result(crate::scanner::ScanResult::new(

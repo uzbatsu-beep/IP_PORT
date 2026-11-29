@@ -33,7 +33,7 @@ Target layers: shell (layout/navigation/toolbar/status), design (tokens/theme/ty
 
 ## A — implemented policy
 
-All dimensions are egui logical points, not physical pixels. Navigation remains 44/176 (density changes in B); discovery 280–460 with preferred 300 and actual available-width clamp. Preferred result widths are 720 Devices and 600 Ports (column minimum sums 650 and 545 plus spacing); 24 points reserve for margins/scrollbars. Right inspector 280, available only for result routes with selection and when remaining space after navigation and actual discovery allocation fits the preferred result width + inspector + allowance. Otherwise inline inspector is collapsible with scroll content bounded by 35% of remaining height, max 180. No selection/non-result routes reserve no inspector.
+All dimensions are egui logical points, not physical pixels. Navigation remains 44/176 (density changes in B); discovery 280–460 with preferred 300 and actual available-width clamp. Preferred result widths are 720 Devices and 600 Ports (column minimum sums 685 and 545 plus spacing); 24 points reserve for margins/scrollbars. Right inspector 280, available only for result routes with selection and when remaining space after navigation and actual discovery allocation fits the preferred result width + inspector + allowance. Otherwise inline inspector is collapsible with scroll content bounded by 35% of remaining height, max 180. No selection/non-result routes reserve no inspector.
 
 Preferred widths are targets, not guarantees at narrow viewports. The supported 880-point minimum may require horizontal table scrolling; no columns or scan controls are removed. Panel resize state is still egui session state; persistent layout, docking, column redesign and density are not implemented in A. Real widget margins may differ from the conservative allowance; verify geometry on Windows.
 
@@ -45,7 +45,7 @@ Preferred widths are targets, not guarantees at narrow viewports. The supported 
 | LA-02 | Inspector right/inline exact threshold, view-specific behavior | Unit policy tests |
 | LA-03 | No inspector without selection or on non-result route | Unit policy tests |
 | LA-04 | Inline scroll height bounded; results remain accessible | Unit policy and manual expanded inspector |
-| LA-05 | Resize discovery and window; expand/collapse nav; switch routes and table modes; selection and scan draft preserved | Existing headless regressions + manual |
+| LA-05 | Resize discovery and window; expand/collapse nav; switch routes and table modes; selection and scan draft preserved | Headless adaptive matrix + existing regressions + manual |
 | LA-06 | Light/Dark, RU/EN, Windows 100/125/150/200%; check clipping, scroll and keyboard at minimum size | Manual, NOT RUN |
 | LA-07 | Existing 100k virtualization, steady/live performance and mandatory Quality Gate unchanged | Exact-head CI |
 | LA-08 | No scan lifecycle, scope, profile/export or preference schema regression | Existing CI + manual |

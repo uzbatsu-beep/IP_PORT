@@ -34,7 +34,7 @@ pub fn navigation_width(expanded: bool) -> f32 {
     }
 }
 
-/// Devices: 650 points of minimum column widths, plus spacing.
+/// Devices: 685 points of minimum column widths, plus spacing.
 /// Ports: 545 points of minimum column widths, plus spacing.
 /// These are preferred central widths, not hard viewport constraints.
 pub fn preferred_results_width(mode: ResultsViewMode) -> f32 {
@@ -91,8 +91,7 @@ mod tests {
                     let plan = discovery_widths(available, mode);
                     assert!(plan.min <= plan.default && plan.default <= plan.max);
                     assert!(plan.max <= DISCOVERY_MAX);
-                    if available >= preferred_results_width(mode) + DISCOVERY_MIN + PANEL_ALLOWANCE
-                    {
+                    if available >= preferred_results_width(mode) + DISCOVERY_MIN + PANEL_ALLOWANCE {
                         assert!(
                             available - plan.max - PANEL_ALLOWANCE
                                 >= preferred_results_width(mode)
