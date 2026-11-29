@@ -68,7 +68,16 @@ fn statistics(samples: &[Sample]) -> Statistics {
     let macs: HashSet<_> = samples.iter().filter_map(|s| s.mac.as_ref()).collect();
     let contexts: HashSet<_> = samples
         .iter()
-        .map(|s| (s.compartment, s.adapter_luid, s.interface_index, &s.source, &s.destination, &s.adapter_mac))
+        .map(|s| {
+            (
+                s.compartment,
+                s.adapter_luid,
+                s.interface_index,
+                &s.source,
+                &s.destination,
+                &s.adapter_mac,
+            )
+        })
         .collect();
     Statistics {
         replies: samples.iter().filter(|s| s.outcome == "Reply").count(),
@@ -79,7 +88,11 @@ fn statistics(samples: &[Sample]) -> Statistics {
         min_ms: times.first().copied(),
         avg_ms: (count != 0).then(|| times.iter().map(|&t| t as f64).sum::<f64>() / count as f64),
         max_ms: times.last().copied(),
-        p95_ms: (count * 95).div_ceil(100).checked_sub(1).and_then(|i| times.get(i)).copied(),
+        p95_ms: (count * 95)
+            .div_ceil(100)
+            .checked_sub(1)
+            .and_then(|i| times.get(i))
+            .copied(),
     }
 }
 
@@ -111,7 +124,10 @@ struct ReportSnapshot {
 }
 
 fn unix_ms() -> Option<u128> {
-    SystemTime::now().duration_since(UNIX_EPOCH).ok().map(|d| d.as_millis())
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .map(|d| d.as_millis())
 }
 
 fn build_sha() -> &'static str {
@@ -180,7 +196,11 @@ fn mac_text(bytes: &[u8]) -> String {
     if bytes.is_empty() {
         return "—".into();
     }
-    bytes.iter().map(|b| format!("{b:02X}")).collect::<Vec<_>>().join(":")
+    bytes
+        .iter()
+        .map(|b| format!("{b:02X}"))
+        .collect::<Vec<_>>()
+        .join(":")
 }
 
 fn execute(
@@ -222,7 +242,13 @@ fn execute(
                 );
                 emit(tx, format!("Omissions: {:?}", cache.omissions));
                 for row in cache.observations.iter().take(256) {
-                    emit(tx, format!("Cache: {:?} | interface={} | MAC={} | state={:?}", row.address, row.interface_index, row.mac, row.state));
+                    emit(
+                        tx,
+                        format!(
+                            "Cache: {:?} | interface={} | MAC={} | state={:?}",
+                            row.address, row.interface_index, row.mac, row.state
+                        ),
+                    );
                 }
                 if cache.observations.len() > 256 {
                     emit(tx, "Cache display capped at 256 rows".into());
@@ -266,7 +292,17 @@ fn execute(
         .iter()
         .find(|a| a.key == route.adapter)
         .ok_or("Route adapter missing")?;
-    emit(tx, format!("Selected adapter: {} | MAC={} | IPv4 index={} | IPv6 index={} | addresses={:?}", adapter.friendly_name, mac_text(&adapter.physical_address), adapter.ipv4_index, adapter.ipv6_index, adapter.addresses));
+    emit(
+        tx,
+        format!(
+            "Selected adapter: {} | MAC={} | IPv4 index={} | IPv6 index={} | addresses={:?}",
+            adapter.friendly_name,
+            mac_text(&adapter.physical_address),
+            adapter.ipv4_index,
+            adapter.ipv6_index,
+            adapter.addresses
+        ),
+    );
     let request = ActiveRequest::new(
         adapter,
         route,
@@ -300,7 +336,10 @@ fn execute(
         npcap_version: runtime.version().to_owned(),
     };
     if cancel.load(Ordering::Acquire) || outcome == ActiveOutcome::Cancelled {
-        emit(tx, format!("Outcome: Cancelled; total probe call: {call_ms} ms"));
+        emit(
+            tx,
+            format!("Outcome: Cancelled; total probe call: {call_ms} ms"),
+        );
         emit(tx, "Cancelled: no evidence committed".into());
         return Ok(Some(sample));
     }
@@ -309,7 +348,13 @@ fn execute(
         ActiveOutcome::TimedOut => ("TimedOut", None),
         ActiveOutcome::Cancelled => ("Cancelled", None),
     };
-    emit(tx, format!("Outcome: {status}; MAC={}; total probe call: {call_ms} ms", mac.as_deref().unwrap_or("—")));
+    emit(
+        tx,
+        format!(
+            "Outcome: {status}; MAC={}; total probe call: {call_ms} ms",
+            mac.as_deref().unwrap_or("—")
+        ),
+    );
     let mut contexts = ContextRegistry::new(1);
     let mut hosts = HostStore::new(SessionId(1), Limits::default());
     let id = apply_active(request, outcome, &mut contexts, &mut hosts, 0)
@@ -411,7 +456,10 @@ impl QaApp {
         let cancel = Arc::new(AtomicBool::new(false));
         let flag = Arc::clone(&cancel);
         let started = Instant::now();
-        self.report.push_str(&format!("\n--- {action:?} ---\nStart UTC unix ms: {:?}\n", unix_ms()));
+        self.report.push_str(&format!(
+            "\n--- {action:?} ---\nStart UTC unix ms: {:?}\n",
+            unix_ms()
+        ));
         let result = std::thread::Builder::new()
             .name("backend-qa".into())
             .spawn(move || run_action(action, input, &tx, &flag, started));
@@ -442,7 +490,9 @@ impl QaApp {
                     Ok(Event::Finished(mut run, finished_at)) => {
                         if run.cancel_requested {
                             run.cancel_to_finish_ms = worker.cancel_at.and_then(|at| {
-                                finished_at.checked_duration_since(at).map(|d| d.as_millis())
+                                finished_at
+                                    .checked_duration_since(at)
+                                    .map(|d| d.as_millis())
                             });
                         }
                         self.report.push_str(&format!(
@@ -512,9 +562,9 @@ impl QaApp {
                 } else {
                     Ok(snapshot.log.into_bytes())
                 };
-                let status = match bytes.and_then(|bytes| {
-                    std::fs::write(&path, bytes).map_err(|e| e.to_string())
-                }) {
+                let status = match bytes
+                    .and_then(|bytes| std::fs::write(&path, bytes).map_err(|e| e.to_string()))
+                {
                     Ok(()) => format!("Saved: {}", path.display()),
                     Err(error) => format!("Save failed: {error}"),
                 };
@@ -578,7 +628,10 @@ impl eframe::App for QaApp {
             });
             ui.horizontal(|ui| {
                 if let Some(worker) = &mut self.worker {
-                    if ui.add_enabled(worker.cancel_at.is_none(), egui::Button::new("Cancel")).clicked() {
+                    if ui
+                        .add_enabled(worker.cancel_at.is_none(), egui::Button::new("Cancel"))
+                        .clicked()
+                    {
                         worker.cancel_at = Some(Instant::now());
                         worker.cancel.store(true, Ordering::Release);
                     }
@@ -601,10 +654,16 @@ impl eframe::App for QaApp {
                     self.runs.clear();
                     self.save_status.clear();
                 }
-                if ui.add_enabled(idle, egui::Button::new("Save TXT")).clicked() {
+                if ui
+                    .add_enabled(idle, egui::Button::new("Save TXT"))
+                    .clicked()
+                {
                     self.save(false);
                 }
-                if ui.add_enabled(idle, egui::Button::new("Save JSON")).clicked() {
+                if ui
+                    .add_enabled(idle, egui::Button::new("Save JSON"))
+                    .clicked()
+                {
                     self.save(true);
                 }
             });
