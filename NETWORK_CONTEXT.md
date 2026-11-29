@@ -98,3 +98,5 @@ Explicit `ip_port_scanner.exe --backend-qa` starts an isolated GUI in the same W
 ## B.6.1 (DEC-027)
 
 PR #35 merged, main CI 46279974896 passed. Initial manual evidence and defect registry: [qa/acceptance/windows-backend-b6.md](qa/acceptance/windows-backend-b6.md). QA-only series calls existing single-target probe unchanged, serial and bounded; stop on first backend error. No hard cancellation of native calls; measured UI cancellation to worker completion. Neighbor omission reasons preserve existing first-rejection order and total; no changes to acceptance predicate. Native Windows active backend B.7 deferred.
+
+B.6.1 structured sample metadata preserves selected context; context changes are reported separately from same-context MAC disagreement.

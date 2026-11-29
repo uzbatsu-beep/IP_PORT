@@ -29,20 +29,28 @@ struct Input {
     interval_ms: u64,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 struct Sample {
     outcome: &'static str,
     call_ms: u128,
     mac: Option<String>,
     presence: Option<String>,
+    interface_index: u32,
+    adapter_luid: u64,
+    compartment: u32,
+    source: String,
+    destination: String,
+    adapter_mac: String,
+    npcap_version: String,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 struct Statistics {
     replies: usize,
     timeouts: usize,
     cancelled: usize,
     mac_conflict: bool,
+    context_changed: bool,
     min_ms: Option<u128>,
     avg_ms: Option<f64>,
     max_ms: Option<u128>,
@@ -58,11 +66,16 @@ fn statistics(samples: &[Sample]) -> Statistics {
     times.sort_unstable();
     let count = times.len();
     let macs: HashSet<_> = samples.iter().filter_map(|s| s.mac.as_ref()).collect();
+    let contexts: HashSet<_> = samples
+        .iter()
+        .map(|s| (s.compartment, s.adapter_luid, s.interface_index, &s.source, &s.destination, &s.adapter_mac))
+        .collect();
     Statistics {
         replies: samples.iter().filter(|s| s.outcome == "Reply").count(),
         timeouts: samples.iter().filter(|s| s.outcome == "TimedOut").count(),
         cancelled: samples.iter().filter(|s| s.outcome == "Cancelled").count(),
-        mac_conflict: macs.len() > 1,
+        mac_conflict: macs.len() > 1 && contexts.len() == 1,
+        context_changed: contexts.len() > 1,
         min_ms: times.first().copied(),
         avg_ms: (count != 0).then(|| times.iter().map(|&t| t as f64).sum::<f64>() / count as f64),
         max_ms: times.last().copied(),
@@ -70,7 +83,7 @@ fn statistics(samples: &[Sample]) -> Statistics {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 struct RunRecord {
     action: String,
     target: String,
@@ -85,6 +98,16 @@ struct RunRecord {
     error: Option<String>,
     samples: Vec<Sample>,
     stats: Statistics,
+}
+
+#[derive(Serialize)]
+struct ReportSnapshot {
+    schema: &'static str,
+    version: &'static str,
+    build_sha: &'static str,
+    exported_unix_ms: Option<u128>,
+    runs: Vec<RunRecord>,
+    log: String,
 }
 
 fn unix_ms() -> Option<u128> {
@@ -105,7 +128,7 @@ fn report_header() -> String {
 
 enum Event {
     Line(String),
-    Finished(RunRecord, Instant),
+    Finished(Box<RunRecord>, Instant),
 }
 
 struct Worker {
@@ -263,15 +286,23 @@ fn execute(
         .probe_neighbor(request, Duration::from_millis(input.timeout_ms), cancel)
         .map_err(|e| format!("Active probe: {e:?}"))?;
     let call_ms = start.elapsed().as_millis();
+    let mut sample = Sample {
+        outcome: "Cancelled",
+        call_ms,
+        mac: None,
+        presence: None,
+        interface_index: route.interface_index,
+        adapter_luid: route.adapter.luid,
+        compartment: route.adapter.compartment,
+        source: format!("{:?}", route.source),
+        destination: format!("{:?}", route.destination),
+        adapter_mac: mac_text(&adapter.physical_address),
+        npcap_version: runtime.version().to_owned(),
+    };
     if cancel.load(Ordering::Acquire) || outcome == ActiveOutcome::Cancelled {
         emit(tx, format!("Outcome: Cancelled; total probe call: {call_ms} ms"));
         emit(tx, "Cancelled: no evidence committed".into());
-        return Ok(Some(Sample {
-            outcome: "Cancelled",
-            call_ms,
-            mac: None,
-            presence: None,
-        }));
+        return Ok(Some(sample));
     }
     let (status, mac) = match outcome {
         ActiveOutcome::Reply(mac) => ("Reply", Some(mac.to_string())),
@@ -294,12 +325,10 @@ fn execute(
         );
         format!("{:?}", record.presence())
     });
-    Ok(Some(Sample {
-        outcome: status,
-        call_ms,
-        mac,
-        presence,
-    }))
+    sample.outcome = status;
+    sample.mac = mac;
+    sample.presence = presence;
+    Ok(Some(sample))
 }
 
 fn run_action(
@@ -359,7 +388,7 @@ fn run_action(
         stats: statistics(&samples),
         samples,
     };
-    let _ = tx.send(Event::Finished(record, finished));
+    let _ = tx.send(Event::Finished(Box::new(record), finished));
 }
 
 impl QaApp {
@@ -421,12 +450,12 @@ impl QaApp {
                             run.elapsed_ms, run.cancel_requested, run.cancel_to_finish_ms
                         ));
                         self.report.push_str(&format!(
-                            "Samples: {}/{}; Reply={} Timeout={} Cancelled={} Errors={} MAC conflict={}\nMin={:?} Avg={:?} Max={:?} P95={:?} ms\n",
+                            "Samples: {}/{}; Reply={} Timeout={} Cancelled={} Errors={} MAC conflict={} Context changed={}\nMin={:?} Avg={:?} Max={:?} P95={:?} ms\n",
                             run.samples.len(), run.requested, run.stats.replies, run.stats.timeouts,
-                            run.stats.cancelled, usize::from(run.error.is_some()), run.stats.mac_conflict,
+                            run.stats.cancelled, if run.error.is_some() { 1 } else { 0 }, run.stats.mac_conflict, run.stats.context_changed,
                             run.stats.min_ms, run.stats.avg_ms, run.stats.max_ms, run.stats.p95_ms
                         ));
-                        self.runs.push(run);
+                        self.runs.push(*run);
                     }
                     Err(TryRecvError::Empty) => break,
                     Err(TryRecvError::Disconnected) => {
@@ -466,32 +495,26 @@ impl QaApp {
         else {
             return;
         };
-        // Snapshot serialization is bounded by the QA run limits; disk I/O
-        // is always performed outside the GUI thread.
-        let bytes = if json {
-            serde_json::to_vec_pretty(&serde_json::json!({
-                "schema": "ip-port-backend-qa/v1",
-                "version": env!("CARGO_PKG_VERSION"),
-                "build_sha": build_sha(),
-                "exported_unix_ms": unix_ms(),
-                "runs": &self.runs,
-                "log": &self.report,
-            }))
-        } else {
-            Ok(self.report.as_bytes().to_vec())
-        };
-        let bytes = match bytes {
-            Ok(bytes) => bytes,
-            Err(error) => {
-                self.save_status = format!("Report serialization error: {error}");
-                return;
-            }
+        let snapshot = ReportSnapshot {
+            schema: "ip-port-backend-qa/v1",
+            version: env!("CARGO_PKG_VERSION"),
+            build_sha: build_sha(),
+            exported_unix_ms: unix_ms(),
+            runs: if json { self.runs.clone() } else { Vec::new() },
+            log: self.report.clone(),
         };
         let (tx, rx) = channel();
         let result = std::thread::Builder::new()
             .name("qa-report-save".into())
             .spawn(move || {
-                let status = match std::fs::write(&path, bytes) {
+                let bytes = if json {
+                    serde_json::to_vec_pretty(&snapshot).map_err(|e| e.to_string())
+                } else {
+                    Ok(snapshot.log.into_bytes())
+                };
+                let status = match bytes.and_then(|bytes| {
+                    std::fs::write(&path, bytes).map_err(|e| e.to_string())
+                }) {
                     Ok(()) => format!("Saved: {}", path.display()),
                     Err(error) => format!("Save failed: {error}"),
                 };
@@ -655,6 +678,13 @@ mod tests {
                 call_ms,
                 mac: mac.map(str::to_owned),
                 presence: None,
+                interface_index: 1,
+                adapter_luid: 1,
+                compartment: 1,
+                source: String::new(),
+                destination: String::new(),
+                adapter_mac: String::new(),
+                npcap_version: String::new(),
             });
         }
         let stats = statistics(&samples);
@@ -663,6 +693,10 @@ mod tests {
         assert_eq!(stats.max_ms, Some(1000));
         assert_eq!(stats.p95_ms, Some(1000));
         assert!(stats.mac_conflict);
+        assert!(!stats.context_changed);
+        samples[1].adapter_luid = 2;
+        assert!(statistics(&samples).context_changed);
+        assert!(!statistics(&samples).mac_conflict);
         assert_eq!(statistics(&[]).avg_ms, None);
         assert_eq!(statistics(&[]).p95_ms, None);
     }
