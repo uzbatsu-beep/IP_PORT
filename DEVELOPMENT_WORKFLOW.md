@@ -1,6 +1,6 @@
 # ENG-02 — Development Environment & Preflight Automation
 
-Maintainer authorized work on ENG-02 on 2026-11-29 after DISC-01.A (#31) merge. This proposal is implemented on a candidate branch, not yet accepted into main.
+Maintainer authorized work on ENG-02 on 2026-11-29 after DISC-01.A (#31) merge. Merged as PR #32. Candidate push CI 46254004728, independent PR CI 46254514096 and main CI 46256182097 succeeded. Local workstation setup still requires evidence.
 
 ## Problem and constraints
 

@@ -46,3 +46,7 @@ IEEE public sources: https://standards-oui.ieee.org/oui/oui.csv ; https://standa
 ## Acceptance
 
 A: unit/integration tests for context and session IDs, no synthetic endpoints, presence precedence, negative/name-only evidence, duplicate/chronological aggregation, MAC discrepancy/LAA, distinct contexts/IP, capacity and error counts, settings defaults; offline IEEE staging tests. Later: HD-P01 1k host-only; P02 10k host-only; P03 10k hosts + 100k endpoints; P04 concurrent ARP/ICMP/TCP; P05 metadata bursts; P06 duplicates; P07 conflicts; P08 cancellation; P09 view changes; P10 capacity. Existing exact-head CI, 20k mean <16 ms/P95 <25 ms, 100k virtualization, LIVE-01–11 and immutable historical baseline unchanged. Native Windows/driver/bench tests NOT RUN in A. No local Rust toolchain; CI required.
+
+## DISC-01.B approved (DEC-024)
+
+[NETWORK_CONTEXT.md](NETWORK_CONTEXT.md) records all NB-01–14, B.1–B.6, interface selector concept and acceptance. B.1–B.2 introduce a read-only library for Windows adapter snapshots and route queries, and a bounded session-local context registry using adapter LUID/compartment, source address including IPv6 zone, and next hop. Route lookup is OS evidence, not observed packet egress. No UI or scan lifecycle wiring, Npcap or new active requests in this candidate. Full Discovery still depends on B.3–E; no false host presence from route metadata.

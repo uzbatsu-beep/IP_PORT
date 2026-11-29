@@ -350,7 +350,7 @@ Separate PRs A–F, Windows-first. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARC
 | Stage | Deliverable | Status |
 |---|---|---|
 | DISC-01.A | Host identity/store, evidence fusion, discovery configuration contracts, tests, IEEE download staging helper | Merged (#31); PR CI passed; runtime integration pending |
-| DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | Planned |
+| DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | B.1–B.2 candidate; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md) |
 | DISC-01.C | ICMP, TCP/UDP response evidence, coordinator, modes, scope and cancellation | Planned |
 | DISC-01.D | MAC/PTR/OUI enrichment, IEEE startup/manual/automatic refresh and protocol evidence | Planned |
 | DISC-01.E | Host-aware projection/selection, UI status/filters/inspector and export integration | Planned |
@@ -360,4 +360,17 @@ UI-05.2.B–G and ENG-01.D4 remain open. EXP-02 report improvements are separate
 
 ## ENG-02 — Development Environment & Preflight Automation
 
-[Development workflow](DEVELOPMENT_WORKFLOW.md). Prioritized before DISC-01.B and UI-05.2.B. 02.1 pinned toolchain setup; 02.2 explicit formatting; 02.3–4 candidate full CI; 02.5 exact-SHA evidence; 02.6 independent PR Quality Gate. Implementation on candidate branch; acceptance pending actual candidate and PR CI. No changes to existing functional scope or baseline.
+[Development workflow](DEVELOPMENT_WORKFLOW.md). Prioritized before DISC-01.B and UI-05.2.B. 02.1 pinned toolchain setup; 02.2 explicit formatting; 02.3–4 candidate full CI; 02.5 exact-SHA evidence; 02.6 independent PR Quality Gate. Merged (#32); candidate, PR and main CI passed. Local toolchain setup and native workstation validation remain pending. No changes to existing functional scope or baseline.
+
+## Approved cross-track execution sequence (DEC-024)
+
+1. DISC-01.B.1–B.2 adapter and route context (candidate).
+2. DISC-01.B.3–B.4 dynamic Npcap and native neighbor cache.
+3. DISC-01.B.5–B.6 active neighbor discovery and Windows backend QA.
+4. DISC-01.C coordinator, ICMP and TCP/UDP evidence, scope, cancellation and modes.
+5. DISC-01.D IEEE OUI refresh/cache, PTR/MAC and scanner-only protocol identification.
+6. UI-05.2.B design tokens, compact/standard density and interactive Design Lab; C–G remain approved, separate PRs, coordinate dependencies with E.
+7. DISC-01.E host-aware workspace and export integration; preserve 100k virtualization.
+8. Windows Preview 3 (new unused tag, exact main CI, explicit release approval), comparative lab tests and DISC-01.F performance acceptance.
+
+Engineering quality remains continuous: ENG-02 candidate + independent PR CI; ENG-01.D4 manual Windows D-01–20 with UDP and P0/P1 closure; C4.3 measured optimization only after D. See [ENGINEERING.md](ENGINEERING.md), [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md), [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARCHITECTURE.md). No claim of completion from this plan. No automatic merge/release.
