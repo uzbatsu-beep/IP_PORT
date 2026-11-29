@@ -50,3 +50,7 @@ Version 0.5.0 is prepared in Cargo.toml and Cargo.lock, not tagged or published 
 ## UI-03.5 — Results Workspace
 
 Virtualized fixed-height host/endpoint rows, initially collapsed; separate host sort and existing port sort, horizontal scroll for narrow windows, AND filters, explicit reset, matching host and endpoint counts. Selected host/endpoint shares the existing stable result index; host-only selection suppresses endpoint actions. Expansion cached by IP; raw results and export remain unchanged. State/evidence labels distinguish UDP silence from Open and service verification from identity. OUI owner is not necessarily device manufacturer. RTT plot collapsed by default; Diagnostics still available. Density deferred to UI-05. Headless 100k endpoint/10k host stress checks bounded draw output and cache stability; existing 20k latency budget retained. Manual Windows DPI and UI acceptance required.
+
+## UI-05.2.A — Layout Engine
+
+The original 1100-point heuristic and fixed 240-point right inspector are superseded by the staged width policy in [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md). Read actual available width after navigation and discovery. Preserve user resizing within current bounds; provide inline inspector when the right panel would consume preferred table space; no inspector without selection. Layout persistence is F, not A.

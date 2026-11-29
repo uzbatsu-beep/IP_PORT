@@ -4,7 +4,7 @@ use egui::{RichText, Ui};
 use crate::app::{App, ResultsViewMode, StatusLevel};
 use crate::ui::navigation::Section;
 pub use crate::ui::preferences::Language;
-use crate::ui::{components, navigation, preferences, results, sidebar, toolbar, views};
+use crate::ui::{components, layout, navigation, preferences, results, sidebar, toolbar, views};
 
 #[derive(Default)]
 pub struct Workspace {
@@ -45,17 +45,11 @@ pub fn initial_view() -> ResultsViewMode {
     ResultsViewMode::GroupedByHost
 }
 
-// Logical points, not physical pixels. Keep space for the existing port table.
-fn wide_layout(width: f32) -> bool {
-    width >= 1100.0
-}
-
 fn select_section(app: &mut App, section: Section) {
     app.workspace.section = section;
 }
 
 pub fn show(app: &mut App, ui: &mut Ui) {
-    let wide = wide_layout(ui.available_width() - if app.workspace.expanded { 132.0 } else { 0.0 });
     let language = app.workspace.language;
 
     toolbar::show(app, ui);
@@ -107,11 +101,11 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     }
 
     if app.workspace.section == Section::Discovery {
-        let max_width = if wide { 340.0 } else { 460.0 };
+        let widths = layout::discovery_widths(ui.available_width(), app.view_mode);
         egui::Panel::left("controls")
             .resizable(true)
-            .default_size(300.0)
-            .size_range(280.0..=max_width)
+            .default_size(widths.default)
+            .size_range(widths.min..=widths.max)
             .show(ui, |ui| {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     sidebar::show(app, ui);
@@ -119,11 +113,17 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             });
     }
 
-    if wide && app.workspace.section.has_results() && app.selected_host().is_some() {
+    let placement = layout::inspector_placement(
+        ui.available_width(),
+        app.workspace.section.has_results(),
+        app.selected_host().is_some(),
+        app.view_mode,
+    );
+    if placement == layout::InspectorPlacement::Right {
         egui::Panel::right("workspace_inspector")
             .resizable(false)
-            .default_size(240.0)
-            .size_range(240.0..=240.0)
+            .default_size(layout::INSPECTOR_WIDTH)
+            .size_range(layout::INSPECTOR_WIDTH..=layout::INSPECTOR_WIDTH)
             .show(ui, |ui| {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     inspector(app, ui, language);
@@ -132,10 +132,17 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     }
 
     egui::CentralPanel::default().show(ui, |ui| {
-        if app.workspace.section.has_results() && !wide && app.selected_host().is_some() {
+        if placement == layout::InspectorPlacement::Inline {
             egui::CollapsingHeader::new(language.text("Device inspector", "Карточка устройства"))
+                .id_salt("inline_device_inspector")
                 .default_open(false)
-                .show(ui, |ui| inspector(app, ui, language));
+                .show(ui, |ui| {
+                    let height = layout::inline_inspector_height(ui.available_height());
+                    egui::ScrollArea::vertical()
+                        .id_salt("inline_inspector_scroll")
+                        .max_height(height)
+                        .show(ui, |ui| inspector(app, ui, language));
+                });
         }
         match app.workspace.section {
             Section::Discovery | Section::Devices => results::show(app, ui),
@@ -256,8 +263,6 @@ mod tests {
             Duration::from_millis(1),
         ));
         app.select_endpoint(0);
-        assert!(!wide_layout(880.0));
-        assert!(wide_layout(1180.0));
         for language in [Language::English, Language::Russian] {
             app.workspace.language = language;
             for section in Section::ALL {

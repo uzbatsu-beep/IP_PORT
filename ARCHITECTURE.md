@@ -322,3 +322,9 @@ C4.1–C4.2 adds deterministic integration QA over the existing scanner event ch
 ## ENG-01.D — архитектурная приёмка (DEC-020)
 
 Актуальная реализация C1–C4.2: ResultsStore владеет наблюдениями, ResultsProjection хранит индексы и управляет кэшем, SelectionState владеет выбором; UI читает хранилище через App, а не меняет Vec напрямую. Экспорт делает снимок один раз перед фоновым writer, поэтому стоимость снимка остаётся предметом измерения. App координирует очередь, метаданные и сессии. Подтверждение границ и ограничения аудита — [qa/ENG-01.D-AUDIT.md](qa/ENG-01.D-AUDIT.md). UDP: полученная датаграмма подтверждает ответ конечной точки, но не идентичность промышленного протокола; существующий service_verified выставляется по факту ответа, его семантика требует ручной проверки D-08. Не вводятся новые протокольные адаптеры или изменения сканирования в D1/D2.
+
+## UI-05.2 — GUI Architecture & Design System (DEC-021)
+
+Approved 2026-11-29. Rust/egui/eframe remains the GUI stack. The target architecture separates shell/layout, design tokens, reusable primitives and composites, engineering views, inspector, localization and GUI state. Existing ResultsStore, ResultsProjection, SelectionState, InputCache and Command Dispatcher remain authoritative. See [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md) for the approved staged plan.
+
+A introduces a pure width policy in `src/ui/layout.rs`: navigation width, bounded discovery sizing, and inspector placement based on actual remaining egui logical points. The right inspector is reserved only when a selected host and a results route exist and the preferred central width remains available. Narrow layouts retain a scrollable inline inspector and horizontal table scrolling. No new data ownership or persistent layout schema in A; B–G remain separate PRs. Windows visual/DPI acceptance is not inferred from headless tests.

@@ -29,6 +29,7 @@
 | DEC-018 | 2026-11-27: ENG-01.C3 утверждён | Typed SelectionState: None / Host(IpAddr) / Endpoint(EndpointId); сохранить выбор вне фильтра и при сворачивании, типизированные ограничения команд, Ports boundary navigation, регрессионные тесты и Performance QA, Windows-first, без редизайна. |
 | DEC-019 | 2026-11-27: ENG-01.C4 утверждён | Вариант B, LIVE-01–11, расширенные JSON-метрики, baseline без новых временных барьеров, C4.1+C4.2 одним PR, C4.3 по измерениям. Windows-first и прежний Quality Gate. Запрошен Windows-релиз текущей версии 0.5.0 из проверенного main; существующая политика публикации не обходится. |
 | DEC-020 | 2026-11-27: ENG-01.D утверждён | D1/D2/D3 preparation one PR, D4 after manual evidence; all Markdown and architecture audit, permanent baseline, mandatory Quality Gate ruleset verification, TECHNICAL_DEBT, sequential Windows acceptance D-01–20 with UDP diagnosis, no open P0/P1 at closure. Windows-first; no new timing barriers; Linux/macOS deferred until stable release. C4.3 discussion after D; no merge before approval. |
+| DEC-021 | 2026-11-29: UI-05.2 approved | Keep Rust/egui/eframe; centralized layout; layered components; tokens and compact/standard density; separate GUI/application state; typed RU/EN; persistent layout; preserve 100k virtualization, Windows-first CI and performance baseline; A–G separate PRs. [UI architecture](UI_ARCHITECTURE.md). |
 
 ## Windows Preview (реализовано PR #27, опубликован Preview 1)
 

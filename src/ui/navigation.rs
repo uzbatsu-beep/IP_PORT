@@ -84,7 +84,7 @@ fn item(ui: &mut Ui, icon: Icon, name: &str, expanded: bool, active: bool) -> bo
 
 pub fn show(app: &mut App, ui: &mut Ui) -> Option<Section> {
     let expanded = app.workspace.expanded;
-    let width = if expanded { 176.0 } else { 44.0 };
+    let width = super::layout::navigation_width(expanded);
     let language = app.workspace.language;
     let mut next = None;
     egui::Panel::left("workspace_navigation")
