@@ -332,3 +332,7 @@ A introduces a pure width policy in `src/ui/layout.rs`: navigation width, bounde
 ## DISC-01 — independent host discovery (DEC-022)
 
 [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARCHITECTURE.md) defines the approved host model, Windows/Npcap backend, scan modes, evidence fusion, scanner-only protocol identification, UI semantics and IEEE update policy. A adds a separately tested domain library in `src/hosts/` without changing the binary's scanner, projection, selection, profiles, exports or network behavior. The existing ResultsStore remains the sole owner of endpoint observations; integration is E. Current runtime behavior and limitations above remain true until B–E are implemented.
+
+## DISC-01.B.1–B.2 — network context foundation (DEC-024)
+
+See [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md). New library under src/discovery with owned adapter/route snapshots and session context IDs. Existing binary adapter selector and profile bind string are unchanged until integration. Windows IP Helper APIs are called outside GUI; route metadata does not constitute active network response. No new dependency, driver, capture or scan activation in B.1–B.2.

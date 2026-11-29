@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### DISC-01.B.1–B.2 — network context (DEC-024)
+- Introduce owned Windows adapter snapshots, scoped addresses, read-only OS route queries and bounded session context IDs compatible with HostStore.
+- Record approved B.1–B.6 and cross-track development sequence. No runtime scanner, GUI or Npcap activation yet.
+
 ### ENG-02 — development workflow
 - Run existing CI on preflight/ candidate branches before opening PR; independent PR CI and release gates unchanged.
 - Add pinned development setup, opt-in Rustfmt repair, exact-SHA candidate verification and regression tests.

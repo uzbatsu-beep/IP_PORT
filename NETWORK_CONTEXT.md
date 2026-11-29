@@ -1,0 +1,57 @@
+# DISC-01.B — Network Context & Npcap Backend
+
+DEC-024 approved 2026-11-29. Base 422a77bbe1e9c87b72f138f0cacdadc19eb6a381. All fourteen decisions approved; ENG-02 candidate CI before Draft PR, independent PR CI and explicit merge approval.
+
+| ID | Approved requirement |
+|---|---|
+| NB-01 | Windows x64 first |
+| NB-02 | Extended adapter data |
+| NB-03 | Determine OS-selected route/context; distinguish observed packet egress |
+| NB-04 | Dynamic Npcap runtime |
+| NB-05 | Detect presence, version, availability and per-adapter capability |
+| NB-06 | External installation; no driver in ZIP |
+| NB-07 | TCP/UDP remains usable without Npcap |
+| NB-08 | Native ARP/NDP cache |
+| NB-09 | Active ARP/NDP only in approved scope |
+| NB-10 | Bounded concurrency, deadlines, cancellation |
+| NB-11 | Typed evidence to existing HostStore |
+| NB-12 | Preserve ResultsStore, SelectionState, Performance Baseline |
+| NB-13 | Mandatory ENG-02 Candidate CI |
+| NB-14 | Staged B.1–B.6 |
+
+## Work breakdown
+
+| Stage | Deliverable | State |
+|---|---|---|
+| B.1.1–1.3 | Owned adapter model, Windows GetAdaptersAddresses, friendly/system names, LUID/indices, compartment, prefixes/zones, physical address, MTU, type/status/link speeds/gateways | Candidate code |
+| B.2.1–2.3 | Route query, explicit source/adapter validation, Auto GetBestInterfaceEx then GetBestRoute2, session context registry, HostKey | Candidate code |
+| B.3 | Dynamic Npcap presence/version, access and adapter matching, safe library search, missing/denied/unsupported capability diagnostics | Planned |
+| B.4 | Read-only GetIpNetTable2 with native state, interface identity, scope/exclusions, validated MAC, typed cache evidence | Planned |
+| B.5 | Scoped active ARP/NDP with verified response association, bounded tasks, deadlines and cancellation; no equipment writes | Planned |
+| B.6 | Windows driver present/absent/denied, multihomed route and native cache, active discovery lab acceptance | Planned |
+
+B.1–B.2 are an isolated domain/backend library, not changes to current GUI or scanner. No new dependency, lockfile or CI change. B.3–B.4 and B.5–B.6 separate candidate increments. C owns scan sessions, scope validation and integration of response methods; D enrichment; E UI/projection/export.
+
+## Technical policy
+
+Use existing windows-sys IP Helper features, no packet transmission. GetAdaptersAddresses owns a bounded aligned output buffer with up to three retries. Preserve native physical address even if not a valid six-byte MAC (not vendor evidence). Scoped IPv6 link-local requires nonzero zone; current UI parser does not accept zones yet. Route lookup requires explicit source to be assigned to a unique adapter or explicitly selected adapter. Auto calls GetBestInterfaceEx then GetBestRoute2 on returned index; route/index/LUID/source validated against snapshot. Errors and stale snapshots are explicit; refresh/retry by future coordinator, never guess. This is a route snapshot, not proof of actual socket egress or host reachability. OS policy can change between queries. No network compartment switching.
+
+ContextRegistry one instance per session; key comprises adapter LUID and compartment, OS source IP/zone, next hop (None for on-link). Destination IP in HostKey; metric not identity. Bounded monotonic IDs, resolved contexts reused, unresolved allocations distinct, no physical AssetId. Later C/E must use the same registry across methods and verify freshness; cache context association still pending. Caller supplies limit (propose existing 65,536 host scope); no silent eviction.
+
+## Approved selector concept
+
+Auto/manual preserved; list friendly name and IP/prefix; optional details MAC, type, MTU, send/receive link rate, gateways and interface indices. Native status separate from confirmed connectivity. Method capability indicators are independent (Windows cache, TCP/UDP, Npcap capture, active neighbor methods). No synthetic success from adapter presence. Missing Npcap is an explicit degraded mode. UI delivery coordinated with UI-05.2 and DISC-01.E.
+
+## Acceptance
+
+- NC-01 native adapter enumeration and owned metadata; compare on real Windows with Get-NetAdapter/Get-NetIPAddress.
+- NC-02 auto/explicit route and source; compare Get-NetRoute/Find-NetRoute; route changes, disconnected NIC, VPN and multi-NIC.
+- NC-03 duplicate source, explicit adapter, source mismatch, IPv6 zone and family validation; pure tests.
+- NC-04 stable HostKey for equivalent context, separate contexts, unresolved IDs, capacity and HostStore compatibility; pure tests.
+- NC-05 native Windows read-only adapter and IPv4 loopback route (Auto and explicit) smoke; no new network probes, no port scanner regression.
+- NC-06 existing baseline, exact candidate and independent PR CI; no weakened gates.
+- NC-07–09 later B.3–B.6: Npcap capabilities, cache provenance, active scope, timeout/cancel and lab proof.
+
+Manual Windows cases NOT RUN. Local Rust toolchain absent; no local fmt, clippy, build or tests claimed. Candidate CI required.
+
+References: https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getadaptersaddresses ; https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getbestroute2 ; https://docs.rs/windows-sys/0.61.2/windows_sys/Win32/NetworkManagement/IpHelper/index.html .
