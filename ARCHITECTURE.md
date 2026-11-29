@@ -340,3 +340,7 @@ See [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md). New library under src/discovery wi
 ## DISC-01.B.3–B.4
 
 [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md): isolated optional Npcap dynamic runtime and read-only native cache, explicit capability check and scoped HostStore bridge. No scanner/GUI wiring or active network probes. Existing pipeline remains unchanged until C/E.
+
+## DISC-01.B.5–B.6
+
+Isolated active discovery request validation, Ethernet ARP/NDP codec and Npcap worker-only single-target probe, evidence bridge; no arbitrary frame API or GUI integration. Native driver-call deadlines and session supervision are unresolved; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md).

@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### DISC-01.B.5–B.6 candidate (DEC-026)
+- Add single-target scoped ARP/NDP solicitation and response codec, explicit Npcap worker probe and HostStore evidence bridge.
+- Document native driver QA and remaining cancellation/scheduling limitations. Existing binary unchanged.
+
 ### DISC-01.B.3–B.4 candidate (DEC-025)
 - Add isolated dynamic Npcap runtime diagnostics and typed read-only Windows neighbor cache bridge.
 - Record nine approved preview findings and future vector icons/typed protocol responses.

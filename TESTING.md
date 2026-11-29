@@ -86,3 +86,7 @@ See [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md): pure tests for duplicate source IP
 ## DISC-01.B.3–B.4
 
 Regression checks for exact/ambiguous NPF adapter matching and scoped cache evidence without endpoints, including rejection of gateway/other adapter/exclusions. Native Windows cache smoke. Manual driver present/missing/denied and multi-NIC comparisons pending. See [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md). Existing Quality Gate and baseline unchanged.
+
+## DISC-01.B.5–B.6 (DEC-026)
+
+Offline tests for ARP/NDP solicitation and strict response parsing, checksum/hop limit, truncated ARP, target/exclusion/routed/own-address/broadcast rejection, timeout vs active response, cancellation evidence. No tests send frames on CI. Native Npcap present/absent/denied, IPv4/IPv6, multi-NIC, cancellation latency and sustained stability NOT RUN; record actual results per [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md). Existing performance baseline unchanged.

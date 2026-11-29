@@ -1,4 +1,7 @@
-//! Read-only network context foundation. No scan or capture activation here.
+//! Staged network discovery backend; no automatic scan activation.
+mod active;
+#[cfg(any(windows, test))]
+mod frames;
 mod context;
 mod neighbors;
 mod npcap;
@@ -15,3 +18,5 @@ pub use neighbors::{CacheObservation, NeighborError, NeighborSnapshot, apply_nei
 #[cfg(windows)]
 pub use npcap::NpcapRuntime;
 pub use npcap::{CaptureCapability, CaptureDevice, NpcapError, match_capture_device};
+
+pub use active::{ActiveError, ActiveOutcome, ActiveRequest, apply_active};

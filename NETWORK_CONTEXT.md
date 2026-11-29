@@ -25,10 +25,10 @@ DEC-024 approved 2026-11-29. Base 422a77bbe1e9c87b72f138f0cacdadc19eb6a381. All 
 |---|---|---|
 | B.1.1–1.3 | Owned adapter model, Windows GetAdaptersAddresses, friendly/system names, LUID/indices, compartment, prefixes/zones, physical address, MTU, type/status/link speeds/gateways | Merged (#33) |
 | B.2.1–2.3 | Route query, explicit source/adapter validation, Auto GetBestInterfaceEx then GetBestRoute2, session context registry, HostKey | Merged (#33) |
-| B.3 | Dynamic Npcap presence/version, access and adapter matching, safe library search, missing/denied/unsupported capability diagnostics | Planned |
-| B.4 | Read-only GetIpNetTable2 with native state, interface identity, scope/exclusions, validated MAC, typed cache evidence | Planned |
-| B.5 | Scoped active ARP/NDP with verified response association, bounded tasks, deadlines and cancellation; no equipment writes | Planned |
-| B.6 | Windows driver present/absent/denied, multihomed route and native cache, active discovery lab acceptance | Planned |
+| B.3 | Dynamic Npcap presence/version, access and adapter matching, safe library search, missing/denied/unsupported capability diagnostics | Merged (#34) |
+| B.4 | Read-only GetIpNetTable2 with native state, interface identity, scope/exclusions, validated MAC, typed cache evidence | Merged (#34) |
+| B.5 | Scoped active ARP/NDP with verified response association, bounded tasks, deadlines and cancellation; no equipment writes | Candidate; native QA pending |
+| B.6 | Windows driver present/absent/denied, multihomed route and native cache, active discovery lab acceptance | Automated tests added; manual NOT RUN |
 
 B.1–B.2 are an isolated domain/backend library, not changes to current GUI or scanner. No new dependency, lockfile or CI change. B.3–B.4 and B.5–B.6 separate candidate increments. C owns scan sessions, scope validation and integration of response methods; D enrichment; E UI/projection/export.
 
@@ -65,3 +65,28 @@ B.4 reads native neighbor table, caps accepted table at 262,144 rows, uses owned
 Manual Windows tests: installed/missing/access restricted Npcap, adapter mismatch, non-Ethernet, cache comparison Get-NetNeighbor, multiple NICs and routed targets. NOT RUN. No local Rust tools; exact Candidate CI required. See https://npcap.com/guide/npcap-devguide.html and https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getipnettable2 .
 
 Native empty neighbor table (ERROR_NOT_FOUND or zero entries) is successful empty observation, not a backend error. Broadcast/multicast cache observations cannot be applied as unicast host evidence.
+
+## B.5–B.6 candidate (DEC-026)
+
+B.3–B.4 merged #34, candidate CI 46272925500, PR CI 46272930582 and main CI 46274163857 passed. Maintainer approved next increment. No automatic network activity in the existing binary.
+
+| ID | Work item | State |
+|---|---|---|
+| B.5.1 | Validated ActiveRequest from resolved target/exclusion sets | Candidate |
+| B.5.2 | ARP request and correlated reply codec | Candidate |
+| B.5.3 | IPv6 Neighbor Solicitation/Advertisement codec | Candidate |
+| B.5.4 | Adapter/route revalidation, strict reply correlation | Candidate |
+| B.5.5 | Single outstanding probe per runtime, bounded receive wait | Candidate; session scheduler in C |
+| B.5.6 | Cooperative cancellation, RAII cleanup | Candidate; hard native-call deadline not implemented |
+| B.5.7 | Typed active evidence bridge to HostStore | Candidate |
+| B.6.1 | Scope, codec and evidence tests without network | Added; candidate CI pending |
+| B.6.2 | Windows with Npcap (ARP/NDP, permission and timeout) | NOT RUN |
+| B.6.3 | Windows without Npcap, TCP/UDP unaffected | NOT RUN |
+| B.6.4 | Multiple NICs, duplicate IPs, routed/IPv6 scope | NOT RUN |
+| B.6.5 | Performance and stability under driver load | NOT RUN |
+
+ActiveRequest rejects outside scope/exclusions, own address, multicast, loopback, unspecified, broadcast/network IPv4 (except /31-/32), non-on-link routes, source/interface mismatch and invalid MAC. Native probe re-reads adapter and route, compares with request and opens one exactly matched Ethernet adapter, non-promiscuous. One solicitation, no retries; receive polling uses pcap_setnonblock, 2 ms idle sleep, caller timeout >0 and <=5 seconds. No packet storage or arbitrary transmit API. The request uses existing resolved scope sets; C must supply authoritative scope and session lifetime. Reply validation checks Ethernet destination/source, ARP addresses and type, or direct IPv6 ICMPv6 NA with hop limit 255, solicited bit, target, checksum and matching link-layer option. Untagged Ethernet only; IPv6 extension headers, proxy responses with differing source, missing/ambiguous link option rejected. ARP/NDP are unauthenticated and same-source proxy responses remain possible. Not proof of physical identity. Timeout is negative evidence only; cancelled outcome creates no record. No synthetic endpoints.
+
+No global concurrency or rate scheduler yet: mutable runtime serializes a single instance only. C must own a bounded worker and global budgets. Native DLL/adapter open, send, close and route query may block independently of receive deadline. No forced thread termination; cancellation is cooperative and may wait for driver return, and there is a check-to-send race. Before integration, validate cancellation and route changes on real Windows; reject late observations at coordinator session boundary. Npcap runtime is external; missing/unsupported leaves current TCP/UDP unchanged. No driver installation, release, changes to dependencies, scanner/UI, or gates in B.5–B.6. Local Rust toolchain unavailable. Candidate CI required before PR; native lab acceptance explicitly pending.
+
+References: https://www.rfc-editor.org/rfc/rfc826 ; https://www.rfc-editor.org/rfc/rfc4861 ; https://npcap.com/guide/wpcap/pcap_setnonblock.html ; https://npcap.com/guide/wpcap/pcap_next_ex.html .

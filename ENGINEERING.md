@@ -78,3 +78,7 @@ D1/D2/D3 preparation: [audit](qa/ENG-01.D-AUDIT.md), [baseline](qa/baselines/v0.
 ## Approved engineering follow-up (DEC-024)
 
 ENG-02 (#32) merged: candidate run 46254004728, PR run 46254514096 and main run 46256182097 passed. Apply the same five checks on each exact preflight/ SHA, then independent PR CI. Local Rust toolchain availability and setup execution remain unverified on a workstation. ENG-01.D4 remains open: D-01–20 sequential native Windows and equipment evidence, UDP semantics, record defects and close P0/P1, confirm mandatory ruleset enforcement separately. ENG-01.C4.3 only after D with measured bottlenecks, immutable historical baseline and no relaxed thresholds. HD-P01–10 added during DISC-01.F, not replacements. UI-05.2.G retains 100k and DPI/contrast/keyboard QA. Preview 3 only on explicit approval and successful exact-main release checks, with unique tag. Linux/macOS deferred to stable release. See [ROADMAP.md](ROADMAP.md).
+
+## DISC-01.B.5–B.6 engineering evidence
+
+PR #34 exact candidate, PR and post-merge CI passed (46272925500, 46272930582, 46274163857). B.5–B.6 follows ENG-02; distinguish offline codec tests from real driver QA. No test-count target or relaxed gates. Document hard native-call/cancellation limitations before coordinator integration. See [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md).

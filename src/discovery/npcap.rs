@@ -17,6 +17,7 @@ pub enum NpcapError {
     AdapterNotFound,
     InvalidDevice,
     Capacity,
+    Active(String),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -55,6 +56,8 @@ mod native {
     use std::os::windows::ffi::{OsStrExt, OsStringExt};
     use std::path::PathBuf;
     use std::ptr;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::{Duration, Instant};
 
     use windows_sys::Win32::Foundation::{FreeLibrary, GetLastError, HMODULE};
     use windows_sys::Win32::System::LibraryLoader::{
@@ -64,6 +67,7 @@ mod native {
     use windows_sys::Win32::System::SystemInformation::GetSystemDirectoryW;
 
     use super::*;
+    use crate::discovery::{ActiveOutcome, ActiveRequest, RouteQuery, frames, windows};
 
     #[repr(C)]
     struct PcapIf {
@@ -84,6 +88,18 @@ mod native {
     type Close = unsafe extern "C" fn(*mut c_void);
     type GetError = unsafe extern "C" fn(*mut c_void) -> *const c_char;
     type Datalink = unsafe extern "C" fn(*mut c_void) -> c_int;
+    type Nonblock = unsafe extern "C" fn(*mut c_void, c_int, *mut c_char) -> c_int;
+    type SendPacket = unsafe extern "C" fn(*mut c_void, *const u8, c_int) -> c_int;
+    type NextPacket = unsafe extern "C" fn(*mut c_void, *mut *const PacketHeader, *mut *const u8) -> c_int;
+
+    // Windows timeval uses 32-bit long fields on x64 (LLP64).
+    #[repr(C)]
+    struct PacketHeader {
+        seconds: i32,
+        microseconds: i32,
+        captured: u32,
+        original: u32,
+    }
 
     struct Library(HMODULE);
 
@@ -146,7 +162,7 @@ mod native {
     }
 
     /// The module outlives every function pointer and transient pcap handle.
-    /// No packet-read or transmit functions are exposed in this stage.
+    /// Active discovery is explicit, single-target and scoped.
     pub struct NpcapRuntime {
         _library: Library,
         version: String,
@@ -318,6 +334,127 @@ mod native {
                 } else {
                     CaptureCapability::UnsupportedLink(link)
                 })
+            }
+        }
+
+        /// Run one explicit on-link probe on a worker. No retries or packet
+        /// logging. Deadline covers receive polling; native open/send/close
+        /// cannot be forcibly interrupted safely by this library.
+        pub fn probe_neighbor(
+            &mut self,
+            request: ActiveRequest,
+            timeout: Duration,
+            cancelled: &AtomicBool,
+        ) -> Result<ActiveOutcome, NpcapError> {
+            let stopped = || cancelled.load(Ordering::Acquire);
+            if stopped() {
+                return Ok(ActiveOutcome::Cancelled);
+            }
+            if timeout.is_zero() || timeout > Duration::from_secs(5) {
+                return Err(NpcapError::Active("invalid probe timeout".into()));
+            }
+            let route = request.route();
+            let adapters = windows::adapters()
+                .map_err(|e| NpcapError::Active(format!("adapter snapshot: {e:?}")))?;
+            let adapter = adapters.iter().find(|a| a.key == route.adapter)
+                .ok_or(NpcapError::AdapterNotFound)?;
+            if adapter.physical_address.as_slice() != request.mac().octets() || adapter.oper_status != 1 {
+                return Err(NpcapError::Active("adapter changed".into()));
+            }
+            let query = RouteQuery {
+                source: Some(route.source),
+                destination: route.destination,
+                adapter: Some(route.adapter),
+            };
+            let current = windows::best_route(&adapters, query)
+                .map_err(|e| NpcapError::Active(format!("route snapshot: {e:?}")))?;
+            if current != route {
+                return Err(NpcapError::Active("route changed".into()));
+            }
+            macro_rules! active_symbol {
+                ($name:literal, $ty:ty) => {{
+                    // SAFETY: the loaded Npcap module owns the named ABI export.
+                    let raw = unsafe { GetProcAddress(self._library.0, concat!($name, "\0").as_ptr()) }
+                        .ok_or(NpcapError::MissingSymbol($name))?;
+                    // SAFETY: export signature matches the declared Npcap C ABI.
+                    unsafe { std::mem::transmute::<RawProc, $ty>(raw) }
+                }};
+            }
+            let nonblock = active_symbol!("pcap_setnonblock", Nonblock);
+            let send = active_symbol!("pcap_sendpacket", SendPacket);
+            let next = active_symbol!("pcap_next_ex", NextPacket);
+            let devices = self.devices()?;
+            let device = match_capture_device(adapter, &devices)?;
+            let name = CString::new(device.name.as_str()).map_err(|_| NpcapError::InvalidDevice)?;
+            let mut error = [0; 256];
+            if stopped() {
+                return Ok(ActiveOutcome::Cancelled);
+            }
+            // SAFETY: valid device string and writable PCAP_ERRBUF_SIZE buffer.
+            let ptr = unsafe { (self.create)(name.as_ptr(), error.as_mut_ptr()) };
+            if ptr.is_null() {
+                return Err(NpcapError::Active(errbuf_text(&error)));
+            }
+            let handle = Handle { ptr, close: self.close };
+            let frame = frames::solicitation(request)
+                .ok_or_else(|| NpcapError::Active("invalid request family".into()))?;
+            // SAFETY: this call exclusively owns the live pcap handle. Packet
+            // pointers are consumed before the next read and never retained.
+            unsafe {
+                for (setter, value) in [(self.snaplen, 1514), (self.promisc, 0), (self.timeout, 10)] {
+                    if setter(handle.ptr, value) != 0 {
+                        return Err(NpcapError::Active(self.message(handle.ptr)));
+                    }
+                }
+                if stopped() {
+                    return Ok(ActiveOutcome::Cancelled);
+                }
+                if (self.activate)(handle.ptr) != 0 || (self.datalink)(handle.ptr) != 1 {
+                    return Err(NpcapError::Active("activation warning/error or unsupported link".into()));
+                }
+                if nonblock(handle.ptr, 1, error.as_mut_ptr()) != 0 {
+                    return Err(NpcapError::Active(errbuf_text(&error)));
+                }
+                if stopped() {
+                    return Ok(ActiveOutcome::Cancelled);
+                }
+                if send(handle.ptr, frame.as_ptr(), frame.len() as c_int) != 0 {
+                    return Err(NpcapError::Active(self.message(handle.ptr)));
+                }
+                let deadline = Instant::now() + timeout;
+                loop {
+                    if stopped() {
+                        return Ok(ActiveOutcome::Cancelled);
+                    }
+                    if Instant::now() >= deadline {
+                        return Ok(ActiveOutcome::TimedOut);
+                    }
+                    let mut header = ptr::null();
+                    let mut data = ptr::null();
+                    match next(handle.ptr, &mut header, &mut data) {
+                        0 => std::thread::sleep(Duration::from_millis(2)),
+                        1 => {
+                            if header.is_null() || data.is_null() {
+                                return Err(NpcapError::InvalidDevice);
+                            }
+                            let size = (*header).captured as usize;
+                            if size > 1514 || (*header).captured > (*header).original {
+                                return Err(NpcapError::InvalidDevice);
+                            }
+                            let bytes = std::slice::from_raw_parts(data, size);
+                            if let Some(mac) = frames::reply(request, bytes) {
+                                if stopped() {
+                                    return Ok(ActiveOutcome::Cancelled);
+                                }
+                                if Instant::now() >= deadline {
+                                    return Ok(ActiveOutcome::TimedOut);
+                                }
+                                return Ok(ActiveOutcome::Reply(mac));
+                            }
+                        }
+                        _ => return Err(NpcapError::Active(self.message(handle.ptr))),
+                    }
+                }
             }
         }
 
