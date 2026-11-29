@@ -23,4 +23,4 @@ D1: get_if_addrs migration remains separate and the informational unmaintained a
 
 ## DEC-027 — clipboard feature restoration
 
-Enable eframe 0.37 `clipboard` explicitly (default features disabled). Existing Cargo.lock already contains arboard and clipboard-win; no version updates or lockfile edits intended. Actual locked compile and audit must confirm. Upstream feature: https://docs.rs/crate/eframe/0.37.0/source/Cargo.toml.orig .
+Enable eframe 0.37 `clipboard` explicitly (default features disabled). Existing Cargo.lock contains arboard and clipboard-win, but enabling clipboard also activates the Wayland clipboard dependency graph. Initial locked MSRV check failed. Isolated read-only repair workflow run 46292658951 used pinned Cargo 1.100.0 metadata with the existing lock, followed by successful locked metadata; its exact Cargo.lock diff adds six transitive packages and updates dependency edges without unrelated version upgrades. Candidate locked compilation and dependency audit remain required. The temporary diagnostic workflow is not part of the PR. Upstream feature: https://docs.rs/crate/eframe/0.37.0/source/Cargo.toml.orig .
