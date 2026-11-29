@@ -2129,6 +2129,22 @@ mod tests {
     }
 
     #[test]
+    fn short_ipv4_range_uses_existing_scope_preview_and_exclusions() {
+        let mut app = App::default_state();
+        app.targets_input = "192.0.2.1-255".to_owned();
+        app.ports_input = "80,443".to_owned();
+        app.exclusions_input = "192.0.2.200-255".to_owned();
+        let scope = app.refresh_input_preview().unwrap();
+        assert_eq!(scope.excluded, 56);
+        assert_eq!(scope.targets, 199);
+        assert_eq!(scope.probes, 398);
+        app.targets_input = "192.0.2.1-192.0.2.255".to_owned();
+        assert_eq!(app.refresh_input_preview().unwrap(), scope);
+        app.targets_input = "192.0.2.1-256".to_owned();
+        assert!(!app.can_start_scan());
+    }
+
+    #[test]
     fn bind_addr_validation_and_config_propagation() {
         let mut app = App::default_state();
         assert!(app.can_start_scan());

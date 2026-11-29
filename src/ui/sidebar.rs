@@ -165,15 +165,19 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         }
 
         if show_manual {
-            ui.add(
-                egui::TextEdit::singleline(&mut app.bind_addr_input)
-                    .desired_width(f32::INFINITY)
-                    .hint_text(lang.text("Local IP address", "Локальный IP-адрес")),
-            )
-            .on_hover_text(lang.text(
-                "Enter an IP assigned to this computer; empty means OS routing.",
-                "Введите IP этого компьютера; пустое поле означает маршрутизацию ОС.",
-            ));
+            let response = ui
+                .add(
+                    egui::TextEdit::singleline(&mut app.bind_addr_input)
+                        .desired_width(f32::INFINITY)
+                        .hint_text(lang.text("Local IP address", "Локальный IP-адрес")),
+                )
+                .on_hover_text(lang.text(
+                    "Enter an IP assigned to this computer; empty means OS routing.",
+                    "Введите IP этого компьютера; пустое поле означает маршрутизацию ОС.",
+                ));
+            if response.changed() {
+                app.workspace.manual_bind = true;
+            }
         }
 
         ui.add_space(8.0);
