@@ -16,9 +16,33 @@ pub struct CacheObservation {
 }
 
 #[derive(Debug, Default)]
+pub struct NeighborOmissions {
+    pub unsupported_state: usize,
+    pub undecodable_address: usize,
+    pub adapter_not_found: usize,
+    pub ambiguous_adapter: usize,
+    pub invalid_address: usize,
+    pub invalid_mac_length: usize,
+    pub invalid_mac: usize,
+}
+
+impl NeighborOmissions {
+    pub fn total(&self) -> usize {
+        self.unsupported_state
+            + self.undecodable_address
+            + self.adapter_not_found
+            + self.ambiguous_adapter
+            + self.invalid_address
+            + self.invalid_mac_length
+            + self.invalid_mac
+    }
+}
+
+#[derive(Debug, Default)]
 pub struct NeighborSnapshot {
     pub observations: Vec<CacheObservation>,
     pub omitted: usize,
+    pub omissions: NeighborOmissions,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -127,12 +151,12 @@ pub(super) mod native {
                 5 => CacheState::Reachable,
                 6 => CacheState::Permanent,
                 _ => {
-                    snapshot.omitted += 1;
+                    snapshot.omissions.unsupported_state += 1;
                     continue;
                 }
             };
             let Some(address) = windows::decode(&row.Address) else {
-                snapshot.omitted += 1;
+                snapshot.omissions.undecodable_address += 1;
                 continue;
             };
             // SAFETY: native row initializes InterfaceLuid.
@@ -148,23 +172,26 @@ pub(super) mod native {
                         }
             });
             let Some(adapter) = matched.next() else {
-                snapshot.omitted += 1;
+                snapshot.omissions.adapter_not_found += 1;
                 continue;
             };
             let address = windows::normalize_scope(address, adapter.ipv6_index);
-            if matched.next().is_some()
-                || !address.valid()
-                || address.ip.is_unspecified()
-                || address.ip.is_multicast()
-                || row.PhysicalAddressLength != 6
-            {
-                snapshot.omitted += 1;
+            if matched.next().is_some() {
+                snapshot.omissions.ambiguous_adapter += 1;
+                continue;
+            }
+            if !address.valid() || address.ip.is_unspecified() || address.ip.is_multicast() {
+                snapshot.omissions.invalid_address += 1;
+                continue;
+            }
+            if row.PhysicalAddressLength != 6 {
+                snapshot.omissions.invalid_mac_length += 1;
                 continue;
             }
             let mut bytes = [0; 6];
             bytes.copy_from_slice(&row.PhysicalAddress[..6]);
             let Some(mac) = MacAddress::new(bytes) else {
-                snapshot.omitted += 1;
+                snapshot.omissions.invalid_mac += 1;
                 continue;
             };
             snapshot.observations.push(CacheObservation {
@@ -175,6 +202,7 @@ pub(super) mod native {
                 state,
             });
         }
+        snapshot.omitted = snapshot.omissions.total();
         Ok(snapshot)
     }
 }

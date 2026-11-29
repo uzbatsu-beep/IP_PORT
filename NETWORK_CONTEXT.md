@@ -94,3 +94,9 @@ References: https://www.rfc-editor.org/rfc/rfc826 ; https://www.rfc-editor.org/r
 ## B.6 Windows Backend QA Preview
 
 Explicit `ip_port_scanner.exe --backend-qa` starts an isolated GUI in the same Windows binary. Inspect enumerates native adapters/cache and Npcap runtime/devices without active probes. Probe accepts one literal destination IP, optional source IP and 50–5000 ms receive timeout; numeric IPv6 zone supported. It uses the actual validated ActiveRequest, native probe and HostStore bridge. No automatic range scan; ordinary startup remains unchanged. Single background worker, cooperative Cancel, elapsed time and copyable report. Closing the app requests cancellation; native calls may still block until OS returns. Report includes private local addresses; redact before sharing externally. This tool is a candidate QA artifact, not a stable release or proof of acceptance. Use successful exact-SHA CI Windows build artifact first, public Preview only after merge and exact main gate.
+
+## B.6.1 (DEC-027)
+
+PR #35 merged, main CI 46279974896 passed. Initial manual evidence and defect registry: [qa/acceptance/windows-backend-b6.md](qa/acceptance/windows-backend-b6.md). QA-only series calls existing single-target probe unchanged, serial and bounded; stop on first backend error. No hard cancellation of native calls; measured UI cancellation to worker completion. Neighbor omission reasons preserve existing first-rejection order and total; no changes to acceptance predicate. Native Windows active backend B.7 deferred.
+
+B.6.1 structured sample metadata preserves selected context; context changes are reported separately from same-context MAC disagreement.

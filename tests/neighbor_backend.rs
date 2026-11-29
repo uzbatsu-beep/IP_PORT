@@ -149,6 +149,7 @@ fn windows_cache_query_is_read_only() -> Result<(), ip_port_scanner::discovery::
     use ip_port_scanner::discovery::windows;
     let adapters = windows::adapters()?;
     let snapshot = windows::neighbors(&adapters)?;
+    assert_eq!(snapshot.omitted, snapshot.omissions.total());
     for observation in snapshot.observations {
         assert!(observation.address.valid());
         assert!(adapters.iter().any(|a| a.key == observation.adapter));

@@ -36,6 +36,13 @@ impl MacAddress {
     }
 }
 
+impl std::fmt::Display for MacAddress {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let [a, b, c, d, e, g] = self.0;
+        write!(f, "{a:02X}:{b:02X}:{c:02X}:{d:02X}:{e:02X}:{g:02X}")
+    }
+}
+
 /// Port details remain in ResultsStore. These are host-level aggregates.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Evidence {

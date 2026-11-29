@@ -79,6 +79,8 @@ jobs:
           retention-days: 30
 
       - name: Build optimized release binary
+        env:
+          IP_PORT_BUILD_SHA: ${{ github.sha }}
         run: cargo build --locked --release --target ${{ matrix.target }}
 
       - name: Upload build artifact

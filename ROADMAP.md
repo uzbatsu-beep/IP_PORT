@@ -350,7 +350,7 @@ Separate PRs A–F, Windows-first. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARC
 | Stage | Deliverable | Status |
 |---|---|---|
 | DISC-01.A | Host identity/store, evidence fusion, discovery configuration contracts, tests, IEEE download staging helper | Merged (#31); PR CI passed; runtime integration pending |
-| DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | B.1–B.2 merged (#33); B.3–B.4 merged (#34); B.5–B.6 candidate, native QA pending; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md) |
+| DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | B.1–B.2 merged (#33); B.3–B.4 merged (#34); B.5–B.6 merged (#35), native QA partial; B.6.1 QA tooling candidate; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md) |
 | DISC-01.C | ICMP, TCP/UDP response evidence, coordinator, modes, scope and cancellation | Planned |
 | DISC-01.D | MAC/PTR/OUI enrichment, IEEE startup/manual/automatic refresh and protocol evidence | Planned |
 | DISC-01.E | Host-aware projection/selection, UI status/filters/inspector and export integration | Planned |
@@ -366,7 +366,7 @@ UI-05.2.B–G and ENG-01.D4 remain open. EXP-02 report improvements are separate
 
 1. DISC-01.B.1–B.2 adapter and route context (merged #33).
 2. DISC-01.B.3–B.4 dynamic Npcap and native neighbor cache (merged #34).
-3. DISC-01.B.5–B.6 active neighbor discovery and Windows backend QA (candidate; manual evidence pending; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md)).
+3. DISC-01.B.5–B.6 active neighbor discovery (merged #35); B.6.1 QA Tooling & Acceptance Improvements (DEC-027), then finish native QA. See [qa/acceptance/windows-backend-b6.md](qa/acceptance/windows-backend-b6.md). B.7 Windows Native Discovery Backend deferred, not a prerequisite for C.
 4. DISC-01.C coordinator, ICMP and TCP/UDP evidence, scope, cancellation and modes.
 5. DISC-01.D IEEE OUI refresh/cache, PTR/MAC and scanner-only protocol identification.
 6. UI-05.2.B design tokens, compact/standard density and interactive Design Lab; C–G remain approved, separate PRs, coordinate dependencies with E.
