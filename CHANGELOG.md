@@ -312,3 +312,7 @@
 - Virtualized host and endpoint tables, collapsed host groups, combined filters and independent host sorting.
 - Shared host/endpoint selection, evidence and transport/state columns; preserve raw results and exports.
 - 100k stress regression and catalog integrity validation; add four reference-only entries, correct EtherCAT source.
+
+### B.6 QA mode (unreleased)
+
+- Explicit Windows `--backend-qa` mode for adapter/cache/Npcap inspection, one authorized ARP/NDP probe, cooperative cancellation and copyable report. Ordinary startup unchanged.

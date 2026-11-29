@@ -390,3 +390,5 @@ Engineering quality remains continuous: ENG-02 candidate + independent PR CI; EN
 | EXP-DEF-02 | Extended CSV fields | EXP-02 |
 
 All open until verified. User reports (2026-11-29) showed 3 hosts and 13 TCP results in JSON/HTML, two MAC/OUI matches and missing own MAC; GUI filter hid one host. Not a completed Host Discovery acceptance. Sequence DEC-024 unchanged.
+
+B.6 early QA delivery: isolated Windows `--backend-qa` mode and exact candidate CI artifact for native tests before production coordinator integration. Public Preview remains subject to main CI and release policy. Full range comparison and sustained scheduler testing remain C/F.

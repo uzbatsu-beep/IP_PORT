@@ -90,3 +90,7 @@ Regression checks for exact/ambiguous NPF adapter matching and scoped cache evid
 ## DISC-01.B.5–B.6 (DEC-026)
 
 Offline tests for ARP/NDP solicitation and strict response parsing, checksum/hop limit, truncated ARP, target/exclusion/routed/own-address/broadcast rejection, timeout vs active response, cancellation evidence. No tests send frames on CI. Native Npcap present/absent/denied, IPv4/IPv6, multi-NIC, cancellation latency and sustained stability NOT RUN; record actual results per [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md). Existing performance baseline unchanged.
+
+## B.6 practical test instructions
+
+After successful candidate and PR CI, download `ip_port_scanner-x86_64-pc-windows-msvc` from the exact candidate run Artifacts. Extract ZIP. In PowerShell in the extracted directory run `.\ip_port_scanner.exe --backend-qa`. Ordinary startup tests existing TCP/UDP without Npcap. In QA mode use Inspect and Copy report, then enter a known authorized on-link target IP, optional local source, and Probe. Test IPv4/IPv6 separately; link-local IPv6 requires numeric zone from adapter list. Use an unused on-link address for timeout and request Cancel during a longer wait. Repeated manual single probes and different sources provide initial stability/multi-NIC evidence; full range comparison and global scheduling remain C/F. Missing driver, access errors and unsupported links must be reported, not converted to timeout. Record each case PASS/FAIL/BLOCKED/NOT RUN, exact SHA and Windows/Npcap versions; no manual test claimed passed.
