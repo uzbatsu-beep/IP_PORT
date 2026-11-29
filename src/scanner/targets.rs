@@ -62,6 +62,7 @@ impl From<Vec<IpAddr>> for TargetList {
 /// * одиночные IP-адреса — `10.0.0.1`, `::1`, `2001:db8::1`
 /// * CIDR-подсети — `192.168.1.0/24`, `2001:db8::/120`
 /// * диапазоны IPv4 и IPv6 — `10.0.0.5-10.0.0.20`, `::1-::5`
+/// * сокращённые диапазоны IPv4 — `192.168.1.1-254`
 /// * DNS-имена хостов — `localhost`, `example.com`, `sub.domain.local`, `scanme.nmap.org`
 /// * строки, начинающиеся с `#`, пропускаются
 pub fn parse_targets(input: &str) -> Result<TargetList, String> {
@@ -131,13 +132,25 @@ fn expand(entry: &str) -> Result<Vec<TargetEntry>, String> {
         let end_str = end_raw.trim();
 
         // 4a. Диапазон IPv4
-        if let (Ok(start), Ok(end)) = (start_str.parse::<Ipv4Addr>(), end_str.parse::<Ipv4Addr>()) {
+        if let Ok(start) = start_str.parse::<Ipv4Addr>() {
+            let end = if let Ok(end) = end_str.parse::<Ipv4Addr>() {
+                end
+            } else if !end_str.is_empty() && end_str.bytes().all(|b| b.is_ascii_digit()) {
+                let octet = end_str
+                    .parse::<u8>()
+                    .map_err(|_| format!("Invalid IPv4 range end in '{entry}' (expected 0-255)"))?;
+                let mut octets = start.octets();
+                octets[3] = octet;
+                Ipv4Addr::from(octets)
+            } else {
+                return Err(format!("Invalid range syntax in '{entry}'"));
+            };
             let (start, end) = (u32::from(start), u32::from(end));
             if end < start {
                 return Err(format!("Range end is before start in '{entry}'"));
             }
-            let count = (end - start) as usize + 1;
-            if count > MAX_TARGETS {
+            let count = u64::from(end - start) + 1;
+            if count > MAX_TARGETS as u64 {
                 return Err(format!("Range '{entry}' is too large (max {MAX_TARGETS})"));
             }
             return Ok((start..=end)
@@ -414,6 +427,41 @@ mod tests {
         let targets = parse_targets("10.0.0.1-10.0.0.3\n10.0.0.2").unwrap();
         assert_eq!(targets.ips.len(), 3);
         assert!(targets.hostnames.is_empty());
+    }
+
+    #[test]
+    fn short_ipv4_ranges_match_full_ranges_and_deduplicate() {
+        let short = parse_targets("192.168.1.1-255").unwrap();
+        let full = parse_targets("192.168.1.1-192.168.1.255").unwrap();
+        assert_eq!(short, full);
+        assert_eq!(short.ips.len(), 255);
+        assert!(short.hostnames.is_empty());
+        let mixed = parse_targets("192.168.1.1-3\n192.168.1.2\n192.168.1.3-4").unwrap();
+        assert_eq!(mixed.ips.len(), 4);
+        assert_eq!(
+            parse_targets("192.168.1.0 - 0").unwrap().ips,
+            vec!["192.168.1.0".parse::<IpAddr>().unwrap()]
+        );
+    }
+
+    #[test]
+    fn rejects_invalid_short_ipv4_ranges() {
+        for invalid in [
+            "192.168.1.1-256",
+            "192.168.1.100-20",
+            "192.168.1.1-",
+            "192.168.1.1-+2",
+            "192.168.1.1-::1",
+            "192.168.1.1-2-3",
+            "::1-5",
+        ] {
+            assert!(parse_targets(invalid).is_err(), "{invalid}");
+        }
+        assert!(parse_targets("0.0.0.0-255.255.255.255").is_err());
+        assert_eq!(
+            parse_targets("web-server-01.corp").unwrap().hostnames,
+            vec!["web-server-01.corp"]
+        );
     }
 
     #[test]

@@ -1152,8 +1152,10 @@ impl App {
                 self.read_neighbor_cache = profile.read_neighbor_cache;
                 self.ptr_soft_deadline_ms = profile.ptr_soft_deadline_ms;
                 if let Some(bind) = profile.bind_addr {
+                    self.workspace.manual_bind = false;
                     self.bind_addr_input = bind;
                 } else {
+                    self.workspace.manual_bind = false;
                     self.bind_addr_input.clear();
                 }
                 self.input_cache = InputCache::new(

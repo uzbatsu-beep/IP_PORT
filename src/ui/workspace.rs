@@ -11,6 +11,7 @@ pub struct Workspace {
     pub section: Section,
     pub language: Language,
     pub expanded: bool,
+    pub manual_bind: bool,
     pub knowledge_query: String,
     pub discovery: crate::ui::discovery::DiscoveryState,
     preference_path: Option<std::path::PathBuf>,
@@ -98,7 +99,11 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         });
 
     if let Some(section) = navigation::show(app, ui) {
-        select_section(app, section);
+        if section == Section::Settings {
+            super::commands::execute(app, ui.ctx(), super::commands::AppCommand::OpenSettings);
+        } else {
+            select_section(app, section);
+        }
     }
 
     if app.workspace.section == Section::Discovery {

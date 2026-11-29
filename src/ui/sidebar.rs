@@ -8,19 +8,23 @@ pub fn show_appearance(app: &mut App, ui: &mut Ui) {
     egui::CollapsingHeader::new(lang.text("Appearance", "Внешний вид"))
         .default_open(true)
         .show(ui, |ui| {
-            let previous = app.appearance;
+            let mut selected_theme = app.appearance.theme;
             ui.horizontal(|ui| {
                 ui.selectable_value(
-                    &mut app.appearance.theme,
+                    &mut selected_theme,
                     theme::Theme::Light,
                     lang.text("Light", "Светлая"),
                 );
                 ui.selectable_value(
-                    &mut app.appearance.theme,
+                    &mut selected_theme,
                     theme::Theme::Dark,
                     lang.text("Dark", "Тёмная"),
                 );
             });
+            if selected_theme != app.appearance.theme {
+                super::commands::execute(app, ui.ctx(), super::commands::AppCommand::ToggleTheme);
+            }
+            let previous = app.appearance;
             egui::ComboBox::from_id_salt("appearance_palette")
                 .selected_text(app.appearance.palette.label())
                 .show_ui(ui, |ui| {
@@ -103,55 +107,74 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         });
 
         let current_bind = app.bind_addr_input.trim().to_owned();
-        let selected_label = if current_bind.is_empty()
+        let is_default = current_bind.is_empty()
             || current_bind.eq_ignore_ascii_case("default")
-            || current_bind.eq_ignore_ascii_case("any")
-        {
-            lang.text("Default (Operating system routing)", "Автоматически (маршрутизация ОС)").to_owned()
-        } else if let Some(iface) = app
-            .interfaces
-            .iter()
-            .find(|i| i.ip.to_string() == current_bind)
-        {
-            crate::scanner::interfaces::format_interface_label(iface)
+            || current_bind.eq_ignore_ascii_case("any");
+        let current_ip = current_bind.parse::<std::net::IpAddr>().ok();
+        let matching_interface = app.interfaces.iter().find(|i| Some(i.ip) == current_ip);
+        let manual = app.workspace.manual_bind || (!is_default && matching_interface.is_none());
+        let auto_label = lang.text("Automatic (OS routing)", "Авто (маршрутизация ОС)");
+        let manual_label = lang.text("Enter IP manually…", "Указать IP вручную…");
+        let selected_label = if manual {
+            manual_label.to_owned()
+        } else if let Some(iface) = matching_interface {
+            iface.ip.to_string()
         } else {
-            format!("{}: {current_bind}", lang.text("Custom IP", "Заданный IP"))
+            auto_label.to_owned()
         };
 
         let mut chosen_bind = None;
+        let mut choose_manual = false;
         egui::ComboBox::from_id_salt("bind_interface_selector")
             .selected_text(selected_label)
             .width(ui.available_width())
             .show_ui(ui, |ui| {
-                let is_default = current_bind.is_empty()
-                    || current_bind.eq_ignore_ascii_case("default")
-                    || current_bind.eq_ignore_ascii_case("any");
                 if ui
-                    .selectable_label(is_default, lang.text("Default (Operating system routing)", "Автоматически (маршрутизация ОС)"))
+                    .selectable_label(!manual && is_default, auto_label)
                     .clicked()
                 {
                     chosen_bind = Some(String::new());
                 }
                 for iface in &app.interfaces {
                     let ip_str = iface.ip.to_string();
-                    let is_active = current_bind == ip_str;
-                    let label = crate::scanner::interfaces::format_interface_label(iface);
-                    if ui.selectable_label(is_active, label).clicked() {
+                    let is_active = !manual && matching_interface.is_some_and(|i| i.ip == iface.ip);
+                    let label = if iface.is_loopback {
+                        format!("{ip_str} (loopback)")
+                    } else {
+                        ip_str.clone()
+                    };
+                    if ui
+                        .selectable_label(is_active, label)
+                        .on_hover_text(crate::scanner::interfaces::format_interface_label(iface))
+                        .clicked()
+                    {
                         chosen_bind = Some(ip_str);
                     }
                 }
+                if ui.selectable_label(manual, manual_label).clicked() {
+                    choose_manual = true;
+                }
             });
 
+        let show_manual = chosen_bind.is_none() && (manual || choose_manual);
         if let Some(new_bind) = chosen_bind {
             app.bind_addr_input = new_bind;
+            app.workspace.manual_bind = false;
+        } else if choose_manual {
+            app.workspace.manual_bind = true;
         }
 
-        ui.add(
-            egui::TextEdit::singleline(&mut app.bind_addr_input)
-                .desired_width(f32::INFINITY)
-                .hint_text(lang.text("Default (Any) or custom IP e.g. 192.168.1.50", "Авто или IP, например 192.168.1.50")),
-        )
-        .on_hover_text("Select an interface above or manually type an IP to bind outgoing sockets");
+        if show_manual {
+            ui.add(
+                egui::TextEdit::singleline(&mut app.bind_addr_input)
+                    .desired_width(f32::INFINITY)
+                    .hint_text(lang.text("Local IP address", "Локальный IP-адрес")),
+            )
+            .on_hover_text(lang.text(
+                "Enter an IP assigned to this computer; empty means OS routing.",
+                "Введите IP этого компьютера; пустое поле означает маршрутизацию ОС.",
+            ));
+        }
 
         ui.add_space(8.0);
         ui.label(RichText::new(lang.text("Targets", "Цели")).strong());
@@ -159,10 +182,13 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             egui::TextEdit::multiline(&mut app.targets_input)
                 .desired_rows(6)
                 .desired_width(f32::INFINITY)
-                .hint_text("10.0.0.1\n192.168.1.0/24\n10.0.0.1-10.0.0.50"),
+                .hint_text("10.0.0.1\n192.168.1.0/24\n192.168.1.1-254"),
         )
         .on_hover_text(
-            "One target per line: IPv4/IPv6 address, CIDR subnet or IPv4 range (# comments ignored)",
+            lang.text(
+                "One target per line: IP, hostname, CIDR or range (192.168.1.1-254).",
+                "Одна цель на строку: IP, имя узла, CIDR или диапазон (192.168.1.1-254).",
+            ),
         );
 
         ui.add_space(8.0);
