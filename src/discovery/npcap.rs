@@ -74,6 +74,7 @@ mod native {
         flags: u32,
     }
 
+    type RawProc = unsafe extern "system" fn() -> isize;
     type Version = unsafe extern "C" fn() -> *const c_char;
     type Find = unsafe extern "C" fn(*mut *mut PcapIf, *mut c_char) -> c_int;
     type Free = unsafe extern "C" fn(*mut PcapIf);
@@ -192,7 +193,7 @@ mod native {
                     let raw = unsafe { GetProcAddress(module, concat!($name, "\0").as_ptr()) }
                         .ok_or(NpcapError::MissingSymbol($name))?;
                     // SAFETY: the resolved export has the specified function signature.
-                    unsafe { std::mem::transmute::<_, $ty>(raw) }
+                    unsafe { std::mem::transmute::<RawProc, $ty>(raw) }
                 }};
             }
             let version_fn = symbol!("pcap_lib_version", Version);
