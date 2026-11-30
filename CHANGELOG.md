@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### ENG-03 — targeted preflight efficiency (DEC-028)
+- Early pinned formatting and locked metadata checks in the existing CI; review-only diagnostic artifacts, no automated commits, all mandatory checks preserved.
+- Document functionality-first scope and repository hygiene; no application changes.
+
 ### DISC-01.B.5–B.6 candidate (DEC-026)
 - Add single-target scoped ARP/NDP solicitation and response codec, explicit Npcap worker probe and HostStore evidence bridge.
 - Document native driver QA and remaining cancellation/scheduling limitations. Existing binary unchanged.

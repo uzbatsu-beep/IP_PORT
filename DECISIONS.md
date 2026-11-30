@@ -77,3 +77,7 @@ Maintainer approved all nine ROADMAP findings, one embedded vector icon library 
 ## DEC-027 — DISC-01.B.6.1 QA Tooling & Acceptance Improvements
 
 Maintainer approved QA-DEF-01–04, QA-ENH-01–03, report build metadata and recording existing B.6 evidence, Windows QA Preview 2, unchanged network algorithms and ENG-02, no merge before review. See [qa/acceptance/windows-backend-b6.md](qa/acceptance/windows-backend-b6.md). Native ARP/NDP alternative B.7 deferred; no Npcap redistribution. Candidate artifact only, no public release.
+
+## DEC-028 — ENG-03 targeted infrastructure improvement
+
+2026-11-30: maintainer explicitly limited ENG-03 to one targeted infrastructure PR and directed future work toward product functionality rather than tooling for its own sake. Reuse current CI; early pinned Rustfmt/locked metadata diagnostics and review-only repairs; existing Windows compiler checks, all gates and release constraints unchanged. Repository cleanup completed, auto-delete merged head branches enabled. No new standalone workflow, local setup requirement, dependency updates, performance gate changes or app code. Next: QA Tooling Acceptance, Multi-NIC Acceptance, serial tests, then discuss DISC-01.C. See [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md). No merge without explicit authorization.

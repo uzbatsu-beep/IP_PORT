@@ -27,8 +27,16 @@ jobs:
           persist-credentials: false
       - name: Install pinned toolchain
         run: rustup show
-      - name: Check code formatting and repository Markdown links
-        run: python3 scripts/preflight.py --format-only
+      - name: Early formatting, Markdown and locked dependency checks
+        run: python3 scripts/preflight_diagnostics.py
+      - name: Upload review-only preflight repair artifacts
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preflight-diagnostics
+          path: target/preflight-diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Test engineering scripts
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
@@ -97,6 +105,7 @@ jobs:
 
   msrv:
     name: Minimum Supported Rust Version (MSRV 1.95.0)
+    needs: fmt
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
