@@ -39,3 +39,10 @@ These rules apply to the entire repository, including automated contributors.
 ## ENG-02 — candidate preflight
 
 Follow [DEVELOPMENT_WORKFLOW.md](DEVELOPMENT_WORKFLOW.md). Use preflight/ scoped branches; run pinned local formatting/full preflight when available. If unavailable, disclose it and require exact-SHA candidate push CI and all five jobs before opening Draft PR. Report candidate run URL, SHA and actual local checks separately. Independent PR CI and explicit merge approval remain mandatory. Never claim candidate CI is local execution.
+
+## ENG-03 — functionality first (DEC-028)
+
+- Prioritize product features and verified functional defects. Infrastructure is a supporting means, not a separate product; introduce only a concrete, demonstrated improvement, with narrow scope and explicit acceptance. Avoid additional tooling projects, duplicate abstractions and speculative optimization.
+- Use the existing Formatting job's early diagnostics. Review any Rustfmt patch or Cargo-generated lock candidate for the exact failed SHA, apply only intended changes on the same candidate branch and rerun the full gate. Never commit from CI or treat repair generation as a PASS. Keep independent PR CI and explicit merge approval.
+- Confirm dependency APIs against the pinned version and existing project usage; use actual Windows Clippy/compiler diagnostics rather than inventing APIs. Do not introduce duplicate compiler stages just to check the same code.
+- Main is the permanent branch; use scoped candidate branches, automatic deletion after merge is enabled. Never delete release tags or rewrite main. Check unique diagnostic branches before deletion.

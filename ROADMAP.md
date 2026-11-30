@@ -350,7 +350,7 @@ Separate PRs A–F, Windows-first. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARC
 | Stage | Deliverable | Status |
 |---|---|---|
 | DISC-01.A | Host identity/store, evidence fusion, discovery configuration contracts, tests, IEEE download staging helper | Merged (#31); PR CI passed; runtime integration pending |
-| DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | B.1–B.2 merged (#33); B.3–B.4 merged (#34); B.5–B.6 merged (#35), native QA partial; B.6.1 QA tooling candidate; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md) |
+| DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | B.1–B.2 merged (#33); B.3–B.4 merged (#34); B.5–B.6 merged (#35), native QA partial; B.6.1 QA tooling merged (#36); manual acceptance partial; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md) |
 | DISC-01.C | ICMP, TCP/UDP response evidence, coordinator, modes, scope and cancellation | Planned |
 | DISC-01.D | MAC/PTR/OUI enrichment, IEEE startup/manual/automatic refresh and protocol evidence | Planned |
 | DISC-01.E | Host-aware projection/selection, UI status/filters/inspector and export integration | Planned |
@@ -392,3 +392,7 @@ Engineering quality remains continuous: ENG-02 candidate + independent PR CI; EN
 All open until verified. User reports (2026-11-29) showed 3 hosts and 13 TCP results in JSON/HTML, two MAC/OUI matches and missing own MAC; GUI filter hid one host. Not a completed Host Discovery acceptance. Sequence DEC-024 unchanged.
 
 B.6 early QA delivery: isolated Windows `--backend-qa` mode and exact candidate CI artifact for native tests before production coordinator integration. Public Preview remains subject to main CI and release policy. Full range comparison and sustained scheduler testing remain C/F.
+
+## ENG-03 — Development & Preflight Efficiency (DEC-028)
+
+One scoped infrastructure PR only: early formatting/locked dependency checks and review-only repair diagnostics in existing CI, compact contributor rules. Git cleanup complete (main unchanged, auto-delete enabled). Product functionality takes priority over additional infrastructure. After this PR, resume DEC-027 QA Tooling Acceptance, Multi-NIC and series tests, then DISC-01.C architecture discussion. Existing ENG-01.D acceptance and branch protection remain open; no scope expansion or release. [Development workflow](DEVELOPMENT_WORKFLOW.md).
