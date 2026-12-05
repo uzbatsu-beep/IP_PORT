@@ -1,6 +1,6 @@
 # План разработки IP / PORT Scanner
 
-Последняя актуализация: **2026-11-29** (исторические этапы сохранены), стабильная версия **v0.4.0** опубликована 2026-11-20. Это план приоритетов, не обещание сроков. Реализованная архитектура — в [ARCHITECTURE.md](ARCHITECTURE.md), проверки и критерии готовности — в [TESTING.md](TESTING.md).
+Последняя актуализация: **2026-12-05** (исторические этапы сохранены), стабильная версия **v0.4.0** опубликована 2026-11-20. Это план приоритетов, не обещание сроков. Реализованная архитектура — в [ARCHITECTURE.md](ARCHITECTURE.md), проверки и критерии готовности — в [TESTING.md](TESTING.md).
 
 ## Цель и принципы
 
@@ -396,3 +396,5 @@ B.6 early QA delivery: isolated Windows `--backend-qa` mode and exact candidate 
 ## ENG-03 — Development & Preflight Efficiency (DEC-028)
 
 One scoped infrastructure PR only: early formatting/locked dependency checks and review-only repair diagnostics in existing CI, compact contributor rules. Git cleanup complete (main unchanged, auto-delete enabled). Product functionality takes priority over additional infrastructure. After this PR, resume DEC-027 QA Tooling Acceptance, Multi-NIC and series tests, then DISC-01.C architecture discussion. Existing ENG-01.D acceptance and branch protection remain open; no scope expansion or release. [Development workflow](DEVELOPMENT_WORKFLOW.md).
+
+Статус 2026-12-05: ENG-03 merged (#38), CI PASS; обновления зависимостей #39–41 merged, итоговый main CI PASS. Следующий шаг — QA-02 Ctrl+C, затем оставшиеся QA Tooling, Multi-NIC, серии и DISC-01.C. [Фактическая приёмка](qa/acceptance/windows-backend-b6.md). Новые инфраструктурные этапы не планируются без конкретного препятствия функциональному развитию.

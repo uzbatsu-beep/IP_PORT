@@ -9,15 +9,21 @@
 
 ## [Unreleased]
 
+### Dependency maintenance — 2026-12-04 (#39–41)
+- Replace yanked pin-project-lite 0.2.17 with 0.2.19; update ipnet to 2.12.3 and action-gh-release to 3.0.5. All merged; final main CI passed, policy unchanged.
+
+### DISC-01.B.6.1 (DEC-027, #36)
+- Restore clipboard, add QA report exports, hexadecimal MAC, omission counters, serial probe statistics and cancellation completion timing. Manual acceptance remains partial.
+
 ### ENG-03 — targeted preflight efficiency (DEC-028)
 - Early pinned formatting and locked metadata checks in the existing CI; review-only diagnostic artifacts, no automated commits, all mandatory checks preserved.
 - Document functionality-first scope and repository hygiene; no application changes.
 
-### DISC-01.B.5–B.6 candidate (DEC-026)
+### DISC-01.B.5–B.6 (DEC-026, #35)
 - Add single-target scoped ARP/NDP solicitation and response codec, explicit Npcap worker probe and HostStore evidence bridge.
 - Document native driver QA and remaining cancellation/scheduling limitations. Existing binary unchanged.
 
-### DISC-01.B.3–B.4 candidate (DEC-025)
+### DISC-01.B.3–B.4 (DEC-025, #34)
 - Add isolated dynamic Npcap runtime diagnostics and typed read-only Windows neighbor cache bridge.
 - Record nine approved preview findings and future vector icons/typed protocol responses.
 

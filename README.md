@@ -172,3 +172,7 @@ UI-03.5 (development): virtualized Devices/Ports, explicit service evidence, com
 
 
 Development uses Rust 1.100.0 pinned by rust-toolchain.toml, independent MSRV 1.95.0 and locked Cargo builds. See [ENGINEERING.md](ENGINEERING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for preflight and engineering policy.
+
+### Current development status (2026-12-05)
+
+Stable v0.4.0 remains published; public [Windows Preview 2](https://github.com/uzbatsu-beep/IP_PORT/releases/tag/preview-windows-v0.5.0-2) is distinct from the B.6.1 backend QA candidate artifact. Current work: [backend acceptance](qa/acceptance/windows-backend-b6.md), then DISC-01.C. ENG-03 and dependency maintenance merged; [latest audit](AUDIT.md). No claim of full Windows acceptance.

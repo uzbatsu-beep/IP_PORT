@@ -20,3 +20,7 @@ DEC-020, состояние на 2026-11-27; исходный commit `0c9108b5bc
 | TD-14 | Ручная приёмка | NOT RUN, статус P0/P1 неизвестен до испытаний | D-01–D-20; подтверждённые дефекты в Issues и D4 |
 
 Источники: [audit](qa/ENG-01.D-AUDIT.md), [baseline](qa/baselines/v0.5.0-eng-01/README.md), [Windows acceptance](qa/acceptance/windows-v0.5.0-preview-1.md), [DEPENDENCIES](DEPENDENCIES.md). Не закрывать долг по одному зелёному CI.
+
+## Контроль 2026-12-05
+
+TD-07: mitigated by ENG-03 (#38), actual repair artifacts on failed runner not yet demonstrated; local toolchain not confirmed. TD-08 remains open (Rulesets empty, main protected=false). TD-14: partial backend acceptance, separate D-01–D-20 remains pending; see [backend QA](qa/acceptance/windows-backend-b6.md). Yanked pin-project-lite remediation #41 closed by successful final main CI; no policy exception. Other debt not closed without new evidence.
