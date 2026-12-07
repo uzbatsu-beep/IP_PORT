@@ -25,6 +25,7 @@ use crate::scanner::{
 };
 use crate::scanner::{scope::Exclusions, targets};
 use crate::ui;
+use crate::ui::scan_progress::{Phase, ScanProgress};
 
 /// Максимальное число событий сканера, обрабатываемых за один кадр UI.
 pub const MAX_EVENTS_PER_FRAME: usize = 1024;
@@ -283,6 +284,7 @@ pub struct App {
     pub probe_counts: ProbeCounts,
     pub toasts: Vec<Toast>,
     scan_started_at: Option<Instant>,
+    pub scan_progress: ScanProgress,
 
     cached_rtt_stats: Option<crate::ui::rtt_view::RttStats>,
     cached_rtt_revision: Option<u64>,
@@ -371,6 +373,7 @@ impl App {
             probe_counts: ProbeCounts::default(),
             toasts: Vec::new(),
             scan_started_at: None,
+            scan_progress: ScanProgress::default(),
             cached_rtt_stats: None,
             cached_rtt_revision: None,
             input_cache,
@@ -528,6 +531,7 @@ impl App {
         self.done_probes = 0;
         self.probe_counts = ProbeCounts::default();
         self.scan_started_at = Some(Instant::now());
+        self.scan_progress.prepare();
         self.set_status(
             StatusLevel::Running,
             format!(
@@ -550,6 +554,7 @@ impl App {
             && !handle.is_cancelled()
         {
             handle.cancel();
+            self.scan_progress.stop();
             self.set_status(StatusLevel::Stopping, "Stopping scan...".to_owned());
         }
     }
@@ -967,29 +972,29 @@ impl App {
     }
 
     pub fn progress_text(&self) -> String {
-        if self.total_probes == 0 {
-            return "Idle".to_owned();
+        let lang = self.workspace.language;
+        if self.total_probes == 0 && !self.is_running() {
+            return lang.text("Idle", "Готово").to_owned();
         }
+        let now = Instant::now();
+        let mut text = format!(
+            "{}/{} {}",
+            self.done_probes,
+            self.total_probes,
+            lang.text("probes", "проверок"),
+        );
         if let Some(started_at) = self.scan_started_at {
-            let elapsed = started_at.elapsed().as_secs_f64();
-            let rate = if elapsed > 0.0 {
-                self.done_probes as f64 / elapsed
-            } else {
-                0.0
-            };
-            let remaining = self.total_probes.saturating_sub(self.done_probes);
-            let eta = if self.is_running() && rate > 0.0 {
-                format!(" · ETA {:.1}s", remaining as f64 / rate)
-            } else {
-                String::new()
-            };
-            format!(
-                "{}/{} probes · {:.1}s · {:.0} probes/s{eta}",
-                self.done_probes, self.total_probes, elapsed, rate
-            )
-        } else {
-            format!("{}/{} probes", self.done_probes, self.total_probes)
+            let elapsed = now.saturating_duration_since(started_at).as_secs_f64();
+            let metrics = self.scan_progress.rate_eta(now, self.done_probes, self.total_probes);
+            text.push_str(&format!(
+                " · {:.1}{} · {} · {}",
+                elapsed,
+                lang.text("s", "с"),
+                ui::status_bar::rate_text(lang, metrics.rate),
+                ui::status_bar::eta_text(lang, metrics.eta_seconds),
+            ));
         }
+        text
     }
 
     pub fn export_csv(&mut self) {
@@ -1317,6 +1322,7 @@ impl App {
                     ScanEvent::Started { total } => {
                         self.total_probes = total;
                         self.done_probes = 0;
+                        self.scan_progress.begin(Instant::now());
                     }
                     ScanEvent::Open(result) => pending_open.push(result),
                     ScanEvent::Progress {
@@ -1346,6 +1352,8 @@ impl App {
             }
         }
 
+        self.scan_progress.observe(Instant::now(), self.done_probes);
+
         for result in pending_open {
             self.push_result(result);
         }
@@ -1367,6 +1375,7 @@ impl App {
                 String::new()
             };
             if cancelled {
+                self.scan_progress.finish(Phase::Cancelled);
                 self.set_status(
                     StatusLevel::Idle,
                     format!(
@@ -1380,6 +1389,7 @@ impl App {
                     ),
                 );
             } else {
+                self.scan_progress.finish(Phase::Completed);
                 self.set_status(
                     StatusLevel::Success,
                     format!(
@@ -1395,6 +1405,7 @@ impl App {
             }
         } else if let Some(message) = failed_message {
             self.scan_started_at = None;
+            self.scan_progress.finish(Phase::Failed);
             self.set_status(StatusLevel::Error, format!("Scan failed: {message}"));
         }
 
@@ -1946,6 +1957,7 @@ mod tests {
         assert_eq!(app.probe_counts.refused, 199);
         assert!(!app.is_running());
         assert_eq!(app.status_level, StatusLevel::Success);
+        assert_eq!(app.scan_progress.phase, Phase::Completed);
         assert!(app.status.contains("199 refused"));
     }
 
@@ -1963,6 +1975,7 @@ mod tests {
         app.drain_events_with_budget(MAX_EVENTS_PER_FRAME);
         assert!(!app.is_running());
         assert_eq!(app.status_level, StatusLevel::Error);
+        assert_eq!(app.scan_progress.phase, Phase::Failed);
         assert!(app.status.contains("runtime failed"));
     }
 
@@ -2145,19 +2158,69 @@ mod tests {
         app.drain_events_with_budget(10);
         assert_eq!(app.results.len(), 1);
         assert_eq!(app.results.rows()[0].raw.port, 80);
+        assert_eq!(app.scan_progress.phase, Phase::Cancelled);
+        assert_eq!(app.done_probes, 2);
+        assert_eq!(app.probe_counts.refused, 1);
+    }
+
+    #[test]
+    fn scan_progress_uses_resolved_total_and_resets_between_scans() {
+        let mut app = App::default_state();
+        app.start_scan_with(mock_infinite_scan);
+        assert_eq!(app.scan_progress.phase, Phase::Preparing);
+        let (tx, terminal_tx, _cancel) = attach_mock_scan(&mut app);
+        tx.blocking_send(ScanEvent::Started { total: 20 }).unwrap();
+        tx.blocking_send(ScanEvent::Progress {
+            done: 4,
+            total: 20,
+            counts: ProbeCounts {
+                open: 1,
+                open_filtered: 2,
+                refused: 1,
+                ..Default::default()
+            },
+        }).unwrap();
+        app.drain_events_with_budget(MAX_EVENTS_PER_FRAME);
+        assert_eq!(app.scan_progress.phase, Phase::Scanning);
+        assert_eq!(app.total_probes, 20);
+        assert_eq!(app.done_probes, 4);
+        app.push_result(sample_result(1, 80, "http", 1));
+        app.clear_results();
+        assert_eq!(app.done_probes, 4);
+        assert_eq!(app.probe_counts.open_filtered, 2);
+        app.stop_scan();
+        assert_eq!(app.scan_progress.phase, Phase::Stopping);
+        drop(tx);
+        terminal_tx.send(ScanEvent::Finished {
+            done: 4,
+            cancelled: true,
+            counts: app.probe_counts,
+        }).unwrap();
+        app.drain_events_with_budget(MAX_EVENTS_PER_FRAME);
+        assert_eq!(app.scan_progress.phase, Phase::Cancelled);
+        assert_eq!(app.done_probes, 4);
+        app.start_scan_with(mock_infinite_scan);
+        assert_eq!(app.scan_progress.phase, Phase::Preparing);
+        assert_eq!(app.done_probes, 0);
+        assert_eq!(app.probe_counts.done(), 0);
+        assert_eq!(app.scan_progress.rate_eta(Instant::now(), 0, app.total_probes).rate, None);
     }
 
     #[test]
     fn progress_text_includes_elapsed_rate_and_eta_while_running() {
         let mut app = App::default_state();
         let (_tx, _terminal_tx, _cancel) = attach_mock_scan(&mut app);
-        app.scan_started_at = Some(Instant::now() - Duration::from_secs(2));
+        let now = Instant::now();
+        let started = now - Duration::from_secs(2);
+        app.scan_started_at = Some(started);
+        app.scan_progress.begin(started);
         app.total_probes = 100;
         app.done_probes = 50;
+        app.scan_progress.observe(now, 50);
 
         let progress = app.progress_text();
         assert!(progress.contains("50/100 probes"));
-        assert!(progress.contains("2.0s"));
+        assert!(progress.contains("s ·"));
         assert!(progress.contains("probes/s"));
         assert!(progress.contains("ETA"));
     }

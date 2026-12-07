@@ -113,3 +113,16 @@ After successful candidate and PR CI, download `ip_port_scanner-x86_64-pc-window
 | IMP-08 | Existing locked CI tests, Clippy, optimized build, 100k virtualization and Performance QA | Exact-SHA candidate and independent PR CI |
 
 No native network scan is required for the classifier tests; use controlled/local test inputs. CI is not evidence of manual Windows acceptance.
+
+## DEC-029 stage 2 acceptance — informative status
+
+| ID | Scenario | Evidence required |
+|---|---|---|
+| STAT-01 | Five-second window, warm-up, expiry during stalls, duplicate/regressing completions, zero rate and ETA | Deterministic unit tests |
+| STAT-02 | Preparing/Started actual total, stop, terminal states, reset/new scan, clearing results while running | Mock scan and unit tests |
+| STAT-03 | Distinct Open, Open\|Filtered, Closed (Refused), Timeout, separate unreachable and errors, RU/EN | Unit tests |
+| STAT-04 | Width-priority removal and single-line geometry at 880/1180/1920 points; all 16 appearances and both languages | Layout and headless tests; existing contrast tests |
+| STAT-05 | Windows native at 880×560 and larger, both themes/languages, DPI; stalled speed, ETA, cancellation, tooltip and narrow inspector | Manual, NOT RUN |
+| STAT-06 | Existing locked Clippy, tests, optimized build and 100k Performance QA | Exact-SHA candidate and independent PR CI |
+
+The rate is based on received progress, so event batching and UI stalls may distort instantaneous network throughput. No equipment test is needed for deterministic rate tests; native acceptance remains separate.

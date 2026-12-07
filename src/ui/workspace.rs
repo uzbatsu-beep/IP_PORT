@@ -1,7 +1,7 @@
 //! UI-03.1: workspace shell, without changes to discovery or asset storage.
 use egui::{RichText, Ui};
 
-use crate::app::{App, ResultsViewMode, StatusLevel};
+use crate::app::{App, ResultsViewMode};
 use crate::ui::navigation::Section;
 pub use crate::ui::preferences::Language;
 use crate::ui::{components, layout, navigation, preferences, results, sidebar, toolbar, views};
@@ -55,43 +55,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
 
     toolbar::show(app, ui);
 
-    egui::Panel::bottom("workspace_status")
-        .resizable(false)
-        .show(ui, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                let level = if app.is_stopping() {
-                    StatusLevel::Stopping
-                } else if app.is_running() {
-                    StatusLevel::Running
-                } else {
-                    app.status_level
-                };
-                let state = match level {
-                    StatusLevel::Idle => language.text("Ready", "Готово"),
-                    StatusLevel::Running => language.text("Scanning", "Сканирование"),
-                    StatusLevel::Stopping => language.text("Stopping", "Остановка"),
-                    StatusLevel::Success => language.text("Completed", "Завершено"),
-                    StatusLevel::Error => language.text("Error", "Ошибка"),
-                };
-                ui.label(components::status_text(ui, state, level));
-                ui.separator();
-                ui.label(format!(
-                    "{} {}/{}",
-                    language.text("Probes:", "Проверки:"),
-                    app.done_probes,
-                    app.total_probes
-                ));
-                ui.separator();
-                ui.label(format!(
-                    "{} {}",
-                    language.text("Stored:", "Сохранено:"),
-                    app.results().len()
-                ));
-                if !app.status.is_empty() {
-                    ui.label(RichText::new(&app.status).small().weak());
-                }
-            });
-        });
+    super::status_bar::show(app, ui);
 
     if let Some(section) = navigation::show(app, ui) {
         if section == Section::Settings {

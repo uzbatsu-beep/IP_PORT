@@ -352,3 +352,7 @@ QA harness only: serial series over existing probe, typed samples and statistics
 ## DEC-029 Stage 1 — planned scope and impact
 
 The pure `ui::impact` classifier consumes cached `ScopePreview`, original IPv4 /16 metadata, sorted port membership and tuning parameters; it does not resolve DNS or expand targets independently. `InputCache` updates the CIDR metadata only when the original targets change. `ScanContext` captures the exact draft and planned estimate, used for one-shot high-impact confirmation and immutable active summary. The shared UI dispatcher gates start; cancellation does not touch results. The scanner's resolved-target exclusion, lifecycle, data store, profile/export format, UDP payloads and virtualized results remain unchanged. See [UI_WORKSPACE.md](UI_WORKSPACE.md).
+
+## DEC-029 Stage 2 — scan telemetry presentation
+
+The UI receives Started, Progress and terminal events using the existing bounded event drain. `ui::scan_progress` consumes monotonic completed-count deltas once per batch, expires samples after five seconds and computes rate and ETA independently of results storage, filtering or enrichment. Started replaces the provisional total; stopping and terminal events suppress ETA and terminal events discard rolling history while preserving authoritative counters. The same UI estimate is reused by the existing progress views. Scanner event schema, scheduling, UDP semantics, storage and exports are unchanged.
