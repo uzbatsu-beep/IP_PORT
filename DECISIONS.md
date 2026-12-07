@@ -89,3 +89,12 @@ Maintainer approved seven sequential UI PRs (scope/impact, status, host rows, th
 Stage 1 semantics: existing validated planned scope after explicit IP exclusions; DNS may change the final count and impact. Original IPv4 /16 is a high-impact reason before exclusions (not inferred from equivalent ranges). High if concurrency >256, UDP/161 SNMP payload, original /16, or planned probes >10,000; otherwise Low only for TCP, concurrency ≤32, banners off and ≤256 planned targets; Medium otherwise. High requires one-shot confirmation of the exact draft through the shared UI command, including keyboard. Estimate uses timeout waves, TCP banner read timeout including optional extra bounded HTTP title read; excludes DNS, socket writes and scheduling, not a hard upper bound. Active summary preserves the approved input snapshot; no network activity in classifier or additional safety engine. Low is not a guarantee of safe OT operation.
 
 Stage 2 semantics: status reflects UI-observed scan lifecycle (including preparing before Started, cancelled, failed and completed), actual resolved total after Started, percentage, rolling five-second completion throughput and ETA only while scanning with a positive rate. Warm-up uses time since Started, capped at five seconds; samples are event-drain deltas, not socket timestamps or stored rows. Closed maps to Refused only; Open|Filtered, timeout, unreachable and errors are distinct. Single-line segments are removed from the right by measured width; full details and last operation message remain on the state tooltip. No scanner changes.
+
+
+### Stage 3 approval — DEV-D01–D05 (2026-12-07)
+
+- DEV-D01: hierarchical host → ports.
+- DEV-D02: compact OUI chip, full owner in tooltip; no manufacturer inference.
+- DEV-D03: unchanged result membership; neutral gray presentation reserved for absent observation, not a new stored state.
+- DEV-D04: initially collapsed hosts; expansion persists within the current session.
+- DEV-D05: DEV-03.1–03.7 in one PR. No additions; no merge before review.
