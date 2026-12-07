@@ -257,8 +257,12 @@ fn status_cell(ui: &mut Ui, label: &str, state: Option<PortState>, lang: Languag
     let (tone, hint) = status_presentation(state, lang);
     let text = components::semantic_text(ui, label, tone);
     let text = if state.is_none() { text.weak() } else { text };
-    ui.add(egui::Label::new(text).truncate().show_tooltip_when_elided(false))
-        .on_hover_text(hint);
+    ui.add(
+        egui::Label::new(text)
+            .truncate()
+            .show_tooltip_when_elided(false),
+    )
+    .on_hover_text(hint);
 }
 
 fn oui_hint(vendor: &str, lang: Language) -> String {
@@ -269,8 +273,12 @@ fn oui_chip(ui: &mut Ui, vendor: &str, lang: Language) {
     let label = RichText::new(vendor)
         .small()
         .background_color(ui.visuals().faint_bg_color);
-    ui.add(egui::Label::new(label).truncate().show_tooltip_when_elided(false))
-        .on_hover_text(oui_hint(vendor, lang));
+    ui.add(
+        egui::Label::new(label)
+            .truncate()
+            .show_tooltip_when_elided(false),
+    )
+    .on_hover_text(oui_hint(vendor, lang));
 }
 
 fn endpoint_cells(
@@ -751,7 +759,13 @@ mod tests {
             for theme in [Theme::Light, Theme::Dark] {
                 for mode in [ResultsViewMode::Flat, ResultsViewMode::GroupedByHost] {
                     let ctx = egui::Context::default();
-                    theme::apply_appearance(&ctx, Appearance { theme, palette: Palette::Blue });
+                    theme::apply_appearance(
+                        &ctx,
+                        Appearance {
+                            theme,
+                            palette: Palette::Blue,
+                        },
+                    );
                     let input = egui::RawInput {
                         screen_rect: Some(egui::Rect::from_min_size(
                             egui::Pos2::ZERO,
@@ -822,7 +836,13 @@ mod tests {
             assert_eq!(oui_hint(vendor, lang), format!("{prefix}: {vendor}"));
             for theme in [Theme::Light, Theme::Dark] {
                 let ctx = egui::Context::default();
-                theme::apply_appearance(&ctx, Appearance { theme, palette: Palette::Blue });
+                theme::apply_appearance(
+                    &ctx,
+                    Appearance {
+                        theme,
+                        palette: Palette::Blue,
+                    },
+                );
                 let input = egui::RawInput {
                     screen_rect: Some(egui::Rect::from_min_size(
                         egui::Pos2::ZERO,
