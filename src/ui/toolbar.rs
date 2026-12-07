@@ -364,7 +364,8 @@ pub fn show_confirmation(app: &mut App, ctx: &egui::Context) {
         return;
     };
     let lang = app.workspace.language;
-    let response = egui::Modal::new(egui::Id::new("scan_impact_confirmation")).show(ctx, |ui| {
+    let modal = egui::Modal::new(egui::Id::unique("scan_impact_confirmation"));
+    let response = modal.show(ctx, |ui| {
         ui.set_max_width(420.0);
         ui.heading(lang.text(
             "Confirm high-impact scan",
