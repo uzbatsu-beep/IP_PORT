@@ -139,11 +139,22 @@ The rate is based on received progress, so event batching and UI stalls may dist
 - DEV-03.7: existing 100k virtualization, locked tests/Clippy and exact-SHA candidate/PR gate. Maintainer confirmed stage acceptance; individual native measurements were not supplied.
 
 
-### POL-04 acceptance (pending)
+### POL-04 acceptance (maintainer accepted, PR #46)
 
 - POL-04.1: Three ordered Discovery blocks on one scrollable screen; existing scope/status and identification controls retained.
 - POL-04.2–04.3: Safe OT startup (32/1500), Standard (256/800), Fast IT (512/400), banners/SNMP off; Manual after tuning; preserve scope, port list, exclusions, interface and transport; no implicit scan.
 - POL-04.4: UDP/161 disabled = one byte; enabled = existing 43-byte GetRequest; other UDP payloads unchanged. Loopback wire regression uses ephemeral local port. High impact only when UDP/161 selected and SNMP enabled (other existing reasons unaffected); stale confirmation rejected.
 - POL-04.5: JSON v1 round-trip enabled/disabled; absent field clears previous opt-in and preserves numeric settings.
 - POL-04.6: RU/EN, Light/Dark, compact 880×560, DPI; manually check controls, tooltip and current policy, including UDP transition and scroll reachability. Use authorized isolated targets only.
-- POL-04.7: Exact-SHA candidate and PR CI, unchanged result/export/cancel behavior, existing 100k virtualization tests. Native manual acceptance remains pending.
+- POL-04.7: Exact-SHA candidate and PR CI, unchanged result/export/cancel behavior, existing 100k virtualization tests. Maintainer confirmed 7/7 checklist items on 2026-12-07; no individual measurements or additional DPI/field testing claimed.
+
+
+### INS-05 acceptance (pending)
+
+- INS-05.1: Overview / Ports / Evidence use the same selected host in Discovery and Devices; retain existing adaptive right or inline placement.
+- INS-05.2: All stored observations of selected IP, including repeats and mixed states; counts and minimum measured RTT exclude silent UDP from RTT; no inferred identity. Storage overflow explicitly limits the summary.
+- INS-05.3: Virtualized port list independent of table filter; select a retained observation by storage identity, view full selected details and banner, copy IP/MAC/name/service without changing scan state.
+- INS-05.4: Source labels and states for PTR, ARP/NDP and OUI; distinguish missing, disabled, pending, soft overdue, failure and ambiguity; never infer a device model or validate an application protocol from a UDP response.
+- INS-05.5: Selection and tabs survive sort/filter/mode/layout changes; new observations update the same summary; clear/rescan resets and removes stale data.
+- INS-05.6: Native Windows visual checks in RU/EN, both themes, all palettes, 880×560 and DPI; long IPv6/vendor/banner strings; scroll reachability, inline height and clipboard.
+- INS-05.7: Exact-SHA push and PR CI, retained 100k benchmark and no scanner, export, dependency or gate changes. Automated tests are not a substitute for manual acceptance.

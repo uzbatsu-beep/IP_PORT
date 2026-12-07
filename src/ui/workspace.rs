@@ -1,10 +1,10 @@
 //! UI-03.1: workspace shell, without changes to discovery or asset storage.
-use egui::{RichText, Ui};
+use egui::Ui;
 
 use crate::app::{App, ResultsViewMode};
 use crate::ui::navigation::Section;
 pub use crate::ui::preferences::Language;
-use crate::ui::{components, layout, navigation, preferences, results, sidebar, toolbar, views};
+use crate::ui::{inspector, layout, navigation, preferences, results, sidebar, toolbar, views};
 
 #[derive(Default)]
 pub struct Workspace {
@@ -14,6 +14,7 @@ pub struct Workspace {
     pub manual_bind: bool,
     pub knowledge_query: String,
     pub discovery: crate::ui::discovery::DiscoveryState,
+    pub inspector_tab: inspector::Tab,
     pub pending_start: Option<toolbar::ScanContext>,
     preference_path: Option<std::path::PathBuf>,
     pub preference_error: Option<String>,
@@ -90,23 +91,19 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             .default_size(layout::INSPECTOR_WIDTH)
             .size_range(layout::INSPECTOR_WIDTH..=layout::INSPECTOR_WIDTH)
             .show(ui, |ui| {
-                egui::ScrollArea::vertical().show(ui, |ui| {
-                    inspector(app, ui, language);
-                });
+                let height = ui.available_height();
+                inspector::show(app, ui, language, height);
             });
     }
 
     egui::CentralPanel::default().show(ui, |ui| {
         if placement == layout::InspectorPlacement::Inline {
-            egui::CollapsingHeader::new(language.text("Device inspector", "Карточка устройства"))
+            egui::CollapsingHeader::new(language.text("Host inspector", "Карточка узла"))
                 .id_salt("inline_device_inspector")
                 .default_open(false)
                 .show(ui, |ui| {
                     let height = layout::inline_inspector_height(ui.available_height());
-                    egui::ScrollArea::vertical()
-                        .id_salt("inline_inspector_scroll")
-                        .max_height(height)
-                        .show(ui, |ui| inspector(app, ui, language));
+                    inspector::show(app, ui, language, height);
                 });
         }
         match app.workspace.section {
@@ -115,80 +112,6 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         }
     });
     toolbar::show_confirmation(app, ui.ctx());
-}
-
-fn inspector(app: &App, ui: &mut Ui, language: Language) {
-    components::section_heading(ui, language.text("Device inspector", "Карточка устройства"));
-    let Some(ip) = app.selected_host() else {
-        ui.label(
-            RichText::new(language.text(
-                "Select a result to inspect its observed host.",
-                "Выберите результат для просмотра наблюдаемого узла.",
-            ))
-            .weak(),
-        );
-        return;
-    };
-    let info = app.host_info().get(&ip);
-    let unavailable = language.text("Not observed", "Нет наблюдения");
-    ui.label(RichText::new(ip.to_string()).monospace().strong());
-    ui.label(
-        RichText::new(language.text(
-            "Observed IP host; physical identity unverified.",
-            "Наблюдаемый IP-узел; физическое устройство не подтверждено.",
-        ))
-        .small()
-        .weak(),
-    );
-    components::section_divider(ui);
-    for (label, value) in [
-        (
-            language.text("Hostname (PTR)", "Имя узла (PTR)"),
-            info.and_then(|i| i.hostname.as_deref())
-                .unwrap_or(unavailable),
-        ),
-        (
-            language.text("MAC (neighbor cache)", "MAC (кэш соседей)"),
-            info.and_then(|i| i.mac.as_deref()).unwrap_or(unavailable),
-        ),
-        (
-            language.text("OUI vendor", "Владелец OUI"),
-            info.and_then(|i| i.vendor.as_deref())
-                .unwrap_or(unavailable),
-        ),
-    ] {
-        ui.label(RichText::new(label).weak().small());
-        ui.label(value);
-    }
-    if info.is_some_and(|i| i.neighbor_ambiguous) {
-        ui.label(components::semantic_text(
-            ui,
-            language.text("Ambiguous neighbor records", "Неоднозначные записи соседей"),
-            components::Tone::Warning,
-        ));
-    }
-    components::section_divider(ui);
-    let Some(index) = app.selected_endpoint_index() else {
-        ui.label(language.text(
-            "Select an endpoint to inspect its service.",
-            "Выберите порт для просмотра сервиса.",
-        ));
-        return;
-    };
-    let row = app.row(index);
-    ui.label(RichText::new(language.text("Selected endpoint", "Выбранный порт")).strong());
-    ui.label(format!("{}/{}", row.port_text, row.protocol_text));
-    ui.label(row.state_text);
-    ui.label(&row.raw.service);
-    ui.label(&row.latency_text);
-    ui.label(
-        RichText::new(language.text(
-            "A port or OUI does not establish a device model.",
-            "Порт или OUI не подтверждают модель устройства.",
-        ))
-        .small()
-        .weak(),
-    );
 }
 
 #[cfg(test)]

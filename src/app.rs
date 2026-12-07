@@ -942,6 +942,10 @@ impl App {
         self.cached_rtt_stats.clone()
     }
 
+    pub fn host_enrichment_pending(&self, ip: IpAddr) -> (bool, bool) {
+        (self.host_info_pending.contains(&ip), self.host_info_overdue.contains(&ip))
+    }
+
     pub fn host_info(&self) -> &HashMap<IpAddr, HostInfo> {
         &self.host_info
     }
@@ -1219,6 +1223,7 @@ impl App {
         self.results.clear();
         self.projection.clear(&self.results);
         self.clear_selection();
+        self.workspace.inspector_tab = ui::inspector::Tab::Overview;
         self.host_info.clear();
         self.host_info_pending.clear();
         self.host_info_backlog.clear();
