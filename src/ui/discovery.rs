@@ -82,7 +82,10 @@ pub fn show_policy(app: &mut App, ui: &mut Ui, lang: Language) {
     app.workspace.discovery.policy = selected;
     ui.horizontal_wrapped(|ui| {
         for policy in Policy::ALL {
-            if ui.selectable_label(selected == policy, policy.label(lang)).clicked() {
+            if ui
+                .selectable_label(selected == policy, policy.label(lang))
+                .clicked()
+            {
                 apply_policy(app, policy);
             }
         }
@@ -110,8 +113,16 @@ pub fn show_policy(app: &mut App, ui: &mut Ui, lang: Language) {
     ui.label(format!(
         "{}: {} · SNMP: {}",
         lang.text("Banners", "Баннеры"),
-        if app.banner_grabbing { lang.text("On", "Вкл.") } else { lang.text("Off", "Выкл.") },
-        if app.snmp_probe { lang.text("On", "Вкл.") } else { lang.text("Off", "Выкл.") },
+        if app.banner_grabbing {
+            lang.text("On", "Вкл.")
+        } else {
+            lang.text("Off", "Выкл.")
+        },
+        if app.snmp_probe {
+            lang.text("On", "Вкл.")
+        } else {
+            lang.text("Off", "Выкл.")
+        },
     ));
 }
 

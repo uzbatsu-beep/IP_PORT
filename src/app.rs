@@ -438,11 +438,12 @@ impl App {
             protocol: self.protocol,
             concurrency: self.concurrency,
             banner_grabbing: self.banner_grabbing,
-            snmp_probe: self.snmp_probe && self
-                .input_cache
-                .ports
-                .as_ref()
-                .is_ok_and(|ports| ports.binary_search(&161).is_ok()),
+            snmp_probe: self.snmp_probe
+                && self
+                    .input_cache
+                    .ports
+                    .as_ref()
+                    .is_ok_and(|ports| ports.binary_search(&161).is_ok()),
             wide_ipv4: self.input_cache.wide_ipv4,
             timeout_ms: self.timeout_ms,
             banner_timeout_ms: self.banner_timeout_ms,
@@ -1908,7 +1909,10 @@ mod tests {
         assert_eq!(app.concurrency, 12);
         assert!(app.banner_grabbing);
         assert!(app.snmp_probe);
-        assert_eq!(ui::discovery::current_policy(&app), ui::discovery::Policy::Manual);
+        assert_eq!(
+            ui::discovery::current_policy(&app),
+            ui::discovery::Policy::Manual
+        );
         app.save_profile(&path);
         assert!(crate::profile::load(&path).unwrap().snmp_probe);
         assert_eq!(app.banner_timeout_ms, 1500);

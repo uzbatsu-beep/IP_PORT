@@ -176,7 +176,12 @@ mod tests {
         let loaded = load(&path).unwrap();
         assert!(!loaded.banner_grabbing);
         assert!(!loaded.snmp_probe);
-        assert!(serde_json::to_value(&loaded).unwrap().get("snmp_probe").is_none());
+        assert!(
+            serde_json::to_value(&loaded)
+                .unwrap()
+                .get("snmp_probe")
+                .is_none()
+        );
         assert!(loaded.exclusions.is_empty());
         assert!(!loaded.resolve_ptr);
         assert!(!loaded.read_neighbor_cache);

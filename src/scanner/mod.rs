@@ -297,7 +297,9 @@ pub fn spawn(config: ScanConfig) -> Result<ScanHandle, String> {
                 ScanProtocol::Tcp => {
                     probe::probe(ip, port, timeout, banner_config, bind_addr).await
                 }
-                ScanProtocol::Udp => probe::probe_udp(ip, port, timeout, bind_addr, snmp_probe).await,
+                ScanProtocol::Udp => {
+                    probe::probe_udp(ip, port, timeout, bind_addr, snmp_probe).await
+                }
             }
         },
     )
@@ -399,7 +401,9 @@ async fn run(
                 ScanProtocol::Tcp => {
                     probe::probe(ip, port, timeout, banner_config, bind_addr).await
                 }
-                ScanProtocol::Udp => probe::probe_udp(ip, port, timeout, bind_addr, snmp_probe).await,
+                ScanProtocol::Udp => {
+                    probe::probe_udp(ip, port, timeout, bind_addr, snmp_probe).await
+                }
             }
         },
     )

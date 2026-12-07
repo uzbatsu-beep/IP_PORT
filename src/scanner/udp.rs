@@ -239,13 +239,21 @@ mod tests {
             );
             let responder = async {
                 let mut buf = [0u8; 128];
-                let (len, peer) = tokio::time::timeout(Duration::from_secs(2), server.recv_from(&mut buf)).await.unwrap().unwrap();
+                let (len, peer) =
+                    tokio::time::timeout(Duration::from_secs(2), server.recv_from(&mut buf))
+                        .await
+                        .unwrap()
+                        .unwrap();
                 assert_eq!(&buf[..len], payload_for_port(161, enabled));
                 server.send_to(&buf[..len], peer).await.unwrap();
             };
             let (outcome, ()) = tokio::join!(client, responder);
             match outcome {
-                UdpProbeOutcome::Open { response_len, service, .. } => {
+                UdpProbeOutcome::Open {
+                    response_len,
+                    service,
+                    ..
+                } => {
                     assert_eq!(response_len, if enabled { 43 } else { 1 });
                     assert_eq!(service, enabled.then_some("snmp"));
                 }
