@@ -132,6 +132,7 @@ The rate is based on received progress, so event batching and UI stalls may dist
 
 - DEV-03.1–03.2: grouped host/endpoint distinction and OUI tooltip, including long vendor names.
 - DEV-03.3: Open and Open|Filtered distinct in both views; no new stored rows; neutral absent status reserved.
+- Automated regression coverage: both tables' actual rendered status colors in RU/EN and Light/Dark; localized status hints including reserved neutral; long OUI chip elision and full localized tooltip text.
 - DEV-03.4: initially collapsed, expand/collapse across filtering and view switching, reset on clearing results.
 - DEV-03.5: selection, sorting, context actions and exports unchanged.
 - DEV-03.6: RU/EN, Light/Dark, 880×560 and DPI manual checks.
