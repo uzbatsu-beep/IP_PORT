@@ -410,7 +410,8 @@ fn render_ports(app: &mut App, ui: &mut Ui, lang: Language) {
                                 || entry.ip_text.clone(),
                                 |name| format!("{} {name}", entry.ip_text),
                             );
-                            let response = ui.add(egui::Label::new(RichText::new(&address).strong()).truncate());
+                            let response = ui
+                                .add(egui::Label::new(RichText::new(&address).strong()).truncate());
                             if let Some(info) = info {
                                 response
                                     .on_hover_text(host_details(info, app.ptr_soft_deadline_ms));
@@ -558,11 +559,12 @@ fn render_devices(app: &mut App, ui: &mut Ui, lang: Language) {
                                         let label = RichText::new(&vendor)
                                             .small()
                                             .background_color(ui.visuals().faint_bg_color);
-                                        ui.add(egui::Label::new(label).truncate())
-                                            .on_hover_text(format!(
+                                        ui.add(egui::Label::new(label).truncate()).on_hover_text(
+                                            format!(
                                                 "{}: {vendor}",
                                                 lang.text("OUI owner", "Владелец OUI")
-                                            ));
+                                            ),
+                                        );
                                     }
                                 });
                                 row.col(|ui| {
@@ -647,7 +649,10 @@ fn render_devices(app: &mut App, ui: &mut Ui, lang: Language) {
                                 row.col(|ui| {
                                     cell(
                                         ui,
-                                        &format!("    ↳ {}/{}", entry.port_text, entry.protocol_text),
+                                        &format!(
+                                            "    ↳ {}/{}",
+                                            entry.port_text, entry.protocol_text
+                                        ),
                                     );
                                 });
                                 row.col(|ui| {
