@@ -233,6 +233,30 @@ fn cell(ui: &mut Ui, text: &str) {
     ui.add(egui::Label::new(text).truncate())
         .on_hover_text(text);
 }
+fn status_cell(ui: &mut Ui, label: &str, state: Option<PortState>, lang: Language) {
+    let (tone, hint) = match state {
+        Some(PortState::Open) => (
+            Tone::Success,
+            lang.text("Open port observed", "Открытый порт обнаружен"),
+        ),
+        Some(PortState::OpenFiltered) => (
+            Tone::Warning,
+            lang.text(
+                "No UDP response; open not confirmed",
+                "Нет ответа UDP; открытие не подтверждено",
+            ),
+        ),
+        None => (
+            Tone::Neutral,
+            lang.text("No port observation", "Нет наблюдения порта"),
+        ),
+    };
+    let text = components::semantic_text(ui, label, tone);
+    let text = if state.is_none() { text.weak() } else { text };
+    ui.add(egui::Label::new(text).truncate())
+        .on_hover_text(hint);
+}
+
 fn endpoint_cells(
     row: &mut egui_extras::TableRow<'_, '_>,
     entry: &crate::app::ResultRow,
@@ -245,16 +269,7 @@ fn endpoint_cells(
         cell(ui, entry.protocol_text);
     });
     row.col(|ui| {
-        let tone = if entry.raw.state == PortState::OpenFiltered {
-            Tone::Warning
-        } else {
-            Tone::Success
-        };
-        ui.label(components::semantic_text(ui, entry.state_text, tone))
-            .on_hover_text(lang.text(
-                "Open|Filtered: no UDP response; not proof of an open port.",
-                "Open|Filtered: UDP не ответил; открытый порт не подтверждён.",
-            ));
+        status_cell(ui, entry.state_text, Some(entry.raw.state), lang);
     });
     row.col(|ui| {
         cell(ui, &entry.raw.service);
@@ -395,7 +410,7 @@ fn render_ports(app: &mut App, ui: &mut Ui, lang: Language) {
                                 || entry.ip_text.clone(),
                                 |name| format!("{} {name}", entry.ip_text),
                             );
-                            let response = ui.add(egui::Label::new(&address).truncate());
+                            let response = ui.add(egui::Label::new(RichText::new(&address).strong()).truncate());
                             if let Some(info) = info {
                                 response
                                     .on_hover_text(host_details(info, app.ptr_soft_deadline_ms));
@@ -537,7 +552,18 @@ fn render_devices(app: &mut App, ui: &mut Ui, lang: Language) {
                                     cell(ui, &mac);
                                 });
                                 row.col(|ui| {
-                                    cell(ui, &vendor);
+                                    if vendor == "—" {
+                                        cell(ui, &vendor);
+                                    } else {
+                                        let label = RichText::new(&vendor)
+                                            .small()
+                                            .background_color(ui.visuals().faint_bg_color);
+                                        ui.add(egui::Label::new(label).truncate())
+                                            .on_hover_text(format!(
+                                                "{}: {vendor}",
+                                                lang.text("OUI owner", "Владелец OUI")
+                                            ));
+                                    }
                                 });
                                 row.col(|ui| {
                                     cell(ui, &count.to_string());
@@ -621,11 +647,11 @@ fn render_devices(app: &mut App, ui: &mut Ui, lang: Language) {
                                 row.col(|ui| {
                                     cell(
                                         ui,
-                                        &format!("    {}/{}", entry.port_text, entry.protocol_text),
+                                        &format!("    ↳ {}/{}", entry.port_text, entry.protocol_text),
                                     );
                                 });
                                 row.col(|ui| {
-                                    cell(ui, entry.state_text);
+                                    status_cell(ui, entry.state_text, Some(entry.raw.state), lang);
                                 });
                                 row.col(|ui| {
                                     cell(ui, &entry.raw.service);
