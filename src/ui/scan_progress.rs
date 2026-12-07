@@ -41,7 +41,11 @@ impl ScanProgress {
     pub fn begin(&mut self, now: Instant) {
         let stopping = self.phase == Phase::Stopping;
         *self = Self {
-            phase: if stopping { Phase::Stopping } else { Phase::Scanning },
+            phase: if stopping {
+                Phase::Stopping
+            } else {
+                Phase::Scanning
+            },
             started: Some(now),
             ..Self::default()
         };
@@ -69,25 +73,36 @@ impl ScanProgress {
         if delta > 0 {
             self.samples.push_back((now, delta));
         }
-        while self.samples.front().is_some_and(|(at, _)| {
-            now.saturating_duration_since(*at) >= WINDOW
-        }) {
+        while self
+            .samples
+            .front()
+            .is_some_and(|(at, _)| now.saturating_duration_since(*at) >= WINDOW)
+        {
             self.samples.pop_front();
         }
     }
 
     pub fn rate_eta(&self, now: Instant, done: usize, total: usize) -> RateEta {
         let rate = self.started.map(|started| {
-            let seconds = now.saturating_duration_since(started).min(WINDOW).as_secs_f64();
-            let count: usize = self.samples.iter()
+            let seconds = now
+                .saturating_duration_since(started)
+                .min(WINDOW)
+                .as_secs_f64();
+            let count: usize = self
+                .samples
+                .iter()
                 .filter(|(at, _)| now.saturating_duration_since(*at) < WINDOW)
                 .map(|(_, delta)| delta)
                 .sum();
-            if seconds > 0.0 { count as f64 / seconds } else { 0.0 }
+            if seconds > 0.0 {
+                count as f64 / seconds
+            } else {
+                0.0
+            }
         });
-        let eta_seconds = rate.filter(|rate| {
-            self.phase == Phase::Scanning && *rate > 0.0 && total > 0
-        }).map(|rate| total.saturating_sub(done) as f64 / rate);
+        let eta_seconds = rate
+            .filter(|rate| self.phase == Phase::Scanning && *rate > 0.0 && total > 0)
+            .map(|rate| total.saturating_sub(done) as f64 / rate);
         RateEta { rate, eta_seconds }
     }
 }
@@ -106,15 +121,24 @@ mod tests {
         assert_eq!(progress.rate_eta(t, 0, 100).eta_seconds, None);
         progress.observe(t + Duration::from_secs(1), 20);
         progress.observe(t + Duration::from_secs(3), 50);
-        assert_eq!(progress.rate_eta(t + Duration::from_secs(5), 50, 100), RateEta {
-            rate: Some(10.0),
-            eta_seconds: Some(5.0),
-        });
-        assert_eq!(progress.rate_eta(t + Duration::from_secs(6), 50, 100).rate, Some(6.0));
-        assert_eq!(progress.rate_eta(t + Duration::from_secs(8), 50, 100), RateEta {
-            rate: Some(0.0),
-            eta_seconds: None,
-        });
+        assert_eq!(
+            progress.rate_eta(t + Duration::from_secs(5), 50, 100),
+            RateEta {
+                rate: Some(10.0),
+                eta_seconds: Some(5.0),
+            }
+        );
+        assert_eq!(
+            progress.rate_eta(t + Duration::from_secs(6), 50, 100).rate,
+            Some(6.0)
+        );
+        assert_eq!(
+            progress.rate_eta(t + Duration::from_secs(8), 50, 100),
+            RateEta {
+                rate: Some(0.0),
+                eta_seconds: None,
+            }
+        );
         progress.observe(t + Duration::from_secs(8), 50);
         assert!(progress.samples.is_empty());
     }
@@ -128,10 +152,13 @@ mod tests {
         progress.observe(now, 20);
         progress.observe(now, 20);
         progress.observe(now, 10);
-        assert_eq!(progress.rate_eta(now, 20, 30), RateEta {
-            rate: Some(10.0),
-            eta_seconds: Some(1.0),
-        });
+        assert_eq!(
+            progress.rate_eta(now, 20, 30),
+            RateEta {
+                rate: Some(10.0),
+                eta_seconds: Some(1.0),
+            }
+        );
         assert_eq!(progress.rate_eta(now, 20, 0).eta_seconds, None);
         assert_eq!(progress.rate_eta(now, 30, 20).eta_seconds, Some(0.0));
         progress.observe(now, 25);
@@ -148,17 +175,23 @@ mod tests {
         assert_eq!(progress.phase, Phase::Stopping);
         let now = t + Duration::from_secs(1);
         progress.observe(now, 10);
-        assert_eq!(progress.rate_eta(now, 10, 100), RateEta {
-            rate: Some(10.0),
-            eta_seconds: None,
-        });
+        assert_eq!(
+            progress.rate_eta(now, 10, 100),
+            RateEta {
+                rate: Some(10.0),
+                eta_seconds: None,
+            }
+        );
         for phase in [Phase::Cancelled, Phase::Failed, Phase::Completed] {
             progress.finish(phase);
             assert_eq!(progress.phase, phase);
-            assert_eq!(progress.rate_eta(now, 10, 100), RateEta {
-                rate: None,
-                eta_seconds: None,
-            });
+            assert_eq!(
+                progress.rate_eta(now, 10, 100),
+                RateEta {
+                    rate: None,
+                    eta_seconds: None,
+                }
+            );
         }
         progress.prepare();
         progress.begin(now);

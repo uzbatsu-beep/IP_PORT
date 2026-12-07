@@ -2,10 +2,10 @@
 //! not the visible or stored result rows.
 use std::time::Instant;
 
-use egui::{Color32, FontId, Ui};
+use egui::{FontId, Ui};
 
-use crate::app::{App, StatusLevel};
 use super::{scan_progress::Phase, theme, workspace::Language};
+use crate::app::{App, StatusLevel};
 
 pub fn rate_text(lang: Language, rate: Option<f64>) -> String {
     match rate {
@@ -15,9 +15,10 @@ pub fn rate_text(lang: Language, rate: Option<f64>) -> String {
 }
 
 pub fn eta_text(lang: Language, seconds: Option<f64>) -> String {
-    let value = seconds.map_or_else(|| "—".to_owned(), |seconds| {
-        format!("{:.0} {}", seconds.ceil(), lang.text("s", "с"))
-    });
+    let value = seconds.map_or_else(
+        || "—".to_owned(),
+        |seconds| format!("{:.0} {}", seconds.ceil(), lang.text("s", "с")),
+    );
     format!("{} {value}", lang.text("ETA", "Осталось"))
 }
 
@@ -51,7 +52,9 @@ fn fit_prefix(widths: impl IntoIterator<Item = f32>, available: f32, gap: f32) -
 
 fn segments(app: &App, now: Instant) -> Vec<String> {
     let lang = app.workspace.language;
-    let metrics = app.scan_progress.rate_eta(now, app.done_probes, app.total_probes);
+    let metrics = app
+        .scan_progress
+        .rate_eta(now, app.done_probes, app.total_probes);
     let phase = app.scan_progress.phase;
     let counts = app.probe_counts;
     let percent = if app.total_probes == 0 || phase == Phase::Preparing {
@@ -60,7 +63,11 @@ fn segments(app: &App, now: Instant) -> Vec<String> {
         format!("{:.1}%", app.progress_fraction() * 100.0)
     };
     let state = if app.status_level == StatusLevel::Error && phase != Phase::Failed {
-        format!("{} · {}", phase_text(lang, phase), lang.text("Action error", "Ошибка действия"))
+        format!(
+            "{} · {}",
+            phase_text(lang, phase),
+            lang.text("Action error", "Ошибка действия")
+        )
     } else {
         phase_text(lang, phase).to_owned()
     };
@@ -73,9 +80,17 @@ fn segments(app: &App, now: Instant) -> Vec<String> {
         format!("open|filtered {}", counts.open_filtered),
         format!("{} {}", lang.text("Closed", "Закрыто"), counts.refused),
         format!("{} {}", lang.text("Timeout", "Тайм-аут"), counts.timed_out),
-        format!("{} {}", lang.text("Unreachable", "Недоступно"), counts.unreachable),
+        format!(
+            "{} {}",
+            lang.text("Unreachable", "Недоступно"),
+            counts.unreachable
+        ),
         format!("{} {}", lang.text("Errors", "Ошибки"), counts.errors),
-        format!("{} {}", lang.text("Stored", "Сохранено"), app.results().len()),
+        format!(
+            "{} {}",
+            lang.text("Stored", "Сохранено"),
+            app.results().len()
+        ),
     ]
 }
 
@@ -86,13 +101,15 @@ fn render(app: &App, ui: &mut Ui, now: Instant) -> usize {
     let colors = [
         if app.status_level == StatusLevel::Error {
             theme::error(ui)
-        } else { match app.scan_progress.phase {
-            Phase::Ready | Phase::Cancelled => neutral,
-            Phase::Preparing | Phase::Scanning => theme::accent(ui),
-            Phase::Stopping => theme::warning(ui),
-            Phase::Completed => theme::success(ui),
-            Phase::Failed => theme::error(ui),
-        } },
+        } else {
+            match app.scan_progress.phase {
+                Phase::Ready | Phase::Cancelled => neutral,
+                Phase::Preparing | Phase::Scanning => theme::accent(ui),
+                Phase::Stopping => theme::warning(ui),
+                Phase::Completed => theme::success(ui),
+                Phase::Failed => theme::error(ui),
+            }
+        },
         neutral,
         neutral,
         neutral,
@@ -105,14 +122,20 @@ fn render(app: &App, ui: &mut Ui, now: Instant) -> usize {
         neutral,
     ];
     let font = FontId::proportional(13.0);
-    let galleys: Vec<_> = labels.iter().zip(colors).map(|(label, color)| {
-        ui.painter().layout_no_wrap(label.clone(), font.clone(), color)
-    }).collect();
+    let galleys: Vec<_> = labels
+        .iter()
+        .zip(colors)
+        .map(|(label, color)| {
+            ui.painter()
+                .layout_no_wrap(label.clone(), font.clone(), color)
+        })
+        .collect();
     let count = fit_prefix(
         galleys.iter().map(|galley| galley.size().x),
         ui.available_width(),
         ui.spacing().item_spacing.x,
-    ).max(1);
+    )
+    .max(1);
     let details = format!(
         "{}\n{}\n{}\n{}",
         labels.join(" · "),
@@ -182,7 +205,10 @@ mod tests {
         let labels = segments(&app, now);
         assert_eq!(labels[1], "7/10 (70.0%)");
         assert_eq!(labels[3], "ETA —");
-        assert_eq!(&labels[4..8], ["Open 1", "open|filtered 2", "Closed 3", "Timeout 1"]);
+        assert_eq!(
+            &labels[4..8],
+            ["Open 1", "open|filtered 2", "Closed 3", "Timeout 1"]
+        );
         app.workspace.language = Language::Russian;
         let labels = segments(&app, now);
         assert_eq!(labels[3], "Осталось —");
@@ -204,7 +230,8 @@ mod tests {
             unreachable: 0,
             errors: 0,
         };
-        app.scan_progress.observe(now + std::time::Duration::from_secs(1), app.done_probes);
+        app.scan_progress
+            .observe(now + std::time::Duration::from_secs(1), app.done_probes);
         for language in [Language::English, Language::Russian] {
             app.workspace.language = language;
             for theme in [Theme::Light, Theme::Dark] {

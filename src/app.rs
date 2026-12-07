@@ -985,7 +985,9 @@ impl App {
         );
         if let Some(started_at) = self.scan_started_at {
             let elapsed = now.saturating_duration_since(started_at).as_secs_f64();
-            let metrics = self.scan_progress.rate_eta(now, self.done_probes, self.total_probes);
+            let metrics = self
+                .scan_progress
+                .rate_eta(now, self.done_probes, self.total_probes);
             text.push_str(&format!(
                 " · {:.1}{} · {} · {}",
                 elapsed,
@@ -2179,7 +2181,8 @@ mod tests {
                 refused: 1,
                 ..Default::default()
             },
-        }).unwrap();
+        })
+        .unwrap();
         app.drain_events_with_budget(MAX_EVENTS_PER_FRAME);
         assert_eq!(app.scan_progress.phase, Phase::Scanning);
         assert_eq!(app.total_probes, 20);
@@ -2191,11 +2194,13 @@ mod tests {
         app.stop_scan();
         assert_eq!(app.scan_progress.phase, Phase::Stopping);
         drop(tx);
-        terminal_tx.send(ScanEvent::Finished {
-            done: 4,
-            cancelled: true,
-            counts: app.probe_counts,
-        }).unwrap();
+        terminal_tx
+            .send(ScanEvent::Finished {
+                done: 4,
+                cancelled: true,
+                counts: app.probe_counts,
+            })
+            .unwrap();
         app.drain_events_with_budget(MAX_EVENTS_PER_FRAME);
         assert_eq!(app.scan_progress.phase, Phase::Cancelled);
         assert_eq!(app.done_probes, 4);
@@ -2203,7 +2208,12 @@ mod tests {
         assert_eq!(app.scan_progress.phase, Phase::Preparing);
         assert_eq!(app.done_probes, 0);
         assert_eq!(app.probe_counts.done(), 0);
-        assert_eq!(app.scan_progress.rate_eta(Instant::now(), 0, app.total_probes).rate, None);
+        assert_eq!(
+            app.scan_progress
+                .rate_eta(Instant::now(), 0, app.total_probes)
+                .rate,
+            None
+        );
     }
 
     #[test]
