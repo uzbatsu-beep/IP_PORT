@@ -126,3 +126,13 @@ No native network scan is required for the classifier tests; use controlled/loca
 | STAT-06 | Existing locked Clippy, tests, optimized build and 100k Performance QA | Exact-SHA candidate and independent PR CI |
 
 The rate is based on received progress, so event batching and UI stalls may distort instantaneous network throughput. No equipment test is needed for deterministic rate tests; native acceptance remains separate.
+
+
+### DEV-03 acceptance (pending)
+
+- DEV-03.1–03.2: grouped host/endpoint distinction and OUI tooltip, including long vendor names.
+- DEV-03.3: Open and Open|Filtered distinct in both views; no new stored rows; neutral absent status reserved.
+- DEV-03.4: initially collapsed, expand/collapse across filtering and view switching, reset on clearing results.
+- DEV-03.5: selection, sorting, context actions and exports unchanged.
+- DEV-03.6: RU/EN, Light/Dark, 880×560 and DPI manual checks.
+- DEV-03.7: existing 100k virtualization, locked tests/Clippy and exact-SHA candidate/PR gate. No manual PASS claimed.
