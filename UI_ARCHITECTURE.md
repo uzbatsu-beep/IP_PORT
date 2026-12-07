@@ -63,3 +63,7 @@ C must unify all pictograms (navigation, sort, expansion, quick actions, diagnos
 ## DEC-029 — revised UI delivery sequence
 
 Follow the seven independent PRs in [ROADMAP.md](ROADMAP.md) with stage 1 scope/impact first. Existing A–G design and acceptance obligations remain open unless independently verified; previous cross-track UI order is superseded. No layout engine or virtualization change in stage 1. Preserve 880×560, adaptive inspector, RU/EN and ≥4.5:1 text contrast in every appearance.
+
+## DEC-029 / Stage 2 — status
+
+`ui::scan_progress` owns lifecycle and rolling completion samples; `ui::status_bar` formats bilingual labels and fits a prefix of measured text widths in the existing global bottom panel. State, progress, rate and ETA precede outcomes and stored count. All segments and latest operation message are available on hover even when hidden. `App` continues to own authoritative totals and ProbeCounts; no changes to panel placement or table projections.

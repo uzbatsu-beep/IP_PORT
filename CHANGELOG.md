@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### DEC-029 — Stage 2: status bar
+- Single-line responsive scan lifecycle, resolved progress/percentage, five-second UI-observed probes/s and ETA; distinct outcomes and full details on hover.
+- Preserve authoritative counters, scanner and result virtualization; reset rolling samples on new scan and terminal events. RU/EN, semantic palette colors and regression tests.
+
 ### DEC-029 — Stage 1: scope and impact
 - Global planned scope summary with expandable details, timeout-based estimate including TCP banner waits, and semantic impact.
 - High-impact one-shot confirmation shared by mouse and keyboard; exact draft revalidation, immutable active snapshot and DNS caveat.
