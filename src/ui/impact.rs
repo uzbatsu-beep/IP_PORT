@@ -75,9 +75,10 @@ impl ImpactInput {
 /// Metadata from the original, already validated target input, not the
 /// expanded or excluded address count. Match the parser's comment convention.
 pub fn contains_ipv4_16(input: &str) -> bool {
-    input.lines().map(str::trim).any(|line| {
-        matches!(line.parse::<ipnet::Ipv4Net>(), Ok(net) if net.prefix_len() == 16)
-    })
+    input
+        .lines()
+        .map(str::trim)
+        .any(|line| matches!(line.parse::<ipnet::Ipv4Net>(), Ok(net) if net.prefix_len() == 16))
 }
 
 #[cfg(test)]

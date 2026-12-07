@@ -302,7 +302,10 @@ mod tests {
         app.concurrency = 257;
         for language in [Language::English, Language::Russian] {
             app.workspace.language = language;
-            for theme in [crate::ui::theme::Theme::Light, crate::ui::theme::Theme::Dark] {
+            for theme in [
+                crate::ui::theme::Theme::Light,
+                crate::ui::theme::Theme::Dark,
+            ] {
                 let ctx = egui::Context::default();
                 crate::ui::theme::apply_appearance(
                     &ctx,

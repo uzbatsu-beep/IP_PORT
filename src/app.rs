@@ -1700,7 +1700,10 @@ mod tests {
         assert_eq!(app.scan_impact().unwrap().level(), ImpactLevel::Low);
         app.protocol = ScanProtocol::Udp;
         assert_eq!(
-            app.scan_impact().unwrap().high_reasons().collect::<Vec<_>>(),
+            app.scan_impact()
+                .unwrap()
+                .high_reasons()
+                .collect::<Vec<_>>(),
             [HighReason::Snmp]
         );
         app.ports_input = "160,162".to_owned();

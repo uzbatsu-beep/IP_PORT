@@ -227,7 +227,12 @@ fn industrial(app: &mut App, ui: &mut Ui, lang: Language) {
     });
 }
 
-pub fn show_scope(app: &mut App, preview: &Result<ScopePreview, String>, ui: &mut Ui, lang: Language) {
+pub fn show_scope(
+    app: &mut App,
+    preview: &Result<ScopePreview, String>,
+    ui: &mut Ui,
+    lang: Language,
+) {
     super::components::section_heading(ui, lang.text("Scan scope", "Область сканирования"));
     if app.is_running() {
         ui.label(lang.text(

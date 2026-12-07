@@ -241,7 +241,10 @@ fn level_label(level: ImpactLevel, lang: Language) -> (&'static str, components:
 fn reason_label(reason: HighReason, lang: Language) -> &'static str {
     match reason {
         HighReason::Concurrency => lang.text("Concurrency exceeds 256", "Конкурентность выше 256"),
-        HighReason::Snmp => lang.text("UDP/161 uses an SNMP probe", "UDP/161 использует SNMP-пробу"),
+        HighReason::Snmp => lang.text(
+            "UDP/161 uses an SNMP probe",
+            "UDP/161 использует SNMP-пробу",
+        ),
         HighReason::WideIpv4 => lang.text("Original IPv4 /16 target", "Исходная цель IPv4 /16"),
         HighReason::ProbeCount => lang.text(
             "More than 10,000 planned probes",
@@ -329,7 +332,11 @@ fn show_scope_summary(ui: &mut Ui, lang: Language, plan: Option<ImpactInput>) {
         plan.scope.probes,
         lang.text("probes", "пров."),
         estimate_label(plan, lang),
-        if plan.scope.hostnames > 0 { " · DNS?" } else { "" }
+        if plan.scope.hostnames > 0 {
+            " · DNS?"
+        } else {
+            ""
+        }
     );
     ui.horizontal_top(|ui| {
         // Semantic text is on the panel, not a hover-tinted button background.
@@ -359,7 +366,10 @@ pub fn show_confirmation(app: &mut App, ctx: &egui::Context) {
     let lang = app.workspace.language;
     let response = egui::Modal::new(egui::Id::new("scan_impact_confirmation")).show(ctx, |ui| {
         ui.set_max_width(420.0);
-        ui.heading(lang.text("Confirm high-impact scan", "Подтвердить высокое воздействие"));
+        ui.heading(lang.text(
+            "Confirm high-impact scan",
+            "Подтвердить высокое воздействие",
+        ));
         ui.label(format!(
             "{}: {} × {} = {}",
             lang.text("Planned probes", "План проверок"),
@@ -370,11 +380,8 @@ pub fn show_confirmation(app: &mut App, ctx: &egui::Context) {
         show_plan_details(ui, lang, plan);
         ui.horizontal(|ui| {
             let cancel = ui.button(lang.text("Cancel", "Отмена")).clicked();
-            let confirm = components::danger_button(
-                ui,
-                lang.text("Start scan", "Начать сканирование"),
-                true,
-            );
+            let confirm =
+                components::danger_button(ui, lang.text("Start scan", "Начать сканирование"), true);
             (cancel, ui.add(confirm).clicked())
         })
         .inner
@@ -394,7 +401,9 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             ui.spacing_mut().item_spacing.y = 3.0;
             controls(app, ui, lang);
             let plan = if app.is_running() {
-                app.active_scan_context.as_ref().and_then(|context| context.plan)
+                app.active_scan_context
+                    .as_ref()
+                    .and_then(|context| context.plan)
             } else {
                 app.scan_impact()
             };
