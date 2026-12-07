@@ -28,6 +28,7 @@ pub struct ScanConfig {
     pub timeout: Duration,
     pub concurrency: usize,
     pub banner_grabbing: bool,
+    pub snmp_probe: bool,
     pub banner_timeout: Duration,
     pub protocol: ScanProtocol,
     pub bind_addr: Option<IpAddr>,
@@ -280,6 +281,7 @@ pub fn spawn(config: ScanConfig) -> Result<ScanHandle, String> {
         None
     };
     let protocol = config.protocol;
+    let snmp_probe = config.snmp_probe;
     let bind_addr = config.bind_addr;
     spawn_with(
         config,
@@ -295,7 +297,9 @@ pub fn spawn(config: ScanConfig) -> Result<ScanHandle, String> {
                 ScanProtocol::Tcp => {
                     probe::probe(ip, port, timeout, banner_config, bind_addr).await
                 }
-                ScanProtocol::Udp => probe::probe_udp(ip, port, timeout, bind_addr).await,
+                ScanProtocol::Udp => {
+                    probe::probe_udp(ip, port, timeout, bind_addr, snmp_probe).await
+                }
             }
         },
     )
@@ -385,6 +389,7 @@ async fn run(
         None
     };
     let protocol = config.protocol;
+    let snmp_probe = config.snmp_probe;
     let bind_addr = config.bind_addr;
     run_with_probe(
         config,
@@ -396,7 +401,9 @@ async fn run(
                 ScanProtocol::Tcp => {
                     probe::probe(ip, port, timeout, banner_config, bind_addr).await
                 }
-                ScanProtocol::Udp => probe::probe_udp(ip, port, timeout, bind_addr).await,
+                ScanProtocol::Udp => {
+                    probe::probe_udp(ip, port, timeout, bind_addr, snmp_probe).await
+                }
             }
         },
     )
@@ -647,6 +654,7 @@ mod tests {
             timeout: Duration::from_secs(1),
             concurrency: 1,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_secs(1),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,
@@ -740,6 +748,7 @@ mod tests {
             timeout: Duration::from_millis(200),
             concurrency: 8,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_secs(1),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,
@@ -793,6 +802,7 @@ mod tests {
             timeout: Duration::from_secs(1),
             concurrency: 4,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_secs(1),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,
@@ -830,6 +840,7 @@ mod tests {
             timeout: Duration::from_secs(1),
             concurrency: 1,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_secs(1),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,
@@ -847,6 +858,7 @@ mod tests {
             timeout: Duration::from_secs(1),
             concurrency: 1,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_secs(1),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,
@@ -893,6 +905,7 @@ mod tests {
             timeout: Duration::from_secs(1),
             concurrency: 1,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_secs(1),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,
@@ -927,6 +940,7 @@ mod tests {
             timeout: Duration::from_secs(1),
             concurrency: 1,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_secs(1),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,
@@ -953,6 +967,7 @@ mod tests {
             timeout: Duration::from_secs(1),
             concurrency: 2,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_secs(1),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,
@@ -990,6 +1005,7 @@ mod tests {
             timeout: Duration::from_secs(30),
             concurrency: 1,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_secs(1),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,
@@ -1058,6 +1074,7 @@ mod tests {
             timeout: Duration::from_secs(1),
             concurrency: 1,
             banner_grabbing: true,
+            snmp_probe: false,
             banner_timeout: Duration::from_millis(500),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,
@@ -1106,6 +1123,7 @@ mod tests {
             timeout: Duration::from_millis(200),
             concurrency: 2,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_millis(200),
             protocol: ScanProtocol::Udp,
             bind_addr: None,
@@ -1146,6 +1164,7 @@ mod tests {
             timeout: Duration::from_millis(500),
             concurrency: 2,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_millis(500),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,
@@ -1188,6 +1207,7 @@ mod tests {
             timeout: Duration::from_millis(100),
             concurrency: 2,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_millis(100),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,
@@ -1229,6 +1249,7 @@ mod tests {
             timeout: Duration::from_millis(500),
             concurrency: 2,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_millis(500),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,
@@ -1256,6 +1277,7 @@ mod tests {
             timeout: Duration::from_millis(500),
             concurrency: 1,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout: Duration::from_millis(500),
             protocol: ScanProtocol::Tcp,
             bind_addr: None,

@@ -128,7 +128,7 @@ No native network scan is required for the classifier tests; use controlled/loca
 The rate is based on received progress, so event batching and UI stalls may distort instantaneous network throughput. No equipment test is needed for deterministic rate tests; native acceptance remains separate.
 
 
-### DEV-03 acceptance (pending)
+### DEV-03 acceptance (maintainer accepted, PR #44)
 
 - DEV-03.1–03.2: grouped host/endpoint distinction and OUI tooltip, including long vendor names.
 - DEV-03.3: Open and Open|Filtered distinct in both views; no new stored rows; neutral absent status reserved.
@@ -136,4 +136,14 @@ The rate is based on received progress, so event batching and UI stalls may dist
 - DEV-03.4: initially collapsed, expand/collapse across filtering and view switching, reset on clearing results.
 - DEV-03.5: selection, sorting, context actions and exports unchanged.
 - DEV-03.6: RU/EN, Light/Dark, 880×560 and DPI manual checks.
-- DEV-03.7: existing 100k virtualization, locked tests/Clippy and exact-SHA candidate/PR gate. No manual PASS claimed.
+- DEV-03.7: existing 100k virtualization, locked tests/Clippy and exact-SHA candidate/PR gate. Maintainer confirmed stage acceptance; individual native measurements were not supplied.
+
+
+### POL-04 acceptance (pending)
+
+- POL-04.1: Three ordered Discovery blocks on one scrollable screen; existing scope/status and identification controls retained.
+- POL-04.2–04.3: Safe OT startup (32/1500), Standard (256/800), Fast IT (512/400), banners/SNMP off; Manual after tuning; preserve scope, port list, exclusions, interface and transport; no implicit scan.
+- POL-04.4: UDP/161 disabled = one byte; enabled = existing 43-byte GetRequest; other UDP payloads unchanged. Loopback wire regression uses ephemeral local port. High impact only when UDP/161 selected and SNMP enabled (other existing reasons unaffected); stale confirmation rejected.
+- POL-04.5: JSON v1 round-trip enabled/disabled; absent field clears previous opt-in and preserves numeric settings.
+- POL-04.6: RU/EN, Light/Dark, compact 880×560, DPI; manually check controls, tooltip and current policy, including UDP transition and scroll reachability. Use authorized isolated targets only.
+- POL-04.7: Exact-SHA candidate and PR CI, unchanged result/export/cancel behavior, existing 100k virtualization tests. Native manual acceptance remains pending.

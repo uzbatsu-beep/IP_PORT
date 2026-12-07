@@ -115,7 +115,7 @@ IP / PORT Scanner — настольный сканер адресов и пор
   - **Протокольные payload-пробы:** для стандартных UDP-служб отправляются RFC-валидные запросы:
     - DNS (порт 53): стандартный A-query (RFC 1035).
     - NTP (порт 123): клиентский запрос NTPv4 (RFC 5905, 48 байт, режим Client).
-    - SNMP (порт 161): SNMPv1 GetRequest (RFC 1157, community `public`, sysDescr).
+    - SNMP (UDP/161): только при явном `snmp_probe=true` используется существующий SNMPv2c GetRequest (community `public`, sysDescr); иначе обычный однобайтный UDP-зонд без подтверждения SNMP. Флаг фиксируется в ScanConfig и снимке подтверждения запуска; поле профиля JSON v1 необязательно (по умолчанию false).
     - NetBIOS Name Service (порт 137): Node Status Request (RFC 1002, 50 байт).
     - Универсальный fallback: однобайтовый зонд `b"\0"` для минимизации ложных дропов и корректного детектирования эхо-ответов.
   - **ICMP Rate Limiting и ограничение конкурентности:** ядра ОС (в частности Windows и Linux) жестко ограничивают

@@ -60,33 +60,8 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     ui.add_space(12.0);
 
     let running = app.is_running();
-    ui.add_enabled_ui(!running, |ui| {
-        discovery::show_mode(app, ui, lang);
-        components::section_divider(ui);
-        ui.label(RichText::new(lang.text("Transport", "Транспорт")).strong());
-        ui.horizontal(|ui| {
-            let tcp_active = app.protocol == crate::scanner::ScanProtocol::Tcp;
-            let udp_active = app.protocol == crate::scanner::ScanProtocol::Udp;
-            if ui.selectable_label(tcp_active, "TCP").clicked() {
-                app.protocol = crate::scanner::ScanProtocol::Tcp;
-            }
-            if ui.selectable_label(udp_active, "UDP").clicked() {
-                app.protocol = crate::scanner::ScanProtocol::Udp;
-                if app.concurrency > 64 {
-                    app.concurrency = 32;
-                }
-            }
-        });
-        if app.protocol == crate::scanner::ScanProtocol::Udp {
-            ui.label(
-                RichText::new(
-                    "UDP is connectionless. Silent ports are marked Open|Filtered (concurrency ≤ 64 recommended).",
-                )
-                .weak()
-                .small(),
-            );
-        }
-
+    ui.add_enabled_ui(!running && app.workspace.pending_start.is_none(), |ui| {
+        components::section_heading(ui, lang.text("1. Scan scope", "1. Область сканирования"));
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             ui.label(RichText::new(lang.text("Network interface (Source IP)", "Сетевой интерфейс (исходный IP)")).strong());
@@ -184,7 +159,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         ui.label(RichText::new(lang.text("Targets", "Цели")).strong());
         ui.add(
             egui::TextEdit::multiline(&mut app.targets_input)
-                .desired_rows(6)
+                .desired_rows(4)
                 .desired_width(f32::INFINITY)
                 .hint_text("10.0.0.1\n192.168.1.0/24\n192.168.1.1-254"),
         )
@@ -215,6 +190,34 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                 );
             });
 
+        components::section_divider(ui);
+        components::section_heading(ui, lang.text("2. Ports and transport", "2. Порты и транспорт"));
+        discovery::show_mode(app, ui, lang);
+        ui.label(RichText::new(lang.text("Transport", "Транспорт")).strong());
+        ui.horizontal(|ui| {
+            let tcp_active = app.protocol == crate::scanner::ScanProtocol::Tcp;
+            let udp_active = app.protocol == crate::scanner::ScanProtocol::Udp;
+            if ui.selectable_label(tcp_active, "TCP").clicked() {
+                app.protocol = crate::scanner::ScanProtocol::Tcp;
+            }
+            if ui.selectable_label(udp_active, "UDP").clicked() && !udp_active {
+                app.protocol = crate::scanner::ScanProtocol::Udp;
+                if app.concurrency > 64 {
+                    app.concurrency = 32;
+                    app.workspace.discovery.policy = discovery::Policy::Manual;
+                }
+            }
+        });
+        if app.protocol == crate::scanner::ScanProtocol::Udp {
+            ui.label(
+                RichText::new(
+                    lang.text("UDP is connectionless. Silent ports are marked Open|Filtered (concurrency ≤ 64 recommended).", "UDP без соединения. Без ответа — Open|Filtered (рекомендуется параллелизм ≤ 64)."),
+                )
+                .weak()
+                .small(),
+            );
+        }
+
         ui.add_space(8.0);
         ui.label(RichText::new(lang.text("Ports", "Порты")).strong());
         ui.add(
@@ -224,6 +227,13 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         );
 
         discovery::show_presets(app, ui, lang);
+
+        components::section_divider(ui);
+        components::section_heading(ui, lang.text("3. Scan policy", "3. Политика сканирования"));
+        discovery::show_policy(app, ui, lang);
+        let before = (app.timeout_ms, app.concurrency, app.banner_grabbing, app.banner_timeout_ms, app.snmp_probe);
+        ui.add_enabled(app.protocol == crate::scanner::ScanProtocol::Udp, egui::Checkbox::new(&mut app.snmp_probe, "SNMP GetRequest (UDP/161)"))
+            .on_hover_text(lang.text("Enabled: SNMP v2c GetRequest (community public). Disabled: generic one-byte UDP probe. Does not change selected ports.", "Вкл.: SNMP v2c GetRequest (community public). Выкл.: обычная однобайтная UDP-проба. Список портов не меняется."));
 
         ui.add_space(8.0);
         egui::CollapsingHeader::new(lang.text("Advanced settings", "Расширенные настройки"))
@@ -263,6 +273,10 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                     );
                 }
             });
+
+        if before != (app.timeout_ms, app.concurrency, app.banner_grabbing, app.banner_timeout_ms, app.snmp_probe) {
+            app.workspace.discovery.policy = discovery::Policy::Manual;
+        }
 
         ui.add_space(8.0);
         egui::CollapsingHeader::new(RichText::new(lang.text("Host identification", "Идентификация узлов")).strong())

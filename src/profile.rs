@@ -15,6 +15,10 @@ fn default_banner_timeout_ms() -> u64 {
     1000
 }
 
+fn is_false(value: &bool) -> bool {
+    !*value
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ScanProfile {
@@ -25,6 +29,8 @@ pub struct ScanProfile {
     pub concurrency: usize,
     #[serde(default)]
     pub banner_grabbing: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub snmp_probe: bool,
     #[serde(default = "default_banner_timeout_ms")]
     pub banner_timeout_ms: u64,
     #[serde(default)]
@@ -60,6 +66,7 @@ impl ScanProfile {
             timeout_ms,
             concurrency,
             banner_grabbing,
+            snmp_probe: false,
             banner_timeout_ms,
             protocol,
             bind_addr,
@@ -142,6 +149,7 @@ mod tests {
             crate::scanner::ScanProtocol::Udp,
             Some("192.168.1.50".to_owned()),
         );
+        profile.snmp_probe = true;
         profile.exclusions = "10.10.0.0/16".to_owned();
         profile.resolve_ptr = true;
         profile.read_neighbor_cache = true;
@@ -167,6 +175,13 @@ mod tests {
         .unwrap();
         let loaded = load(&path).unwrap();
         assert!(!loaded.banner_grabbing);
+        assert!(!loaded.snmp_probe);
+        assert!(
+            serde_json::to_value(&loaded)
+                .unwrap()
+                .get("snmp_probe")
+                .is_none()
+        );
         assert!(loaded.exclusions.is_empty());
         assert!(!loaded.resolve_ptr);
         assert!(!loaded.read_neighbor_cache);

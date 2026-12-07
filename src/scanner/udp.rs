@@ -59,7 +59,7 @@ pub enum UdpProbeOutcome {
 }
 
 /// Генерирует зондирующую датаграмму для конкретного UDP-порта.
-pub fn payload_for_port(port: u16) -> &'static [u8] {
+pub fn payload_for_port(port: u16, snmp_probe: bool) -> &'static [u8] {
     match port {
         // DNS: Стандартный запрос Transaction ID=0x1032, Flags=0x0100 (Query), Questions=1, QD: root '.' Type A
         53 => &[
@@ -74,7 +74,7 @@ pub fn payload_for_port(port: u16) -> &'static [u8] {
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
         ],
         // SNMP: GetRequest v2c, community "public", OID sysDescr 1.3.6.1.2.1.1.1.0
-        161 => &[
+        161 if snmp_probe => &[
             0x30, 0x29, 0x02, 0x01, 0x01, 0x04, 0x06, 0x70, 0x75, 0x62, 0x6c, 0x69, 0x63, 0xa0,
             0x1c, 0x02, 0x04, 0x00, 0x00, 0x00, 0x01, 0x02, 0x01, 0x00, 0x02, 0x01, 0x00, 0x30,
             0x0e, 0x30, 0x0c, 0x06, 0x08, 0x2b, 0x06, 0x01, 0x02, 0x01, 0x01, 0x01, 0x00, 0x05,
@@ -135,6 +135,18 @@ pub async fn probe_udp(
     port: u16,
     timeout: Duration,
     bind_addr: Option<IpAddr>,
+    snmp_probe: bool,
+) -> UdpProbeOutcome {
+    probe_udp_to(ip, port, port, timeout, bind_addr, snmp_probe).await
+}
+
+async fn probe_udp_to(
+    ip: IpAddr,
+    port: u16,
+    destination_port: u16,
+    timeout: Duration,
+    bind_addr: Option<IpAddr>,
+    snmp_probe: bool,
 ) -> UdpProbeOutcome {
     let local_bind = match bind_addr {
         Some(src_ip) => {
@@ -159,11 +171,11 @@ pub async fn probe_udp(
     };
 
     // Привязываем сокет к удалённой паре (connect позволяет ловить асинхронные ICMP-ответы через ОС)
-    if let Err(err) = socket.connect((ip, port)).await {
+    if let Err(err) = socket.connect((ip, destination_port)).await {
         return classify_udp_error(&err);
     }
 
-    let payload = payload_for_port(port);
+    let payload = payload_for_port(port, snmp_probe);
     let started = Instant::now();
 
     if let Err(err) = socket.send(payload).await {
@@ -177,7 +189,7 @@ pub async fn probe_udp(
             let service = match port {
                 53 => Some("domain"),
                 123 => Some("ntp"),
-                161 => Some("snmp"),
+                161 if snmp_probe => Some("snmp"),
                 137 => Some("netbios-ns"),
                 _ => None,
             };
@@ -201,11 +213,53 @@ mod tests {
 
     #[test]
     fn provides_payloads_for_standard_udp_services() {
-        assert_eq!(payload_for_port(53).len(), 17);
-        assert_eq!(payload_for_port(123).len(), 48);
-        assert_eq!(payload_for_port(161).len(), 43);
-        assert_eq!(payload_for_port(137).len(), 50);
-        assert_eq!(payload_for_port(9999).len(), 1);
+        assert_eq!(payload_for_port(53, false).len(), 17);
+        assert_eq!(payload_for_port(123, false).len(), 48);
+        assert_eq!(payload_for_port(161, true).len(), 43);
+        assert_eq!(payload_for_port(161, false), b"\0");
+        for port in [53, 123, 137, 9999] {
+            assert_eq!(payload_for_port(port, false), payload_for_port(port, true));
+        }
+        assert_eq!(payload_for_port(137, false).len(), 50);
+        assert_eq!(payload_for_port(9999, false).len(), 1);
+    }
+
+    #[tokio::test]
+    async fn snmp_opt_in_changes_wire_payload_and_service_only_on_161() {
+        let server = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        let destination = server.local_addr().unwrap().port();
+        for enabled in [false, true] {
+            let client = probe_udp_to(
+                IpAddr::from([127, 0, 0, 1]),
+                161,
+                destination,
+                Duration::from_secs(2),
+                None,
+                enabled,
+            );
+            let responder = async {
+                let mut buf = [0u8; 128];
+                let (len, peer) =
+                    tokio::time::timeout(Duration::from_secs(2), server.recv_from(&mut buf))
+                        .await
+                        .unwrap()
+                        .unwrap();
+                assert_eq!(&buf[..len], payload_for_port(161, enabled));
+                server.send_to(&buf[..len], peer).await.unwrap();
+            };
+            let (outcome, ()) = tokio::join!(client, responder);
+            match outcome {
+                UdpProbeOutcome::Open {
+                    response_len,
+                    service,
+                    ..
+                } => {
+                    assert_eq!(response_len, if enabled { 43 } else { 1 });
+                    assert_eq!(service, enabled.then_some("snmp"));
+                }
+                _ => panic!("Expected UDP response, got {outcome:?}"),
+            }
+        }
     }
 
     #[tokio::test]
@@ -227,6 +281,7 @@ mod tests {
             port,
             Duration::from_millis(500),
             None,
+            false,
         )
         .await;
 
@@ -243,6 +298,7 @@ mod tests {
             port,
             Duration::from_millis(500),
             Some(IpAddr::from([127, 0, 0, 1])),
+            false,
         )
         .await;
         assert!(matches!(outcome_bound, UdpProbeOutcome::Open { .. }));
@@ -253,6 +309,7 @@ mod tests {
             port,
             Duration::from_millis(500),
             Some("::1".parse().unwrap()),
+            false,
         )
         .await;
         assert_eq!(mismatch, UdpProbeOutcome::Unreachable);
@@ -274,6 +331,7 @@ mod tests {
             port,
             Duration::from_millis(60),
             None,
+            false,
         )
         .await;
 

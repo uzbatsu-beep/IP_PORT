@@ -267,6 +267,7 @@ pub struct App {
     pub timeout_ms: u64,
     pub concurrency: usize,
     pub banner_grabbing: bool,
+    pub snmp_probe: bool,
     pub banner_timeout_ms: u64,
     pub protocol: ScanProtocol,
 
@@ -355,9 +356,10 @@ impl App {
             host_info_stats: HostInfoStats::default(),
             host_info_worker: None,
             interfaces: crate::scanner::interfaces::list_interfaces(),
-            timeout_ms: 800,
-            concurrency: 256,
+            timeout_ms: ui::discovery::SAFE_OT_TIMEOUT_MS,
+            concurrency: ui::discovery::SAFE_OT_CONCURRENCY,
             banner_grabbing: false,
+            snmp_probe: false,
             banner_timeout_ms: 1000,
             protocol: ScanProtocol::Tcp,
             status: String::new(),
@@ -436,12 +438,12 @@ impl App {
             protocol: self.protocol,
             concurrency: self.concurrency,
             banner_grabbing: self.banner_grabbing,
-            // UDP/161 always uses the SNMP payload until the policy stage.
-            snmp_probe: self
-                .input_cache
-                .ports
-                .as_ref()
-                .is_ok_and(|ports| ports.binary_search(&161).is_ok()),
+            snmp_probe: self.snmp_probe
+                && self
+                    .input_cache
+                    .ports
+                    .as_ref()
+                    .is_ok_and(|ports| ports.binary_search(&161).is_ok()),
             wide_ipv4: self.input_cache.wide_ipv4,
             timeout_ms: self.timeout_ms,
             banner_timeout_ms: self.banner_timeout_ms,
@@ -505,6 +507,7 @@ impl App {
             timeout: Duration::from_millis(self.timeout_ms),
             concurrency: self.concurrency,
             banner_grabbing: self.banner_grabbing,
+            snmp_probe: self.snmp_probe,
             banner_timeout: Duration::from_millis(self.banner_timeout_ms),
             protocol: self.protocol,
             bind_addr,
@@ -1144,6 +1147,7 @@ impl App {
             self.protocol,
             bind_addr,
         );
+        profile.snmp_probe = self.snmp_probe;
         profile.exclusions = self.exclusions_input.clone();
         profile.resolve_ptr = self.resolve_ptr;
         profile.read_neighbor_cache = self.read_neighbor_cache;
@@ -1175,6 +1179,7 @@ impl App {
                 self.timeout_ms = profile.timeout_ms;
                 self.concurrency = profile.concurrency;
                 self.banner_grabbing = profile.banner_grabbing;
+                self.snmp_probe = profile.snmp_probe;
                 self.banner_timeout_ms = profile.banner_timeout_ms;
                 self.protocol = profile.protocol;
                 self.exclusions_input = profile.exclusions;
@@ -1693,6 +1698,31 @@ mod tests {
     }
 
     #[test]
+    fn enabled_snmp_is_captured_and_confirmation_is_invalidated_by_toggle() {
+        use crate::ui::commands::{self, AppCommand};
+        let mut app = App::default_state();
+        let ctx = egui::Context::default();
+        app.protocol = ScanProtocol::Udp;
+        app.ports_input = "161".to_owned();
+        app.snmp_probe = true;
+        app.set_spawner(|config| {
+            assert!(config.snmp_probe);
+            assert_eq!(config.protocol, ScanProtocol::Udp);
+            assert_eq!(config.ports, vec![161]);
+            mock_infinite_scan(config)
+        });
+        commands::execute(&mut app, &ctx, AppCommand::StartScan);
+        assert!(app.workspace.pending_start.is_some());
+        app.snmp_probe = false;
+        commands::confirm_start(&mut app);
+        assert!(!app.is_running());
+        app.snmp_probe = true;
+        commands::execute(&mut app, &ctx, AppCommand::StartScan);
+        commands::confirm_start(&mut app);
+        assert!(app.is_running());
+    }
+
+    #[test]
     fn impact_uses_cached_original_cidr_and_resolved_port_list() {
         use crate::ui::impact::{HighReason, ImpactLevel};
 
@@ -1712,6 +1742,8 @@ mod tests {
         app.targets_input = "192.0.0.1".to_owned();
         assert_eq!(app.scan_impact().unwrap().level(), ImpactLevel::Low);
         app.protocol = ScanProtocol::Udp;
+        assert_eq!(app.scan_impact().unwrap().level(), ImpactLevel::Medium);
+        app.snmp_probe = true;
         assert_eq!(
             app.scan_impact()
                 .unwrap()
@@ -1858,7 +1890,7 @@ mod tests {
         app.timeout_ms = 1200;
         app.concurrency = 64;
 
-        let profile = crate::profile::ScanProfile::new(
+        let mut profile = crate::profile::ScanProfile::new(
             "127.0.0.1".to_owned(),
             "80,443".to_owned(),
             500,
@@ -1868,6 +1900,7 @@ mod tests {
             crate::scanner::ScanProtocol::Udp,
             None,
         );
+        profile.snmp_probe = true;
         crate::profile::save(&path, &profile).unwrap();
         app.load_profile(&path);
         assert_eq!(app.targets_input, "127.0.0.1");
@@ -1875,6 +1908,13 @@ mod tests {
         assert_eq!(app.timeout_ms, 500);
         assert_eq!(app.concurrency, 12);
         assert!(app.banner_grabbing);
+        assert!(app.snmp_probe);
+        assert_eq!(
+            ui::discovery::current_policy(&app),
+            ui::discovery::Policy::Manual
+        );
+        app.save_profile(&path);
+        assert!(crate::profile::load(&path).unwrap().snmp_probe);
         assert_eq!(app.banner_timeout_ms, 1500);
         assert_eq!(app.protocol, crate::scanner::ScanProtocol::Udp);
         assert_eq!(app.refresh_input_preview().unwrap().ports, 2);
@@ -1888,6 +1928,11 @@ mod tests {
         assert_eq!(app.targets_input, "127.0.0.1");
         assert_eq!(app.ports_input, "80,443");
         assert_eq!(app.status_level, StatusLevel::Error);
+        assert!(app.snmp_probe);
+        std::fs::write(&path, r#"{"version":1,"targets":"127.0.0.1","ports":"161","timeout_ms":800,"concurrency":10,"protocol":"Udp"}"#).unwrap();
+        app.load_profile(&path);
+        assert!(!app.snmp_probe);
+        assert_eq!(app.concurrency, 10);
         let _ = std::fs::remove_file(path);
     }
 

@@ -14,9 +14,122 @@ pub enum Mode {
     Custom,
 }
 
+/// Tuning presets are independent of target, port and transport selection.
+pub const SAFE_OT_CONCURRENCY: usize = 32;
+pub const SAFE_OT_TIMEOUT_MS: u64 = 1500;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Policy {
+    #[default]
+    SafeOt,
+    Standard,
+    FastIt,
+    Manual,
+}
+
+impl Policy {
+    pub const ALL: [Self; 4] = [Self::SafeOt, Self::Standard, Self::FastIt, Self::Manual];
+
+    pub fn label(self, lang: Language) -> &'static str {
+        match self {
+            Self::SafeOt => "Safe OT",
+            Self::Standard => "Standard",
+            Self::FastIt => "Fast IT",
+            Self::Manual => lang.text("Manual", "Ручная"),
+        }
+    }
+
+    fn settings(self) -> Option<(usize, u64)> {
+        match self {
+            Self::SafeOt => Some((SAFE_OT_CONCURRENCY, SAFE_OT_TIMEOUT_MS)),
+            Self::Standard => Some((256, 800)),
+            Self::FastIt => Some((512, 400)),
+            Self::Manual => None,
+        }
+    }
+}
+
+pub fn current_policy(app: &App) -> Policy {
+    let selected = app.workspace.discovery.policy;
+    match selected.settings() {
+        Some((concurrency, timeout))
+            if app.concurrency == concurrency
+                && app.timeout_ms == timeout
+                && !app.banner_grabbing
+                && !app.snmp_probe =>
+        {
+            selected
+        }
+        _ => Policy::Manual,
+    }
+}
+
+pub fn apply_policy(app: &mut App, policy: Policy) {
+    if app.is_running() || app.workspace.pending_start.is_some() {
+        return;
+    }
+    if let Some((concurrency, timeout)) = policy.settings() {
+        app.concurrency = concurrency;
+        app.timeout_ms = timeout;
+        app.banner_grabbing = false;
+        app.snmp_probe = false;
+    }
+    app.workspace.discovery.policy = policy;
+}
+
+pub fn show_policy(app: &mut App, ui: &mut Ui, lang: Language) {
+    let selected = current_policy(app);
+    app.workspace.discovery.policy = selected;
+    ui.horizontal_wrapped(|ui| {
+        for policy in Policy::ALL {
+            if ui
+                .selectable_label(selected == policy, policy.label(lang))
+                .clicked()
+            {
+                apply_policy(app, policy);
+            }
+        }
+    });
+    let explanation = match current_policy(app) {
+        Policy::SafeOt => lang.text(
+            "Reduced intensity; not a guarantee of OT safety.",
+            "Сниженная интенсивность; не гарантия безопасности АСУ ТП.",
+        ),
+        Policy::Standard => lang.text("Balanced settings.", "Сбалансированные настройки."),
+        Policy::FastIt => lang.text(
+            "High intensity; confirmation is required.",
+            "Высокая интенсивность; требуется подтверждение.",
+        ),
+        Policy::Manual => lang.text("Custom tuning.", "Ручная настройка."),
+    };
+    ui.label(RichText::new(explanation).small().weak());
+    ui.label(format!(
+        "{}: {} · {}: {} ms",
+        lang.text("Concurrency", "Параллелизм"),
+        app.concurrency,
+        lang.text("Timeout", "Тайм-аут"),
+        app.timeout_ms
+    ));
+    ui.label(format!(
+        "{}: {} · SNMP: {}",
+        lang.text("Banners", "Баннеры"),
+        if app.banner_grabbing {
+            lang.text("On", "Вкл.")
+        } else {
+            lang.text("Off", "Выкл.")
+        },
+        if app.snmp_probe {
+            lang.text("On", "Вкл.")
+        } else {
+            lang.text("Off", "Выкл.")
+        },
+    ));
+}
+
 #[derive(Default)]
 pub struct DiscoveryState {
     pub mode: Mode,
+    pub policy: Policy,
     by_protocol: bool,
     vendor: String,
     family: String,
@@ -27,6 +140,7 @@ impl DiscoveryState {
     pub fn custom() -> Self {
         Self {
             mode: Mode::Custom,
+            policy: Policy::Manual,
             ..Self::default()
         }
     }
@@ -280,6 +394,46 @@ pub fn show_scope(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn policy_presets_preserve_scope_and_manual_edits() {
+        let mut app = App::default_state();
+        assert_eq!(current_policy(&app), Policy::SafeOt);
+        assert_eq!((app.concurrency, app.timeout_ms), (32, 1500));
+        assert!(!app.banner_grabbing && !app.snmp_probe);
+        app.targets_input = "192.0.2.1-192.0.2.3".to_owned();
+        app.exclusions_input = "192.0.2.2".to_owned();
+        app.ports_input = "161,502".to_owned();
+        app.bind_addr_input = "127.0.0.1".to_owned();
+        app.protocol = ScanProtocol::Udp;
+        app.workspace.discovery.mode = Mode::Industrial;
+        let scope = app.refresh_input_preview().unwrap();
+        for (policy, concurrency, timeout) in [
+            (Policy::SafeOt, 32, 1500),
+            (Policy::Standard, 256, 800),
+            (Policy::FastIt, 512, 400),
+        ] {
+            app.banner_grabbing = true;
+            app.snmp_probe = true;
+            apply_policy(&mut app, policy);
+            assert_eq!(current_policy(&app), policy);
+            assert_eq!((app.concurrency, app.timeout_ms), (concurrency, timeout));
+            assert!(!app.banner_grabbing && !app.snmp_probe);
+            assert_eq!(app.refresh_input_preview().unwrap(), scope);
+            assert_eq!(app.targets_input, "192.0.2.1-192.0.2.3");
+            assert_eq!(app.exclusions_input, "192.0.2.2");
+            assert_eq!(app.ports_input, "161,502");
+            assert_eq!(app.bind_addr_input, "127.0.0.1");
+            assert_eq!(app.protocol, ScanProtocol::Udp);
+            assert_eq!(app.workspace.discovery.mode, Mode::Industrial);
+            assert!(!app.is_running());
+        }
+        app.snmp_probe = true;
+        assert_eq!(current_policy(&app), Policy::Manual);
+        apply_policy(&mut app, Policy::Manual);
+        assert_eq!((app.concurrency, app.timeout_ms), (512, 400));
+        assert!(app.snmp_probe);
+    }
 
     #[test]
     fn scope_preview_remains_single_source_of_truth() {
