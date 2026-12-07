@@ -57,6 +57,7 @@ pub struct ScopePreview {
 
 struct InputCache {
     targets_raw: String,
+    wide_ipv4: bool,
     targets: Result<crate::scanner::TargetList, String>,
     ports_raw: String,
     ports: Result<Vec<u16>, String>,
@@ -81,6 +82,7 @@ impl InputCache {
         let preview = Self::compute_preview(&targets, &ports, &bind_addr, &exclusions);
         Self {
             targets_raw: targets_input.to_owned(),
+            wide_ipv4: ui::impact::contains_ipv4_16(targets_input),
             targets,
             ports_raw: ports_input.to_owned(),
             ports,
@@ -119,6 +121,7 @@ impl InputCache {
             self.targets_raw.clear();
             self.targets_raw.push_str(targets_input);
             self.targets = targets::parse_targets(targets_input);
+            self.wide_ipv4 = ui::impact::contains_ipv4_16(targets_input);
             changed = true;
         }
         if self.ports_raw != ports_input {
@@ -423,6 +426,25 @@ impl App {
             .map_err(String::as_str)
     }
 
+    pub fn scan_impact(&mut self) -> Option<ui::impact::ImpactInput> {
+        let scope = self.refresh_input_preview().ok()?;
+        Some(ui::impact::ImpactInput {
+            scope,
+            protocol: self.protocol,
+            concurrency: self.concurrency,
+            banner_grabbing: self.banner_grabbing,
+            // UDP/161 always uses the SNMP payload until the policy stage.
+            snmp_probe: self
+                .input_cache
+                .ports
+                .as_ref()
+                .is_ok_and(|ports| ports.binary_search(&161).is_ok()),
+            wide_ipv4: self.input_cache.wide_ipv4,
+            timeout_ms: self.timeout_ms,
+            banner_timeout_ms: self.banner_timeout_ms,
+        })
+    }
+
     pub fn can_start_scan(&mut self) -> bool {
         !self.is_running() && self.refresh_input_preview().is_ok()
     }
@@ -518,7 +540,8 @@ impl App {
             ),
         );
 
-        self.active_scan_context = Some(ui::toolbar::ScanContext::from_app(self));
+        let snapshot = ui::toolbar::ScanContext::from_app(self);
+        self.active_scan_context = Some(snapshot);
         self.scan = Some(handle);
     }
 
@@ -1407,9 +1430,11 @@ impl App {
 
         let is_cmd = |m: &egui::Modifiers| m.command || m.ctrl || m.mac_cmd;
         let command = ui.input(|i| is_cmd(&i.modifiers));
-        let text_input_focused = ui.ctx().egui_wants_keyboard_input();
-        let results_active = self.workspace.section.has_results();
-        let start_requested = ui.input(|i| is_cmd(&i.modifiers) && i.key_pressed(egui::Key::Enter));
+        let confirmation_pending = self.workspace.pending_start.is_some();
+        let text_input_focused = confirmation_pending || ui.ctx().egui_wants_keyboard_input();
+        let results_active = self.workspace.section.has_results() && !confirmation_pending;
+        let start_requested = !confirmation_pending
+            && ui.input(|i| is_cmd(&i.modifiers) && i.key_pressed(egui::Key::Enter));
         let stop_requested = !text_input_focused && ui.input(|i| i.key_pressed(egui::Key::Escape));
         let copy_requested = results_active
             && !text_input_focused
@@ -1614,6 +1639,79 @@ mod tests {
         let (_terminal_tx, terminal_rx) = std::sync::mpsc::channel();
         let cancel = CancellationToken::new();
         Ok(ScanHandle::from_channels(rx, terminal_rx, cancel))
+    }
+
+    #[test]
+    fn high_impact_confirmation_is_one_shot_and_bound_to_draft() {
+        use crate::ui::commands::{self, AppCommand};
+
+        let mut app = App::default_state();
+        let ctx = egui::Context::default();
+        app.set_spawner(mock_infinite_scan);
+        app.concurrency = 257;
+        app.push_result(sample_result(1, 80, "http", 1));
+        commands::execute(&mut app, &ctx, AppCommand::StartScan);
+        assert!(!app.is_running());
+        assert_eq!(app.results().len(), 1);
+        let first = app.workspace.pending_start.clone().unwrap();
+        commands::execute(&mut app, &ctx, AppCommand::StartScan);
+        assert_eq!(app.workspace.pending_start.as_ref(), Some(&first));
+        app.workspace.pending_start = None;
+        commands::confirm_start(&mut app);
+        assert!(!app.is_running());
+        assert_eq!(app.results().len(), 1);
+
+        commands::execute(&mut app, &ctx, AppCommand::StartScan);
+        app.timeout_ms += 1;
+        commands::confirm_start(&mut app);
+        assert!(!app.is_running());
+        assert!(app.workspace.pending_start.is_none());
+        assert_eq!(app.results().len(), 1);
+
+        commands::execute(&mut app, &ctx, AppCommand::StartScan);
+        let approved = app.workspace.pending_start.clone().unwrap();
+        commands::confirm_start(&mut app);
+        assert!(app.is_running());
+        assert!(app.workspace.pending_start.is_none());
+        assert_eq!(app.active_scan_context.as_ref(), Some(&approved));
+        assert!(app.results().is_empty());
+        app.concurrency = 1;
+        assert_eq!(app.active_scan_context.as_ref(), Some(&approved));
+    }
+
+    #[test]
+    fn impact_uses_cached_original_cidr_and_resolved_port_list() {
+        use crate::ui::impact::{HighReason, ImpactLevel};
+
+        let mut app = App::default_state();
+        app.targets_input = "192.0.0.0/16".to_owned();
+        app.exclusions_input = "192.0.0.2-192.0.255.254".to_owned();
+        app.ports_input = "160-162".to_owned();
+        app.concurrency = 32;
+        let plan = app.scan_impact().unwrap();
+        assert_eq!(plan.scope.targets, 1);
+        assert_eq!(plan.scope.probes, 3);
+        assert_eq!(plan.level(), ImpactLevel::High);
+        assert_eq!(
+            plan.high_reasons().collect::<Vec<_>>(),
+            [HighReason::WideIpv4]
+        );
+        app.targets_input = "192.0.0.1".to_owned();
+        assert_eq!(app.scan_impact().unwrap().level(), ImpactLevel::Low);
+        app.protocol = ScanProtocol::Udp;
+        assert_eq!(
+            app.scan_impact()
+                .unwrap()
+                .high_reasons()
+                .collect::<Vec<_>>(),
+            [HighReason::Snmp]
+        );
+        app.ports_input = "160,162".to_owned();
+        assert_eq!(app.scan_impact().unwrap().level(), ImpactLevel::Medium);
+        app.targets_input = "example.com".to_owned();
+        assert_eq!(app.scan_impact().unwrap().scope.hostnames, 1);
+        app.ports_input.clear();
+        assert!(app.scan_impact().is_none());
     }
 
     #[test]
@@ -2428,6 +2526,56 @@ mod tests {
 
         // 5. Render a frame to ensure no panic in sidebar
         run_headless_frame(&mut app, &ctx, egui::vec2(1180.0, 760.0), 1.0, vec![]);
+    }
+
+    #[test]
+    fn high_impact_keyboard_start_requires_confirmation_and_escape_cancels() {
+        let mut app = App::default_state();
+        app.set_spawner(mock_infinite_scan);
+        app.concurrency = 257;
+        let ctx = egui::Context::default();
+        crate::ui::theme::apply(&ctx);
+        let modifiers = egui::Modifiers {
+            ctrl: true,
+            command: true,
+            ..Default::default()
+        };
+        run_headless_frame(
+            &mut app,
+            &ctx,
+            egui::vec2(880.0, 560.0),
+            1.0,
+            vec![
+                egui::Event::ModifiersChanged(modifiers),
+                egui::Event::Key {
+                    key: egui::Key::Enter,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers,
+                },
+            ],
+        );
+        assert!(app.workspace.pending_start.is_some());
+        assert!(!app.is_running());
+        run_headless_frame(
+            &mut app,
+            &ctx,
+            egui::vec2(880.0, 560.0),
+            1.0,
+            vec![
+                egui::Event::ModifiersChanged(egui::Modifiers::default()),
+                egui::Event::Key {
+                    key: egui::Key::Escape,
+                    physical_key: None,
+                    pressed: true,
+                    repeat: false,
+                    modifiers: egui::Modifiers::default(),
+                },
+            ],
+        );
+        assert!(app.workspace.pending_start.is_none());
+        assert!(!app.is_running());
     }
 
     #[test]

@@ -1,6 +1,10 @@
 //! Global toolbar: commands and scan context are available in every route.
 use super::commands::{self, AppCommand};
-use super::{components, preferences::Language};
+use super::{
+    components,
+    impact::{HighReason, ImpactInput, ImpactLevel},
+    preferences::Language,
+};
 use crate::app::{App, StatusLevel};
 use crate::scanner::ScanProtocol;
 use egui::{RichText, Ui};
@@ -13,16 +17,25 @@ pub struct ScanContext {
     bind: String,
     exclusions: String,
     protocol: ScanProtocol,
+    pub plan: Option<ImpactInput>,
+    resolve_ptr: bool,
+    read_neighbor_cache: bool,
+    ptr_soft_deadline_ms: u64,
 }
 
 impl ScanContext {
-    pub fn from_app(app: &App) -> Self {
+    pub fn from_app(app: &mut App) -> Self {
+        let plan = app.scan_impact();
         Self {
             targets: app.targets_input.clone(),
             ports: app.ports_input.clone(),
             bind: app.bind_addr_input.clone(),
             exclusions: app.exclusions_input.clone(),
             protocol: app.protocol,
+            plan,
+            resolve_ptr: app.resolve_ptr,
+            read_neighbor_cache: app.read_neighbor_cache,
+            ptr_soft_deadline_ms: app.ptr_soft_deadline_ms,
         }
     }
 }
@@ -136,13 +149,24 @@ fn controls(app: &mut App, ui: &mut Ui, lang: Language) {
 fn context(app: &App, ui: &mut Ui, lang: Language) {
     let running = app.is_running();
     // Mock scan handles used by headless tests have no real start snapshot.
-    let draft;
-    let current = if let Some(active) = app.active_scan_context.as_ref().filter(|_| running) {
-        active
-    } else {
-        draft = ScanContext::from_app(app);
-        &draft
-    };
+    let (targets, ports, bind, exclusions, protocol) =
+        if let Some(active) = app.active_scan_context.as_ref().filter(|_| running) {
+            (
+                &active.targets,
+                &active.ports,
+                &active.bind,
+                &active.exclusions,
+                active.protocol,
+            )
+        } else {
+            (
+                &app.targets_input,
+                &app.ports_input,
+                &app.bind_addr_input,
+                &app.exclusions_input,
+                app.protocol,
+            )
+        };
     ui.horizontal_wrapped(|ui| {
         ui.label(
             RichText::new(if running {
@@ -156,21 +180,21 @@ fn context(app: &App, ui: &mut Ui, lang: Language) {
         field(
             ui,
             lang.text("Bind IP", "Локальный IP"),
-            &current.bind,
+            bind,
             lang.text("Automatic", "Авто"),
             28,
         );
-        field(ui, lang.text("Targets", "Цели"), &current.targets, "—", 42);
-        field(ui, lang.text("Ports", "Порты"), &current.ports, "—", 30);
+        field(ui, lang.text("Targets", "Цели"), targets, "—", 42);
+        field(ui, lang.text("Ports", "Порты"), ports, "—", 30);
         field(
             ui,
             lang.text("Exclusions", "Исключения"),
-            &current.exclusions,
+            exclusions,
             "—",
             18,
         );
         ui.label(
-            RichText::new(match current.protocol {
+            RichText::new(match protocol {
                 ScanProtocol::Tcp => "TCP",
                 ScanProtocol::Udp => "UDP",
             })
@@ -206,6 +230,170 @@ fn context(app: &App, ui: &mut Ui, lang: Language) {
     }
 }
 
+fn level_label(level: ImpactLevel, lang: Language) -> (&'static str, components::Tone) {
+    match level {
+        ImpactLevel::Low => (lang.text("Low", "Низкий"), components::Tone::Success),
+        ImpactLevel::Medium => (lang.text("Medium", "Средний"), components::Tone::Warning),
+        ImpactLevel::High => (lang.text("High", "Высокий"), components::Tone::Danger),
+    }
+}
+
+fn reason_label(reason: HighReason, lang: Language) -> &'static str {
+    match reason {
+        HighReason::Concurrency => lang.text("Concurrency exceeds 256", "Конкурентность выше 256"),
+        HighReason::Snmp => lang.text(
+            "UDP/161 uses an SNMP probe",
+            "UDP/161 использует SNMP-пробу",
+        ),
+        HighReason::WideIpv4 => lang.text("Original IPv4 /16 target", "Исходная цель IPv4 /16"),
+        HighReason::ProbeCount => lang.text(
+            "More than 10,000 planned probes",
+            "Более 10 000 плановых проверок",
+        ),
+    }
+}
+
+pub fn estimate_label(plan: ImpactInput, lang: Language) -> String {
+    let seconds = plan.estimate_ms() as f64 / 1000.0;
+    let (value, unit) = if seconds >= 3600.0 {
+        (seconds / 3600.0, lang.text("h", "ч"))
+    } else if seconds >= 60.0 {
+        (seconds / 60.0, lang.text("min", "мин"))
+    } else {
+        (seconds, lang.text("s", "с"))
+    };
+    format!("~{value:.1} {unit}")
+}
+
+pub fn estimate_note(lang: Language) -> &'static str {
+    lang.text(
+        "Timeout-based worst-case estimate, not a hard bound. Excludes DNS, socket writes and scheduling overhead.",
+        "Оценка худшего случая по тайм-аутам, не гарантия. Без DNS, записи в сокет и накладных расходов.",
+    )
+}
+
+fn show_plan_details(ui: &mut Ui, lang: Language, plan: ImpactInput) {
+    ui.label(format!(
+        "{}: {} · {}: {} · {}: {}",
+        lang.text("Excluded IPs", "Исключено IP"),
+        plan.scope.excluded,
+        lang.text("Hostnames", "Имена узлов"),
+        plan.scope.hostnames,
+        lang.text("Concurrency", "Конкурентность"),
+        plan.concurrency
+    ));
+    ui.label(format!(
+        "{}: {} {} · {}: {}",
+        lang.text("Probe timeout", "Тайм-аут проверки"),
+        plan.timeout_ms,
+        lang.text("ms", "мс"),
+        lang.text("TCP banner", "TCP-баннер"),
+        if plan.protocol == ScanProtocol::Tcp && plan.banner_grabbing {
+            format!("{} {}", plan.banner_timeout_ms, lang.text("ms", "мс"))
+        } else {
+            lang.text("Off", "Выкл.").to_owned()
+        }
+    ));
+    ui.label(estimate_note(lang));
+    if plan.scope.hostnames > 0 {
+        ui.label(lang.text(
+            "DNS resolution may change the final scope and impact.",
+            "DNS-разрешение может изменить итоговый объём и воздействие.",
+        ));
+    }
+    for reason in plan.high_reasons() {
+        ui.label(reason_label(reason, lang));
+    }
+    ui.label(lang.text(
+        "Impact level is not a guarantee of OT network safety.",
+        "Уровень воздействия не гарантирует безопасность сети АСУ ТП.",
+    ));
+}
+
+fn show_scope_summary(ui: &mut Ui, lang: Language, plan: Option<ImpactInput>) {
+    let Some(plan) = plan else {
+        egui::CollapsingHeader::new(lang.text(
+            "Hosts — · Ports — · Probes — · Time — · Impact —",
+            "Узлы — · Порты — · Проверки — · Время — · Воздействие —",
+        ))
+        .id_salt("toolbar_scope_summary")
+        .show(ui, |ui| {
+            ui.label(lang.text("No valid planned scope", "Нет корректной плановой области"));
+        });
+        return;
+    };
+    let (level, tone) = level_label(plan.level(), lang);
+    let summary = format!(
+        "{} {} · {} {} · {} {} · {}{}",
+        plan.scope.targets,
+        lang.text("hosts", "узл."),
+        plan.scope.ports,
+        lang.text("ports", "порт."),
+        plan.scope.probes,
+        lang.text("probes", "пров."),
+        estimate_label(plan, lang),
+        if plan.scope.hostnames > 0 {
+            " · DNS?"
+        } else {
+            ""
+        }
+    );
+    ui.horizontal_top(|ui| {
+        // Semantic text is on the panel, not a hover-tinted button background.
+        ui.label(
+            components::semantic_text(
+                ui,
+                format!("{}: {level}", lang.text("Impact", "Воздействие")),
+                tone,
+            )
+            .small(),
+        );
+        egui::CollapsingHeader::new(RichText::new(summary).small())
+            .id_salt("toolbar_scope_summary")
+            .show(ui, |ui| show_plan_details(ui, lang, plan));
+    });
+}
+
+pub fn show_confirmation(app: &mut App, ctx: &egui::Context) {
+    let Some(plan) = app
+        .workspace
+        .pending_start
+        .as_ref()
+        .and_then(|context| context.plan)
+    else {
+        return;
+    };
+    let lang = app.workspace.language;
+    let modal = egui::Modal::new(egui::Id::unique("scan_impact_confirmation"));
+    let response = modal.show(ctx, |ui| {
+        ui.set_max_width(420.0);
+        ui.heading(lang.text(
+            "Confirm high-impact scan",
+            "Подтвердить высокое воздействие",
+        ));
+        ui.label(format!(
+            "{}: {} × {} = {}",
+            lang.text("Planned probes", "План проверок"),
+            plan.scope.targets,
+            plan.scope.ports,
+            plan.scope.probes
+        ));
+        show_plan_details(ui, lang, plan);
+        ui.horizontal(|ui| {
+            let cancel = ui.button(lang.text("Cancel", "Отмена")).clicked();
+            let confirm =
+                components::danger_button(ui, lang.text("Start scan", "Начать сканирование"), true);
+            (cancel, ui.add(confirm).clicked())
+        })
+        .inner
+    });
+    if response.inner.0 || response.should_close() {
+        app.workspace.pending_start = None;
+    } else if response.inner.1 {
+        commands::confirm_start(app);
+    }
+}
+
 pub fn show(app: &mut App, ui: &mut Ui) {
     let lang = app.workspace.language;
     egui::Panel::top("workspace_header")
@@ -213,6 +401,14 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         .show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 3.0;
             controls(app, ui, lang);
+            let plan = if app.is_running() {
+                app.active_scan_context
+                    .as_ref()
+                    .and_then(|context| context.plan)
+            } else {
+                app.scan_impact()
+            };
+            show_scope_summary(ui, lang, plan);
             ui.separator();
             context(app, ui, lang);
         });
@@ -225,10 +421,10 @@ mod tests {
     #[test]
     fn snapshot_is_independent_of_draft_inputs() {
         let mut app = App::default_state();
-        let snapshot = ScanContext::from_app(&app);
+        let snapshot = ScanContext::from_app(&mut app);
         app.targets_input = "192.0.2.1".to_owned();
         app.ports_input = "502".to_owned();
-        assert_ne!(snapshot, ScanContext::from_app(&app));
+        assert_ne!(snapshot, ScanContext::from_app(&mut app));
         assert_eq!(snapshot.targets, "127.0.0.1");
         assert_eq!(summary("абвгд", 3), "абв…");
     }

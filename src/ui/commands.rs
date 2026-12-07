@@ -16,6 +16,9 @@ pub enum AppCommand {
 }
 
 pub fn available(app: &mut App, action: AppCommand) -> bool {
+    if app.workspace.pending_start.is_some() {
+        return false;
+    }
     match action {
         AppCommand::StartScan => app.can_start_scan(),
         AppCommand::StopScan => app.is_running() && !app.is_stopping(),
@@ -34,7 +37,16 @@ pub fn execute(app: &mut App, ctx: &egui::Context, action: AppCommand) {
         return;
     }
     match action {
-        AppCommand::StartScan => app.start_scan(),
+        AppCommand::StartScan => {
+            let snapshot = super::toolbar::ScanContext::from_app(app);
+            if let Some(plan) = snapshot.plan {
+                if plan.level() == super::impact::ImpactLevel::High {
+                    app.workspace.pending_start = Some(snapshot);
+                } else {
+                    app.start_scan();
+                }
+            }
+        }
         AppCommand::StopScan => app.stop_scan(),
         AppCommand::LoadProfile => {
             if let Some(path) = rfd::FileDialog::new()
@@ -64,6 +76,23 @@ pub fn execute(app: &mut App, ctx: &egui::Context, action: AppCommand) {
             };
             app.save_appearance(ctx);
         }
+    }
+}
+
+/// Consume the one-shot confirmation and recheck the exact draft before spawning.
+pub fn confirm_start(app: &mut App) {
+    let Some(approved) = app.workspace.pending_start.take() else {
+        return;
+    };
+    if available(app, AppCommand::StartScan)
+        && approved == super::toolbar::ScanContext::from_app(app)
+    {
+        app.start_scan();
+    } else {
+        app.show_toast(app.workspace.language.text(
+            "Scan draft changed. Review it and start again.",
+            "Параметры изменились. Проверьте их и запустите снова.",
+        ));
     }
 }
 

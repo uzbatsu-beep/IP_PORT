@@ -227,11 +227,12 @@ fn industrial(app: &mut App, ui: &mut Ui, lang: Language) {
     });
 }
 
-fn timeout_estimate_seconds(scope: ScopePreview, concurrency: usize, timeout_ms: u64) -> f64 {
-    scope.probes.div_ceil(concurrency.max(1)) as f64 * timeout_ms as f64 / 1000.0
-}
-
-pub fn show_scope(app: &App, preview: &Result<ScopePreview, String>, ui: &mut Ui, lang: Language) {
+pub fn show_scope(
+    app: &mut App,
+    preview: &Result<ScopePreview, String>,
+    ui: &mut Ui,
+    lang: Language,
+) {
     super::components::section_heading(ui, lang.text("Scan scope", "Область сканирования"));
     if app.is_running() {
         ui.label(lang.text(
@@ -255,19 +256,14 @@ pub fn show_scope(app: &App, preview: &Result<ScopePreview, String>, ui: &mut Ui
                         super::components::metric_row(ui, name, count, false);
                     }
                 });
-            ui.label(format!(
-                "{}: {:.1} s",
-                lang.text("Timeout-only estimate", "Оценка по тайм-аутам, с"),
-                timeout_estimate_seconds(*scope, app.concurrency, app.timeout_ms)
-            ));
-            ui.label(
-                RichText::new(lang.text(
-                    "Approximate; excludes DNS, banner reads and scheduling overhead.",
-                    "Приблизительно; без DNS, баннеров и накладных расходов планирования.",
-                ))
-                .small()
-                .weak(),
-            );
+            if let Some(plan) = app.scan_impact() {
+                ui.label(format!(
+                    "{}: {}",
+                    lang.text("Timeout estimate", "Оценка по тайм-аутам"),
+                    super::toolbar::estimate_label(plan, lang)
+                ));
+                ui.label(RichText::new(super::toolbar::estimate_note(lang)).small());
+            }
             if scope.hostnames > 0 {
                 ui.label(lang.text(
                     "DNS resolution may change the final scope.",
@@ -295,7 +291,9 @@ mod tests {
         assert_eq!(scope.targets, 2);
         assert_eq!(scope.excluded, 1);
         assert_eq!(scope.probes, 4);
-        assert_eq!(timeout_estimate_seconds(scope, 3, 500), 1.0);
+        app.concurrency = 3;
+        app.timeout_ms = 500;
+        assert_eq!(app.scan_impact().unwrap().estimate_ms(), 1000);
         assert!(app.can_start_scan());
         app.workspace.discovery.mode = Mode::Industrial;
         assert_eq!(app.refresh_input_preview().unwrap(), scope);

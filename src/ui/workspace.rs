@@ -14,6 +14,7 @@ pub struct Workspace {
     pub manual_bind: bool,
     pub knowledge_query: String,
     pub discovery: crate::ui::discovery::DiscoveryState,
+    pub pending_start: Option<toolbar::ScanContext>,
     preference_path: Option<std::path::PathBuf>,
     pub preference_error: Option<String>,
 }
@@ -149,6 +150,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             section => views::show(section, app, ui),
         }
     });
+    toolbar::show_confirmation(app, ui.ctx());
 }
 
 fn inspector(app: &App, ui: &mut Ui, language: Language) {
@@ -290,6 +292,41 @@ mod tests {
                         assert_eq!(app.refresh_input_preview().unwrap(), expected_scope);
                     }
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn high_impact_modal_renders_at_minimum_size_in_both_languages_and_themes() {
+        let mut app = App::default_state();
+        app.concurrency = 257;
+        for language in [Language::English, Language::Russian] {
+            app.workspace.language = language;
+            for theme in [
+                crate::ui::theme::Theme::Light,
+                crate::ui::theme::Theme::Dark,
+            ] {
+                let ctx = egui::Context::default();
+                crate::ui::theme::apply_appearance(
+                    &ctx,
+                    crate::ui::theme::Appearance {
+                        theme,
+                        ..Default::default()
+                    },
+                );
+                app.workspace.pending_start = Some(toolbar::ScanContext::from_app(&mut app));
+                let input = egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(880.0, 560.0),
+                    )),
+                    ..Default::default()
+                };
+                let mut output = ctx.run_ui(input, |ui| app.update_ui(ui));
+                output.textures_delta.clear();
+                assert!(!output.shapes.is_empty());
+                assert!(app.workspace.pending_start.is_some());
+                assert!(!app.is_running());
             }
         }
     }

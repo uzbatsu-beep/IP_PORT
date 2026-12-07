@@ -396,3 +396,19 @@ B.6 early QA delivery: isolated Windows `--backend-qa` mode and exact candidate 
 ## ENG-03 — Development & Preflight Efficiency (DEC-028)
 
 One scoped infrastructure PR only: early formatting/locked dependency checks and review-only repair diagnostics in existing CI, compact contributor rules. Git cleanup complete (main unchanged, auto-delete enabled). Product functionality takes priority over additional infrastructure. After this PR, resume DEC-027 QA Tooling Acceptance, Multi-NIC and series tests, then DISC-01.C architecture discussion. Existing ENG-01.D acceptance and branch protection remain open; no scope expansion or release. [Development workflow](DEVELOPMENT_WORKFLOW.md).
+
+## Prioritized Engineering Workspace — DEC-029 (2026-12-07)
+
+New sequence approved by maintainer, superseding only the prior UI execution ordering. Native QA, DISC-01 and earlier outstanding UI obligations remain tracked; no manual PASS implied. Each stage is an independent PR, advance after explicit confirmation.
+
+| Stage | Scope | State |
+|---|---|---|
+| 1 | Planned scope summary, impact classification and high-impact confirmation | Candidate; CI and manual acceptance required |
+| 2 | Status bar with rate, ETA and outcomes | Planned |
+| 3 | Differentiated virtualized host/endpoint rows | Planned |
+| 4 | Three-step Discovery, Safe OT / Standard / Fast IT / Manual, explicit SNMP payload flag | Planned |
+| 5 | Observed host inspector card and source evidence | Planned |
+| 6 | Density and typography tokens, standard appearance preserved | Planned |
+| 7 | Unified Settings and non-destructive schema-versioned migration | Planned |
+
+See [UI_WORKSPACE.md](UI_WORKSPACE.md) and [DECISIONS.md](DECISIONS.md). No scanner or dependency changes in stage 1; 100k virtualization, current profile/export semantics and Quality Gate retained.

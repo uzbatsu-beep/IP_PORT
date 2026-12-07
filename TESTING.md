@@ -98,3 +98,18 @@ After successful candidate and PR CI, download `ip_port_scanner-x86_64-pc-window
 ## B.6.1 QA Preview 2 (DEC-027)
 
 [Acceptance record](qa/acceptance/windows-backend-b6.md). After exact candidate + independent PR CI, download Windows artifact, run `--backend-qa`. Verify clipboard against Notepad in both directions, including existing main-app copy actions and cut. Save TXT/JSON; compare counts, MAC and metadata, confirm cancellation to worker finish and no false evidence. Series: start with 10 known local gateway probes, then 100 at 100 ms interval if authorized; no automatic scan. Confirm timeout/error/cancel classification and sample count; duration stats include reply/timeout and exclude cancelled/errors. Native absence/permissions/multi-NIC remain explicit manual cases. No new performance threshold.
+
+## DEC-029 stage 1 acceptance — planned scope and impact
+
+| ID | Scenario | Evidence required |
+|---|---|---|
+| IMP-01 | Concurrency 31/32/33/255/256/257; targets 255/256/257; probes 9999/10000/10001; high overrides low | Unit tests |
+| IMP-02 | TCP/UDP, port 161 from ranges, banners, original /16 after exclusions, /17, comment and DNS behavior | Unit/integration tests |
+| IMP-03 | Timeout waves, extra bounded TCP banner read, UDP excludes banner wait | Unit tests |
+| IMP-04 | Shared dispatcher, repeated start, cancel, changed draft, one-shot confirmation, unchanged active snapshot and results before confirmation | Mock scan tests |
+| IMP-05 | Ctrl/Cmd+Enter high impact opens modal, Escape cancels; normal start/stop unaffected | Headless keyboard tests |
+| IMP-06 | Semantic text contrast ≥4.5 on current panel/window surfaces in all 16 appearances; render both languages and themes at 880×560 | Theme/headless tests |
+| IMP-07 | Windows native: compact/expanded summary, 880×560 and larger, both themes/languages, 100–200% DPI, mouse/keyboard confirmation and adaptive inspector | Manual, NOT RUN |
+| IMP-08 | Existing locked CI tests, Clippy, optimized build, 100k virtualization and Performance QA | Exact-SHA candidate and independent PR CI |
+
+No native network scan is required for the classifier tests; use controlled/local test inputs. CI is not evidence of manual Windows acceptance.

@@ -59,3 +59,7 @@ A merged (#30); visual smoke evidence exists; DPI/keyboard/persistence/full loca
 ## DEC-025 visual defects
 
 C must unify all pictograms (navigation, sort, expansion, quick actions, diagnostics) under an embedded vector icon library; no runtime external fetch or missing glyph dependency. Separate host/endpoint semantics and retain virtualization. E typed full RU/EN. See [ROADMAP.md](ROADMAP.md).
+
+## DEC-029 — revised UI delivery sequence
+
+Follow the seven independent PRs in [ROADMAP.md](ROADMAP.md) with stage 1 scope/impact first. Existing A–G design and acceptance obligations remain open unless independently verified; previous cross-track UI order is superseded. No layout engine or virtualization change in stage 1. Preserve 880×560, adaptive inspector, RU/EN and ≥4.5:1 text contrast in every appearance.
