@@ -98,3 +98,21 @@ Stage 2 semantics: status reflects UI-observed scan lifecycle (including prepari
 - DEV-D03: unchanged result membership; neutral gray presentation reserved for absent observation, not a new stored state.
 - DEV-D04: initially collapsed hosts; expansion persists within the current session.
 - DEV-D05: DEV-03.1–03.7 in one PR. No additions; no merge before review.
+
+
+### Stage 4 approval — POL-D01–D06 (2026-12-07)
+
+- POL-D01: Three blocks on one Discovery screen: scope (interface, targets, exclusions); ports and transport (TCP/UDP, General/Industrial/Custom, presets and ports); policy and settings. Retain scope/status summary and host identification.
+- POL-D02: Presets change only concurrency, connection timeout, banners and SNMP. Manual retains values; editing any tuning control selects Manual. The existing UDP transition reduction (>64 to 32) also selects Manual if it changes a value. Presets never change scope, ports, transport or exclusions.
+
+| Policy | Concurrency | Timeout (ms) | Banners | SNMP |
+|---|---:|---:|---|---|
+| Safe OT | 32 | 1500 | Off | Off |
+| Standard | 256 | 800 | Off | Off |
+| Fast IT | 512 | 400 | Off | Off |
+| Manual | User values | User values | User values | User values |
+
+- POL-D03: Safe OT on fresh startup; not a guarantee of OT safety. Fast IT is High under existing impact rules.
+- POL-D04: Explicit SNMP opt-in, off by default. UDP/161 off uses existing generic one-byte payload; on uses existing v2c GetRequest with community public. Other probes unchanged. High impact when the flag is on and UDP/161 is selected. Include the flag in the immutable launch/confirmation snapshot.
+- POL-D05: Optional boolean `snmp_probe` in JSON profile v1; absent means false, even after an enabled profile. Preserve existing profile values and load as Manual. False omitted on save; older strict readers may reject profiles with the new true field.
+- POL-D06: POL-04.1–04.7 in one PR; no additions or merge before review. Preserve result store, exports, cancellation, dependency graph and gates.

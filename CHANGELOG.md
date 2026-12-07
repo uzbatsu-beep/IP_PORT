@@ -9,6 +9,14 @@
 
 ## [Unreleased]
 
+### DEC-029 — Stage 4: Discovery policies
+- Three Discovery blocks, Safe OT startup (32/1500 ms), Standard (256/800 ms), Fast IT (512/400 ms) and Manual tuning; no implicit scope changes.
+- Explicit UDP/161 SNMP opt-in, disabled by default; generic UDP fallback, high-impact confirmation and optional JSON v1 flag with legacy default off.
+- Regression tests for policy settings, immutable launch confirmation, profile compatibility and loopback UDP payload.
+
+### DEC-029 — Stage 3: host rows
+- Differentiated virtualized host and endpoint rows, compact OUI tooltip, distinct observed statuses and session expansion; maintainer acceptance confirmed for PR #44.
+
 ### DEC-029 — Stage 2: status bar
 - Single-line responsive scan lifecycle, resolved progress/percentage, five-second UI-observed probes/s and ETA; distinct outcomes and full details on hover.
 - Preserve authoritative counters, scanner and result virtualization; reset rolling samples on new scan and terminal events. RU/EN, semantic palette colors and regression tests.

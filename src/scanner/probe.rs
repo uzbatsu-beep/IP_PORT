@@ -533,12 +533,13 @@ pub async fn probe_udp(
     port: u16,
     timeout: Duration,
     bind_addr: Option<IpAddr>,
+    snmp_probe: bool,
 ) -> ProbeOutcome {
-    match super::udp::probe_udp(ip, port, timeout, bind_addr).await {
+    match super::udp::probe_udp(ip, port, timeout, bind_addr, snmp_probe).await {
         super::udp::UdpProbeOutcome::Open { rtt, service, .. } => ProbeOutcome::Open {
             rtt,
             banner: None,
-            service_verified: true,
+            service_verified: port != 161 || snmp_probe,
             confirmed_service: service,
         },
         super::udp::UdpProbeOutcome::OpenFiltered => ProbeOutcome::OpenFiltered {
