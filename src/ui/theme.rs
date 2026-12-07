@@ -159,7 +159,11 @@ pub fn accent(ui: &egui::Ui) -> Color32 {
 }
 
 pub fn success(ui: &egui::Ui) -> Color32 {
-    if ui.visuals().dark_mode {
+    success_color(ui.visuals().dark_mode)
+}
+
+fn success_color(dark: bool) -> Color32 {
+    if dark {
         SUCCESS
     } else {
         Color32::from_rgb(19, 107, 61)
@@ -289,6 +293,24 @@ mod tests {
                 });
                 assert_eq!(v.error_fg_color, default.error_fg_color);
                 assert_eq!(v.warn_fg_color, default.warn_fg_color);
+            }
+        }
+    }
+
+    #[test]
+    fn impact_text_contrast_on_panels_and_windows() {
+        for theme in [Theme::Dark, Theme::Light] {
+            for palette in Palette::ALL {
+                let v = visuals(Appearance { theme, palette });
+                for background in [v.panel_fill, v.window_fill] {
+                    for foreground in [
+                        success_color(v.dark_mode),
+                        v.warn_fg_color,
+                        v.error_fg_color,
+                    ] {
+                        assert!(contrast(foreground, background) >= 4.5);
+                    }
+                }
             }
         }
     }

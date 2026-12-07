@@ -9,6 +9,11 @@
 
 ## [Unreleased]
 
+### DEC-029 — Stage 1: scope and impact
+- Global planned scope summary with expandable details, timeout-based estimate including TCP banner waits, and semantic impact.
+- High-impact one-shot confirmation shared by mouse and keyboard; exact draft revalidation, immutable active snapshot and DNS caveat.
+- Preserve scanner, dependencies, profiles, exports, layout policy and virtualized results; add boundary, confirmation, contrast and headless tests.
+
 ### ENG-03 — targeted preflight efficiency (DEC-028)
 - Early pinned formatting and locked metadata checks in the existing CI; review-only diagnostic artifacts, no automated commits, all mandatory checks preserved.
 - Document functionality-first scope and repository hygiene; no application changes.

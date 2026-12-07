@@ -2,6 +2,7 @@ pub mod commands;
 pub mod components;
 pub mod discovery;
 pub mod icons;
+pub mod impact;
 pub mod knowledge;
 pub mod layout;
 pub mod navigation;

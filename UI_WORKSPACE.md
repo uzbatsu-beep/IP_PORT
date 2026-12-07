@@ -54,3 +54,9 @@ Virtualized fixed-height host/endpoint rows, initially collapsed; separate host 
 ## UI-05.2.A — Layout Engine
 
 The original 1100-point heuristic and fixed 240-point right inspector are superseded by the staged width policy in [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md). Read actual available width after navigation and discovery. Preserve user resizing within current bounds; provide inline inspector when the right panel would consume preferred table space; no inspector without selection. Layout persistence is F, not A.
+
+## DEC-029 / Stage 1 — scope & impact
+
+The global toolbar adds an always-visible expandable planned scope line with hosts after explicit exclusions, ports, probes, timeout-based estimate and text/semantic impact. Invalid inputs retain placeholders rather than claiming Low. DNS names are counted provisionally and indicated in the summary and details. Original IPv4 /16 metadata is cached on target edits; the existing parser, cached exclusions and sorted port list remain authoritative. UDP/161 always has its existing SNMP payload until stage 4. Discovery shares the same estimate. The current plan assumes every probe consumes its timeout plus configured TCP banner wait (including optional extra bounded title read), grouped by effective concurrency; DNS, socket writes, scheduler and queue overhead are excluded. This is not a time guarantee or assertion of OT safety.
+
+High impact opens a modal via the existing shared dispatcher for Start and Ctrl/Cmd+Enter; all applicable reasons are listed. Cancel, Escape or backdrop dismiss without starting or clearing results. Confirmation is one-shot and revalidates the exact draft snapshot; a changed draft must be reviewed again. Active toolbar uses an immutable plan snapshot, distinct from actual progress after DNS. No scanner, profile format or table changes. RU/EN, both themes and all palettes remain supported. Native 880×560 and DPI verification pending.

@@ -348,3 +348,7 @@ Isolated active discovery request validation, Ethernet ARP/NDP codec and Npcap w
 ## DISC-01.B.6.1 (DEC-027)
 
 QA harness only: serial series over existing probe, typed samples and statistics, local text/JSON export on writer thread, cancel-to-worker-finish metric; system clipboard feature restored application-wide. Native neighbor omission diagnostics retain filters. Scanner, protocol codec, Npcap runtime and production coordinator unchanged. See [qa/acceptance/windows-backend-b6.md](qa/acceptance/windows-backend-b6.md).
+
+## DEC-029 Stage 1 — planned scope and impact
+
+The pure `ui::impact` classifier consumes cached `ScopePreview`, original IPv4 /16 metadata, sorted port membership and tuning parameters; it does not resolve DNS or expand targets independently. `InputCache` updates the CIDR metadata only when the original targets change. `ScanContext` captures the exact draft and planned estimate, used for one-shot high-impact confirmation and immutable active summary. The shared UI dispatcher gates start; cancellation does not touch results. The scanner's resolved-target exclusion, lifecycle, data store, profile/export format, UDP payloads and virtualized results remain unchanged. See [UI_WORKSPACE.md](UI_WORKSPACE.md).
