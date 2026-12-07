@@ -943,7 +943,10 @@ impl App {
     }
 
     pub fn host_enrichment_pending(&self, ip: IpAddr) -> (bool, bool) {
-        (self.host_info_pending.contains(&ip), self.host_info_overdue.contains(&ip))
+        (
+            self.host_info_pending.contains(&ip),
+            self.host_info_overdue.contains(&ip),
+        )
     }
 
     pub fn host_info(&self) -> &HashMap<IpAddr, HostInfo> {

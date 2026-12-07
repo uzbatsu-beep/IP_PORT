@@ -94,7 +94,10 @@ impl HostObservations {
         match observation.state {
             PortState::Open => {
                 self.open += 1;
-                self.min_rtt = Some(self.min_rtt.map_or(observation.rtt, |rtt| rtt.min(observation.rtt)));
+                self.min_rtt = Some(
+                    self.min_rtt
+                        .map_or(observation.rtt, |rtt| rtt.min(observation.rtt)),
+                );
             }
             PortState::OpenFiltered => self.open_filtered += 1,
         }
@@ -120,7 +123,10 @@ impl ResultsStore {
             generation: self.generation,
             index: self.rows.len(),
         };
-        self.by_host.entry(observation.ip).or_default().insert(id.index, &observation);
+        self.by_host
+            .entry(observation.ip)
+            .or_default()
+            .insert(id.index, &observation);
         self.rows.push(ResultRow::from_result(observation));
         self.revision = self
             .revision
@@ -225,7 +231,13 @@ mod tests {
         assert_eq!(host.indices, [0, 1, 2]);
         assert_eq!((host.open, host.open_filtered), (2, 1));
         assert_eq!(host.min_rtt, Some(Duration::from_millis(2)));
-        assert_eq!(store.host_observations("2001:db8::1".parse().unwrap()).unwrap().indices, [3]);
+        assert_eq!(
+            store
+                .host_observations("2001:db8::1".parse().unwrap())
+                .unwrap()
+                .indices,
+            [3]
+        );
         store.clear();
         assert!(store.host_observations(ip).is_none());
         store.insert(observation(443)).unwrap();
@@ -274,7 +286,9 @@ mod tests {
         assert_eq!(store.dropped(), 1);
         assert_eq!(store.revision(), revision);
         assert_eq!(store.len(), MAX_STORED_RESULTS);
-        let host = store.host_observations(IpAddr::V4(Ipv4Addr::LOCALHOST)).unwrap();
+        let host = store
+            .host_observations(IpAddr::V4(Ipv4Addr::LOCALHOST))
+            .unwrap();
         assert_eq!(host.indices.len(), MAX_STORED_RESULTS);
         assert_eq!(host.open, MAX_STORED_RESULTS);
         let snapshot = store.snapshot();
