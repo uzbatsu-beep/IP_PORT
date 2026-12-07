@@ -233,6 +233,54 @@ fn cell(ui: &mut Ui, text: &str) {
     ui.add(egui::Label::new(text).truncate())
         .on_hover_text(text);
 }
+fn status_presentation(state: Option<PortState>, lang: Language) -> (Tone, &'static str) {
+    match state {
+        Some(PortState::Open) => (
+            Tone::Success,
+            lang.text("Open port observed", "Открытый порт обнаружен"),
+        ),
+        Some(PortState::OpenFiltered) => (
+            Tone::Warning,
+            lang.text(
+                "No UDP response; open not confirmed",
+                "Нет ответа UDP; открытие не подтверждено",
+            ),
+        ),
+        None => (
+            Tone::Neutral,
+            lang.text("No port observation", "Нет наблюдения порта"),
+        ),
+    }
+}
+
+fn status_cell(ui: &mut Ui, label: &str, state: Option<PortState>, lang: Language) {
+    let (tone, hint) = status_presentation(state, lang);
+    let text = components::semantic_text(ui, label, tone);
+    let text = if state.is_none() { text.weak() } else { text };
+    ui.add(
+        egui::Label::new(text)
+            .truncate()
+            .show_tooltip_when_elided(false),
+    )
+    .on_hover_text(hint);
+}
+
+fn oui_hint(vendor: &str, lang: Language) -> String {
+    format!("{}: {vendor}", lang.text("OUI owner", "Владелец OUI"))
+}
+
+fn oui_chip(ui: &mut Ui, vendor: &str, lang: Language) {
+    let label = RichText::new(vendor)
+        .small()
+        .background_color(ui.visuals().faint_bg_color);
+    ui.add(
+        egui::Label::new(label)
+            .truncate()
+            .show_tooltip_when_elided(false),
+    )
+    .on_hover_text(oui_hint(vendor, lang));
+}
+
 fn endpoint_cells(
     row: &mut egui_extras::TableRow<'_, '_>,
     entry: &crate::app::ResultRow,
@@ -245,16 +293,7 @@ fn endpoint_cells(
         cell(ui, entry.protocol_text);
     });
     row.col(|ui| {
-        let tone = if entry.raw.state == PortState::OpenFiltered {
-            Tone::Warning
-        } else {
-            Tone::Success
-        };
-        ui.label(components::semantic_text(ui, entry.state_text, tone))
-            .on_hover_text(lang.text(
-                "Open|Filtered: no UDP response; not proof of an open port.",
-                "Open|Filtered: UDP не ответил; открытый порт не подтверждён.",
-            ));
+        status_cell(ui, entry.state_text, Some(entry.raw.state), lang);
     });
     row.col(|ui| {
         cell(ui, &entry.raw.service);
@@ -395,7 +434,8 @@ fn render_ports(app: &mut App, ui: &mut Ui, lang: Language) {
                                 || entry.ip_text.clone(),
                                 |name| format!("{} {name}", entry.ip_text),
                             );
-                            let response = ui.add(egui::Label::new(&address).truncate());
+                            let response = ui
+                                .add(egui::Label::new(RichText::new(&address).strong()).truncate());
                             if let Some(info) = info {
                                 response
                                     .on_hover_text(host_details(info, app.ptr_soft_deadline_ms));
@@ -537,7 +577,11 @@ fn render_devices(app: &mut App, ui: &mut Ui, lang: Language) {
                                     cell(ui, &mac);
                                 });
                                 row.col(|ui| {
-                                    cell(ui, &vendor);
+                                    if vendor == "—" {
+                                        cell(ui, &vendor);
+                                    } else {
+                                        oui_chip(ui, &vendor, lang);
+                                    }
                                 });
                                 row.col(|ui| {
                                     cell(ui, &count.to_string());
@@ -621,11 +665,14 @@ fn render_devices(app: &mut App, ui: &mut Ui, lang: Language) {
                                 row.col(|ui| {
                                     cell(
                                         ui,
-                                        &format!("    {}/{}", entry.port_text, entry.protocol_text),
+                                        &format!(
+                                            "    ↳ {}/{}",
+                                            entry.port_text, entry.protocol_text
+                                        ),
                                     );
                                 });
                                 row.col(|ui| {
-                                    cell(ui, entry.state_text);
+                                    status_cell(ui, entry.state_text, Some(entry.raw.state), lang);
                                 });
                                 row.col(|ui| {
                                     cell(ui, &entry.raw.service);
@@ -672,4 +719,147 @@ fn render_devices(app: &mut App, ui: &mut Ui, lang: Language) {
         });
     app.projection.settings.host_sort = sort;
     app.projection.settings.host_sort_ascending = ascending;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::scanner::ScanResult;
+    use crate::ui::theme::{self, Appearance, Palette, Theme};
+    use std::net::{IpAddr, Ipv4Addr};
+    use std::time::Duration;
+
+    fn find_text<'a>(shape: &'a egui::Shape, label: &str) -> Option<&'a egui::epaint::TextShape> {
+        match shape {
+            egui::Shape::Text(text) if text.galley.job.text == label => Some(text),
+            egui::Shape::Vec(shapes) => shapes.iter().find_map(|shape| find_text(shape, label)),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn endpoint_status_colors_render_in_both_views_and_languages() {
+        let ip = IpAddr::V4(Ipv4Addr::LOCALHOST);
+        let mut app = App::default_state();
+        app.push_result(ScanResult::new(ip, 80, "http", Duration::from_millis(2)));
+        app.push_result(ScanResult::udp(
+            ip,
+            161,
+            PortState::OpenFiltered,
+            "snmp",
+            Duration::ZERO,
+            false,
+        ));
+        app.ensure_results_view();
+        assert!(!app.host_expanded(ip));
+        app.toggle_host(ip);
+        app.ensure_device_rows();
+
+        for lang in [Language::English, Language::Russian] {
+            for theme in [Theme::Light, Theme::Dark] {
+                for mode in [ResultsViewMode::Flat, ResultsViewMode::GroupedByHost] {
+                    let ctx = egui::Context::default();
+                    theme::apply_appearance(
+                        &ctx,
+                        Appearance {
+                            theme,
+                            palette: Palette::Blue,
+                        },
+                    );
+                    let input = egui::RawInput {
+                        screen_rect: Some(egui::Rect::from_min_size(
+                            egui::Pos2::ZERO,
+                            egui::vec2(1500.0, 700.0),
+                        )),
+                        ..Default::default()
+                    };
+                    let mut expected_colors = [egui::Color32::TRANSPARENT; 2];
+                    let mut output = ctx.run_ui(input, |ui| {
+                        expected_colors = [theme::success(ui), theme::warning(ui)];
+                        match mode {
+                            ResultsViewMode::Flat => render_ports(&mut app, ui, lang),
+                            ResultsViewMode::GroupedByHost => render_devices(&mut app, ui, lang),
+                        }
+                    });
+                    for (index, expected) in expected_colors.into_iter().enumerate() {
+                        let label = app.row(index).state_text;
+                        let rendered = output
+                            .shapes
+                            .iter()
+                            .find_map(|shape| find_text(&shape.shape, label))
+                            .expect("endpoint status must appear in both tables");
+                        assert_eq!(rendered.galley.job.sections[0].format.color, expected);
+                    }
+                    assert_ne!(expected_colors[0], expected_colors[1]);
+                    assert_eq!(app.results().len(), 2);
+                    output.textures_delta.clear();
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn status_hints_and_reserved_neutral_are_distinct_in_both_languages() {
+        for (lang, open, filtered, absent) in [
+            (
+                Language::English,
+                "Open port observed",
+                "No UDP response; open not confirmed",
+                "No port observation",
+            ),
+            (
+                Language::Russian,
+                "Открытый порт обнаружен",
+                "Нет ответа UDP; открытие не подтверждено",
+                "Нет наблюдения порта",
+            ),
+        ] {
+            let (tone, hint) = status_presentation(Some(PortState::Open), lang);
+            assert!(matches!(tone, Tone::Success));
+            assert_eq!(hint, open);
+            let (tone, hint) = status_presentation(Some(PortState::OpenFiltered), lang);
+            assert!(matches!(tone, Tone::Warning));
+            assert_eq!(hint, filtered);
+            let (tone, hint) = status_presentation(None, lang);
+            assert!(matches!(tone, Tone::Neutral));
+            assert_eq!(hint, absent);
+        }
+    }
+
+    #[test]
+    fn long_oui_chip_is_elided_but_retains_the_localized_full_owner() {
+        let vendor = "Example Industrial Network Equipment Manufacturing Corporation";
+        for (lang, prefix) in [
+            (Language::English, "OUI owner"),
+            (Language::Russian, "Владелец OUI"),
+        ] {
+            assert_eq!(oui_hint(vendor, lang), format!("{prefix}: {vendor}"));
+            for theme in [Theme::Light, Theme::Dark] {
+                let ctx = egui::Context::default();
+                theme::apply_appearance(
+                    &ctx,
+                    Appearance {
+                        theme,
+                        palette: Palette::Blue,
+                    },
+                );
+                let input = egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        egui::vec2(150.0, 200.0),
+                    )),
+                    ..Default::default()
+                };
+                let mut output = ctx.run_ui(input, |ui| oui_chip(ui, vendor, lang));
+                let rendered = output
+                    .shapes
+                    .iter()
+                    .find_map(|shape| find_text(&shape.shape, vendor))
+                    .expect("OUI owner chip must be rendered");
+                assert!(rendered.galley.elided);
+                assert_eq!(rendered.galley.rows.len(), 1);
+                output.textures_delta.clear();
+            }
+        }
+    }
 }

@@ -64,3 +64,8 @@ High impact opens a modal via the existing shared dispatcher for Start and Ctrl/
 ## DEC-029 / Stage 2 — informative status bar
 
 The global bottom bar is a single measured-width line: scan state, completed/total and percent, observed probes/s, ETA, Open, Open|Filtered, Closed (Refused), Timeout, Unreachable, Errors and Stored in descending priority. At narrower widths low-priority segments disappear from the right; hovering the state reveals every segment, the last operation message and counter/estimate caveats. Preparation is distinct from scanning: the planned total may change after DNS and percentage is unavailable until Started. Cancelled and failed retain completed counters; new successful starts reset them. No ETA before Started, after stop or terminal events, or at zero speed. The rate uses completed event deltas in a five-second trailing window, warmed up from Started, and is UI-observed, not an exact network measurement. Clearing/filtering results cannot change outcomes. Toolbar, Discovery and Diagnostics reuse the same rate/ETA. RU/EN, current themes and palette semantic colors are retained. Manual Windows acceptance pending.
+
+
+### DEC-029 stage 3 — DEV-03
+
+Differentiate host rows (strong host address, compact OUI chip) and indented child endpoint rows. Both flat and grouped views share observed port status semantics: green Open, warning Open|Filtered, neutral absent observation reserved for future use. No new stored state. Reuse existing session expansion, selection, filtering and fixed-height virtualization. OUI is registry ownership, not verified device identity.
