@@ -9,6 +9,12 @@
 
 ## [Unreleased]
 
+### DEC-030 — DISC-01.C.1: Discovery coordinator foundation
+- Shared target resolution and exclusion path, session-local immutable settings/scope, checked unique IDs and typed lifecycle.
+- Context-bound observation tickets, single HostStore owner, cooperative cancellation and rejection of late/wrong-session evidence; no new active network probes or GUI activation.
+- Offline regression tests and existing scanner gates retained; native acceptance pending.
+- Record PR #49 merge and successful main CI #223; native settings/density acceptance still pending.
+
 ### DEC-029 — Stage 7: Unified settings and migration
 - Single typed settings owner and versioned settings.json for theme, palette, density and language; non-destructive migration from both legacy files.
 - Sequential background persistence, revision-aware completion, retry, explicit safe recovery and separate appearance/full reset; live settings and scan session retained.

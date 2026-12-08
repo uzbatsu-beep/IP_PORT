@@ -154,3 +154,19 @@ Maintainer approved SET-D01–D07 and SET-07.1–07.7, no additions, one PR and 
 - SET-D05: One save status, retry and explicit recovery; separate appearance-only and all-settings reset. Live application and RU/EN labels.
 - SET-D06: Only existing appearance/language preferences. No profile, scan input, session, history, layout persistence, scanner, export, dependency or gate changes.
 - SET-D07: SET-07.1–07.7 one PR, exact-candidate and independent PR CI, native acceptance separate; no merge before explicit authorization.
+
+
+### Stage 7 implementation status (2026-12-08)
+
+PR #49 merged at `2fe45a8504147a609d598786a440f293858e4918`. Candidate CI #221 and independent PR CI #222 10/10; main CI #223 completed successfully. Native DEN-06 and SET-07 manual acceptance remain unconfirmed.
+
+## DEC-030 — DISC-01.C.1 authorization (2026-12-08)
+
+Maintainer selected DISC-01.C.1. Implement only the coordinator foundation per existing HD-01–12 and proposed CO-D01/02/06/07 as applicable to C.1. No inference of approval for C.2–C.6 implementation. No merge before review.
+
+- CO-C1.1: Process-unique checked SessionId allocation; one immutable DiscoverySettings snapshot per session; Preparing, Running, Completed, Cancelled and Failed states.
+- CO-C1.2: Reuse the existing target parser, DNS resolution and post-resolution exclusions in one shared library function. Preserve the scanner work list (including deliberate programmatic repeats); the coordinator deduplicates its own ordered host scope and enforces the existing 65,536 limit. Reject empty final scope. No second ScopePreview.
+- CO-C1.3: One session-local ContextRegistry and HostStore; opaque observation target tickets bound to session and context. Reject wrong session, outside scope, invalid context and inactive state; no synthetic hosts/endpoints on target allocation.
+- CO-C1.4: Cooperative cancellation with existing CancellationToken; terminal state immutable, late observations rejected at admission, drop signals workers. Timestamp receipt using monotonic session-relative milliseconds.
+- CO-C1.5: Only scope extraction is used by the existing scanner; no port-probe algorithm, UI, policy, profile/export, dependency or performance gate changes. Method scheduling, fresh route validation, protocol-specific evidence, native ICMP, modes and live integration are later increments. No claim of hard native cancellation.
+- CO-C1.6: Exact candidate and independent PR CI; native B.6 acceptance still required before activation of new methods. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARCHITECTURE.md).

@@ -183,3 +183,17 @@ Maintainer confirmed all seven checklist items for merged PR #47, 7/7 PASS with 
 - SET-07.7: Exact candidate push and independent PR CI all five jobs each; existing functional/100k/optimized performance tests, no changes to dependencies/gates. Native manual acceptance remains separate.
 
 Native DEN-06.1–06.7 acceptance is still unconfirmed despite PR #48 merge and successful CI.
+
+
+## DISC-01.C.1 — CO-C1 acceptance (DEC-030)
+
+| ID | Scenario | Evidence |
+|---|---|---|
+| CO-C1.1 | Unique session IDs, settings snapshot, non-reusable terminal state and one-shot preparation | Offline unit tests |
+| CO-C1.2 | Shared scope excludes direct and DNS-resolved IPs, preserves order and deliberate scanner repeats; coordinator deduplicates its host scope, rejects excluded-only and cancelled preparation; existing scope limit | Unit tests, existing scanner regressions |
+| CO-C1.3 | Same route reuses context; distinct route/unresolved contexts do not merge; exclusion and outside scope rejected; no host on registering a target | Offline unit tests |
+| CO-C1.4 | Cancel, fail, complete, drop signal workers; wrong-session/late observation cannot mutate store; existing evidence retained | Offline unit tests |
+| CO-C1.5 | Existing scan pipeline, UI, profiles, exports, 100k virtualization and performance thresholds retained | Existing full CI |
+| CO-C1.6 | Five required exact-head candidate checks and independent PR CI | Pending candidate validation |
+
+No external network probes in C.1 tests; existing localhost DNS test also covers the shared exclusion path. Native Windows/B.6, DEN-06 and SET-07 acceptance remain unconfirmed; CI does not substitute for native evidence.

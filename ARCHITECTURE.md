@@ -370,3 +370,8 @@ The UI receives Started, Progress and terminal events using the existing bounded
 ## DEC-029 Stage 7 — Unified settings
 
 `App::settings` is the live typed UI preference owner. Theme and workspace routes consume its appearance and language fields; runtime scan and view state stay in their original owners. `ui::preferences` owns bounded versioned reads, legacy migration, atomic replacement and the serial save worker. Load before the window opens; settings edits apply immediately and enqueue snapshots without disk I/O in GUI frames. Coalesce pending edits, accept completion only for the newest revision, and drain on normal shutdown. Do not write a damaged/newer unified schema without explicit recovery and a preserved backup. Legacy files are immutable migration inputs; no scan data or credentials are persisted. Layout persistence remains independently tracked.
+
+
+## DISC-01.C.1 — session and scope foundation (DEC-030)
+
+The library owns canonical target resolution and exclusions, used by the existing port scanner through re-exports and by the new DiscoveryCoordinator. One session snapshot and monotonic lifecycle owns ContextRegistry/HostStore; admitted targets have opaque session-bound context tickets, and all evidence is accepted only while Running. Existing port scheduler/results/GUI remain unchanged apart from sharing the resolved-scope function. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARCHITECTURE.md). No new native calls, workers, probes, mode activation or endpoint association in C.1.

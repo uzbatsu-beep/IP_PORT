@@ -2,6 +2,10 @@
 //! Excluded hosts never enter the port-probe queue.
 use ipnet::IpNet;
 use std::net::{IpAddr, Ipv4Addr};
+use std::time::Duration;
+use tokio_util::sync::CancellationToken;
+
+use crate::targets::{TargetList, resolve_targets_with_cancel};
 
 pub const MAX_EXCLUSION_RULES: usize = 4_096;
 
@@ -82,9 +86,66 @@ impl Exclusions {
     }
 }
 
+/// Authoritative resolved scope shared by the existing port scanner and
+/// discovery coordinator. No second parser or DNS path.
+pub async fn resolve_scan_targets(
+    targets: &TargetList,
+    exclusions: &Exclusions,
+    timeout: Duration,
+    cancel: &CancellationToken,
+) -> Result<Option<Vec<IpAddr>>, String> {
+    let Some(mut resolved) = resolve_targets_with_cancel(targets, timeout, cancel).await? else {
+        return Ok(None);
+    };
+    // Preserve the existing scanner's ordered work list, including deliberate
+    // repeats from programmatic TargetList input.
+    resolved.retain(|ip| !exclusions.contains(ip));
+    if resolved.is_empty() {
+        return Err("All resolved targets match exclusion rules".to_owned());
+    }
+    Ok(Some(resolved))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn resolved_scope_preserves_order_repeats_and_exclusions() {
+        let targets = TargetList::from_ips(
+            ["192.0.2.2", "192.0.2.1", "192.0.2.2", "2001:db8::1"]
+                .map(|ip| ip.parse().unwrap())
+                .to_vec(),
+        );
+        let exclusions = Exclusions::parse("192.0.2.1").unwrap();
+        let resolved = resolve_scan_targets(
+            &targets,
+            &exclusions,
+            Duration::from_secs(1),
+            &CancellationToken::new(),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        let expected = ["192.0.2.2", "192.0.2.2", "2001:db8::1"];
+        assert_eq!(resolved, expected.map(|ip| ip.parse::<IpAddr>().unwrap()));
+    }
+
+    #[tokio::test]
+    async fn exclusions_apply_after_localhost_resolution() {
+        let targets = crate::targets::parse_targets("localhost\n192.0.2.1").unwrap();
+        let exclusions = Exclusions::parse("127.0.0.0/8, ::1").unwrap();
+        let resolved = resolve_scan_targets(
+            &targets,
+            &exclusions,
+            Duration::from_secs(3),
+            &CancellationToken::new(),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        assert_eq!(resolved, ["192.0.2.1".parse::<IpAddr>().unwrap()]);
+    }
 
     #[test]
     fn accepts_ipv4_ipv6_cidr_and_short_ranges_without_expansion() {

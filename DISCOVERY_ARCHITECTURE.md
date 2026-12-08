@@ -58,3 +58,20 @@ See [ROADMAP.md](ROADMAP.md). D must enrich own adapter MAC, preserve source pro
 ## DEC-026 — active neighbor backend
 
 [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md): single-target ActiveRequest, Npcap solicitation and strict reply parsing, typed active outcome and HostStore bridge. C must provide global scheduling, authoritative scope, session cancellation, route refresh and late-result rejection; B.6 native lab tests pending. No automatic activation in current binary.
+
+
+## DEC-030 — C.1 coordinator foundation
+
+`DiscoveryCoordinator` is the single owner of a session's immutable settings, resolved targets, context registry and host store. It allocates process-unique checked SessionIds. The existing scanner target parser/DNS resolver and exclusions are exposed through shared library modules (binary re-exports preserve imports); both paths call `scope::resolve_scan_targets`. Scope is resolved once before Running; exclusions apply after DNS. The shared function preserves deliberate repeated programmatic targets for the existing scanner. Only the coordinator deduplicates its own ordered host scope, preserving the first occurrence. Existing parsed IP scope is unchanged; explicit scoped IPv6 input is not added here. A per-session membership index is held by the coordinator only.
+
+```mermaid
+flowchart TD
+    A[Preparing] -->|scope accepted| B[Running]
+    A -->|resolution error| D[Failed]
+    A -->|cancel| E[Cancelled]
+    B -->|complete| C[Completed]
+    B -->|failure| D
+    B -->|cancel| E
+```
+
+Route snapshots for admitted IPs are validated by existing ContextRegistry and registered as opaque ObservationTarget tickets; unresolved allocations are distinct. Only the owner commits evidence through its HostStore. Wrong-session, outside-scope and inactive admissions fail before mutation; registering a target creates no host or endpoint. The context count uses the existing scope limit; HostStore retains its existing bounds and errors. Terminal outcomes preserve collected evidence. Completion/failure/drop signal outstanding workers; state distinguishes cancellation from completion even if the token is signalled. Cancellation is cooperative: the owner checks it at each admission boundary, not an atomic interrupt across a synchronous commit. Worker-provided freshness, route-change detection, per-method budgets, cancellation timing and protocol-specific admission are later work. No actual workers/probes are introduced. Evidence timestamps denote receipt, not wire times. Existing ResultsStore remains authoritative for endpoints. Mode and method flags are captured but not executed by C.1. No new GUI behavior or Npcap activation; B.6 native QA remains open.
