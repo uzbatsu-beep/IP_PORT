@@ -49,7 +49,7 @@
 | Dependencies | #39–41 merged, final [main #171](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/47373058465) PASS; #45 serde_json security fix, [main #197](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/47871527921) PASS |
 | DEC-029 | #42–44/#46–49 merged; stage 5 7/7 maintainer PASS; native DEN-06 and SET-07 unconfirmed |
 | DISC-01.C.1 | #50 merged; [candidate #227](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/48089016374), [PR #228](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/48090169097) 10/10 PASS; code review no findings on exact head; #225/#226 corrected before merge |
-| Main CI | [CI #229](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/48094108751): merged SHA `29e39a44`; formatting, Windows test/clippy and MSRV PASS; Dependency Audit still running at the audit checkpoint. |
+| Main CI | [CI #229](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/48094108751): merged SHA `29e39a44`; all five jobs PASS, including Dependency Audit and Quality Gate. |
 | Git protection | Rulesets API empty, main protected=false, protection endpoint 403; TD-08 remains open |
 | Release | Stable v0.4.0; last public prerelease Preview 2, source d529161f, no stable v0.5.0. Four releases listed, binary hashes not rechecked; full tag listing unavailable via API |
 | Toolchain / lock | Rust 1.100.0, MSRV 1.95; ipnet 2.12.3, pin-project-lite 0.2.19, serde_json 1.0.157 verified in lock; no code or dependency changes in audit |
