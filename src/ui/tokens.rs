@@ -95,12 +95,12 @@ pub struct Tokens {
 // The UI context mirrors the current Appearance, not a second preference.
 // Headless callers that have not installed an appearance get Standard.
 pub fn set_density(ctx: &Context, density: Density) {
-    ctx.data_mut(|data| data.insert_temp(Id::new("ip_port_density"), density));
+    ctx.data_mut(|data| data.insert_temp(Id::unique("ip_port_density"), density));
 }
 
 pub fn current(ui: &Ui) -> Tokens {
     ui.ctx()
-        .data(|data| data.get_temp::<Density>(Id::new("ip_port_density")))
+        .data(|data| data.get_temp::<Density>(Id::unique("ip_port_density")))
         .unwrap_or_default()
         .tokens()
 }
