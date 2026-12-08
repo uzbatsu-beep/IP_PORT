@@ -1,6 +1,6 @@
 # План разработки IP / PORT Scanner
 
-Последняя актуализация: **2026-11-29** (исторические этапы сохранены), стабильная версия **v0.4.0** опубликована 2026-11-20. Это план приоритетов, не обещание сроков. Реализованная архитектура — в [ARCHITECTURE.md](ARCHITECTURE.md), проверки и критерии готовности — в [TESTING.md](TESTING.md).
+Последняя актуализация: **2026-12-08** (исторические этапы сохранены), стабильная версия **v0.4.0** опубликована 2026-11-20. Это план приоритетов, не обещание сроков. Реализованная архитектура — в [ARCHITECTURE.md](ARCHITECTURE.md), проверки и критерии готовности — в [TESTING.md](TESTING.md).
 
 ## Цель и принципы
 
@@ -351,7 +351,7 @@ Separate PRs A–F, Windows-first. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARC
 |---|---|---|
 | DISC-01.A | Host identity/store, evidence fusion, discovery configuration contracts, tests, IEEE download staging helper | Merged (#31); PR CI passed; runtime integration pending |
 | DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | B.1–B.2 merged (#33); B.3–B.4 merged (#34); B.5–B.6 merged (#35), native QA partial; B.6.1 QA tooling merged (#36); manual acceptance partial; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md) |
-| DISC-01.C | ICMP, TCP/UDP response evidence, coordinator, modes, scope and cancellation | C.1 authorized; candidate under validation; C.2–C.6 planned |
+| DISC-01.C | ICMP, TCP/UDP response evidence, coordinator, modes, scope and cancellation | C.1 merged (#50); candidate + PR CI 10/10; C.2–C.6 proposed |
 | DISC-01.D | MAC/PTR/OUI enrichment, IEEE startup/manual/automatic refresh and protocol evidence | Planned |
 | DISC-01.E | Host-aware projection/selection, UI status/filters/inspector and export integration | Planned |
 | DISC-01.F | HD-P01–10, Windows/OT acceptance and comparison against reference scanners | Planned |
@@ -420,7 +420,7 @@ Maintainer authorized C.1 on 2026-12-08. Scope for this PR only; subsequent incr
 
 | Increment | Scope | State |
 |---|---|---|
-| C.1 | Single session owner, shared resolved scope, context identity, cancellation and observation admission | Candidate under validation |
+| C.1 | Single session owner, shared resolved scope, context identity, cancellation and observation admission | Merged #50; candidate + PR CI 10/10 |
 | C.2 | Native IPv4/IPv6 ICMP implementation | Proposed |
 | C.3 | Neighbor cache and active ARP/NDP integration, route refresh and bounded workers | Proposed; native QA prerequisite |
 | C.4 | Existing TCP/UDP response evidence, no extra probes | Proposed |
@@ -428,3 +428,5 @@ Maintainer authorized C.1 on 2026-12-08. Scope for this PR only; subsequent incr
 | C.6 | Integration, cancellation/diagnostics and regression acceptance | Proposed |
 
 No new active methods, automatic probing, GUI changes, release, dependency or gate changes in C.1. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARCHITECTURE.md) and [TESTING.md](TESTING.md).
+
+**Status 2026-12-08:** DEC-029 implementation PRs #42–44, #46–49 merged; stage 5 INS-05 acceptance 7/7 recorded, stages 6–7 manual acceptance unconfirmed. DISC-01.C.1 merged; next proposed functional increment C.2 (native ICMP IPv4/IPv6) requires separate approval. Complete outstanding B.6 QA before activating new discovery methods in the main scanner: QA-02 Ctrl+C, remaining tooling, multi-NIC, serial probes and missing/denied Npcap cases. No new infrastructure track or release authorized. See [AUDIT.md](AUDIT.md) and [backend acceptance](qa/acceptance/windows-backend-b6.md).

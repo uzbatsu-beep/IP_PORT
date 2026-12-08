@@ -24,3 +24,11 @@ D1: get_if_addrs migration remains separate and the informational unmaintained a
 ## DEC-027 — clipboard feature restoration
 
 Enable eframe 0.37 `clipboard` explicitly (default features disabled). Existing Cargo.lock contains arboard and clipboard-win, but enabling clipboard also activates the Wayland clipboard dependency graph. Initial locked MSRV check failed. Isolated read-only repair workflow run 46292658951 used pinned Cargo 1.100.0 metadata with the existing lock, followed by successful locked metadata; its exact Cargo.lock diff adds six transitive packages and updates dependency edges without unrelated version upgrades. Candidate locked compilation and dependency audit remain required. The temporary diagnostic workflow is not part of the PR. Upstream feature: https://docs.rs/crate/eframe/0.37.0/source/Cargo.toml.orig .
+
+## 2026-12-04 — targeted dependency remediation
+
+PR #39/#40 initially failed cargo-deny on existing yanked pin-project-lite 0.2.17, not on their proposed changes. PR #41 replaces it with 0.2.19 (registry version/checksum, locked CI validated; local cargo update not executed). Candidate 47363068322, PR 47364234465, main 47366584270 passed. Both Dependabot branches updated against fixed main, original changes preserved: #39 softprops/action-gh-release 3.0.5, #40 ipnet 2.12.3. PR runs 47371272535 and 47371337107 passed; final [main CI](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/47373058465) passed all five jobs. No deny policy or gate relaxation. Historical advisory and license notes above remain historical, not a new audit of every dependency.
+
+## 2026-12-07 — serde_json security remediation (#45)
+
+PR #44 candidate/PR dependency audit detected RUSTSEC-2026-0649 and RUSTSEC-2026-0650 in existing serde_json 1.0.154. PR #45 updated only serde_json to 1.0.157 in manifest/lockfile. Candidate [#195](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/47866160580), PR [#196](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/47867440695) and main [#197](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/47871527921) succeeded. At audited main 29e39a44, resolved versions pin-project-lite 0.2.19, ipnet 2.12.3, serde_json 1.0.157 verified from Cargo.lock. C.1 candidate/PR dependency audits passed; no new exceptions or version changes. Not a fresh independent advisory scan.

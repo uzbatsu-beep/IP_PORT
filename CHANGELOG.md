@@ -12,7 +12,7 @@
 ### DEC-030 — DISC-01.C.1: Discovery coordinator foundation
 - Shared target resolution and exclusion path, session-local immutable settings/scope, checked unique IDs and typed lifecycle.
 - Context-bound observation tickets, single HostStore owner, cooperative cancellation and rejection of late/wrong-session evidence; no new active network probes or GUI activation.
-- Offline regression tests and existing scanner gates retained; native acceptance pending.
+- PR #50 merged; candidate #227 and PR #228 passed all five checks each. Six new regression tests, prior scanner repeat-probe regressions, existing performance gates retained; native acceptance pending.
 - Record PR #49 merge and successful main CI #223; native settings/density acceptance still pending.
 
 ### DEC-029 — Stage 7: Unified settings and migration
@@ -49,15 +49,21 @@
 - High-impact one-shot confirmation shared by mouse and keyboard; exact draft revalidation, immutable active snapshot and DNS caveat.
 - Preserve scanner, dependencies, profiles, exports, layout policy and virtualized results; add boundary, confirmation, contrast and headless tests.
 
-### ENG-03 — targeted preflight efficiency (DEC-028)
+### Dependency maintenance — 2026-12-04 and 2026-12-07 (#39–41, #45)
+- Replace yanked pin-project-lite 0.2.17 with 0.2.19; ipnet 2.12.3 and action-gh-release 3.0.5. Upgrade serde_json 1.0.154 to 1.0.157 for RUSTSEC-2026-0649/0650. All merged with green final CI; policy unchanged.
+
+### ENG-03 — targeted preflight efficiency (DEC-028, #38)
 - Early pinned formatting and locked metadata checks in the existing CI; review-only diagnostic artifacts, no automated commits, all mandatory checks preserved.
 - Document functionality-first scope and repository hygiene; no application changes.
 
-### DISC-01.B.5–B.6 candidate (DEC-026)
+### DISC-01.B.6.1 (DEC-027, #36)
+- Restore clipboard, add local TXT/JSON QA report exports, hex MAC, omission counters, serial probe statistics and cancellation completion timing. Partial native acceptance recorded separately.
+
+### DISC-01.B.5–B.6 (DEC-026, #35)
 - Add single-target scoped ARP/NDP solicitation and response codec, explicit Npcap worker probe and HostStore evidence bridge.
 - Document native driver QA and remaining cancellation/scheduling limitations. Existing binary unchanged.
 
-### DISC-01.B.3–B.4 candidate (DEC-025)
+### DISC-01.B.3–B.4 (DEC-025, #34)
 - Add isolated dynamic Npcap runtime diagnostics and typed read-only Windows neighbor cache bridge.
 - Record nine approved preview findings and future vector icons/typed protocol responses.
 
@@ -361,7 +367,3 @@
 
 - Explicit Windows `--backend-qa` mode for adapter/cache/Npcap inspection, one authorized ARP/NDP probe, cooperative cancellation and copyable report. Ordinary startup unchanged.
 
-### DISC-01.B.6.1 (unreleased)
-
-- Restore system clipboard feature; QA hexadecimal MAC and categorized omitted neighbor rows.
-- Add explicit serial series, duration statistics, cancellation measurement and local TXT/JSON reports with CI build SHA; record Preview 1 manual acceptance. No network algorithm change.

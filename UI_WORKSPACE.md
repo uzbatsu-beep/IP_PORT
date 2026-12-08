@@ -44,7 +44,7 @@ General preserves existing presets; Industrial selects manufacturer, exact catal
 
 Existing InputCache/ScopePreview is the only scope validator. Preview shows planned targets, names, excluded IPs, ports and probes separately from actual last/active counters. Timeout-only estimate is illustrative, not a guarantee; DNS, banners and overhead excluded. Active scan disables editing as before. The Knowledge Service shares the bundled catalog and read-only source summary; scanner behavior remains unchanged. Explicit reviewed allowlist excludes uncertain, configurable, L2, cyclic IO, trap destinations and ambiguous endpoints; UDP candidates use the existing generic probe, not a verified protocol adapter. See [INDUSTRIAL_PROTOCOLS.md](INDUSTRIAL_PROTOCOLS.md).
 
-Version 0.5.0 is prepared in Cargo.toml and Cargo.lock, not tagged or published yet. Test the Windows CI artifact after green checks; public release requires existing exact SemVer tag workflow and manual acceptance.
+Version 0.5.0 is prepared in Cargo.toml and Cargo.lock. Windows Preview 1 and 2 are published prereleases; no stable v0.5.0 release yet. Test exact green CI artifacts for newer development changes; stable publication requires the existing SemVer tag workflow and acceptance.
 
 
 ## UI-03.5 — Results Workspace

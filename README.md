@@ -8,7 +8,7 @@ IP / PORT Scanner — настольный TCP/UDP-сканер сетевых �
 
 > **Безопасность:** запускайте сканирование только по разрешённым адресам. В сегментах АСУ ТП / OT сначала определите допустимую область, исключите PLC, роботов и другое критичное оборудование, согласуйте нагрузку и по умолчанию оставляйте сбор баннеров выключенным. TCP/UDP-зондирование является активным сетевым действием. PTR может отправлять DNS-запросы; чтение уже существующего ARP/NDP-кэша дополнительных зондирующих пакетов не отправляет.
 
-**Windows Preview для испытаний:** [v0.5.0 Preview 1](https://github.com/uzbatsu-beep/IP_PORT/releases/tag/preview-windows-v0.5.0-1) — отдельный prerelease, не стабильный выпуск. [Пошаговая приёмка](qa/acceptance/windows-v0.5.0-preview-1.md) · [ENG-01.D audit](qa/ENG-01.D-AUDIT.md) · [Технический долг](TECHNICAL_DEBT.md).
+**Последний публичный Windows Preview для испытаний:** [v0.5.0 Preview 2](https://github.com/uzbatsu-beep/IP_PORT/releases/tag/preview-windows-v0.5.0-2) — отдельный prerelease, не стабильный выпуск; [Preview 1](https://github.com/uzbatsu-beep/IP_PORT/releases/tag/preview-windows-v0.5.0-1) остаётся основой D-01–D-20. Более новый изолированный backend QA artifact описан в [B.6](qa/acceptance/windows-backend-b6.md). [Пошаговая приёмка](qa/acceptance/windows-v0.5.0-preview-1.md) · [ENG-01.D audit](qa/ENG-01.D-AUDIT.md) · [Технический долг](TECHNICAL_DEBT.md).
 
 ### Быстрый старт стабильного v0.4.0
 
@@ -146,7 +146,7 @@ MIT
 
 ## Appearance (UI-01)
 
-Open **Appearance** above the scan controls. Select Light or Dark independently of one of eight accent palettes; changes are applied immediately and saved on selection. **Reset appearance** restores Dark / Classic Blue. Settings are stored as `appearance.json` beside the application's OUI directory, not in scan profiles. If reading or saving fails, the appearance panel shows the error and offers Retry save. Existing scan state is not reset by theme changes. See [UI appearance](UI_APPEARANCE.md) for paths and acceptance tests.
+In current development main, open Settings → Appearance for Light/Dark, eight accent palettes and Standard/Compact. Changes apply immediately; one versioned `settings.json` stores appearance and language, migrating both legacy files without deleting them. Appearance reset preserves language; all-settings reset restores defaults. Save errors and explicit recovery are visible, and scan state remains unchanged. Stable v0.4.0 and older Preview packages do not contain these later DEC-029 changes. See [UI appearance](UI_APPEARANCE.md) for paths and acceptance tests.
 
 
 ## Shared UI components (UI-02)
@@ -172,3 +172,7 @@ UI-03.5 (development): virtualized Devices/Ports, explicit service evidence, com
 
 
 Development uses Rust 1.100.0 pinned by rust-toolchain.toml, independent MSRV 1.95.0 and locked Cargo builds. See [ENGINEERING.md](ENGINEERING.md), [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for preflight and engineering policy.
+
+### Current development status — 2026-12-08
+
+The seven DEC-029 UI stages and DISC-01.C.1 (PR #50) are merged in development main, not published as a new release. Shared target scope and session coordinator foundation are implemented; actual ICMP/neighbor integration and discovery modes remain staged. C.2 is the next proposed increment, not yet authorized; native B.6, density/settings acceptance and stable release checks remain open. See [Roadmap](ROADMAP.md), [latest repository audit](AUDIT.md) and [Testing](TESTING.md).

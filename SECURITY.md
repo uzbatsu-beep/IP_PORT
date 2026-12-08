@@ -44,4 +44,4 @@
 - Для воспроизведения серьёзных сбоев на Windows смотрите [OPERATIONS.md](OPERATIONS.md), для проверки архивов — [PACKAGING.md](PACKAGING.md).
 
 
-Windows Preview 0.5.0 is a test prerelease, not a replacement for supported stable v0.4.x. [Preview 1](https://github.com/uzbatsu-beep/IP_PORT/releases/tag/preview-windows-v0.5.0-1) uses the exact-SHA Windows gate; manual acceptance and cross-platform acceptance are pending. Do not treat a UDP response or OUI as proof of a device identity; a silent port remains inconclusive.
+Windows Preview 0.5.0 is a test prerelease, not a replacement for supported stable v0.4.x. [Preview 1](https://github.com/uzbatsu-beep/IP_PORT/releases/tag/preview-windows-v0.5.0-1) and [Preview 2](https://github.com/uzbatsu-beep/IP_PORT/releases/tag/preview-windows-v0.5.0-2) use the exact-SHA Windows gate; manual acceptance and cross-platform acceptance are pending. Do not treat a UDP response or OUI as proof of a device identity; a silent port remains inconclusive.
