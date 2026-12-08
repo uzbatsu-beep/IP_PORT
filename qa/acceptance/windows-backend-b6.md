@@ -37,3 +37,28 @@ Report metadata: build version, CI SHA (unknown for unsupplied local builds), UT
 Preview 2: use exact successful preflight CI Windows artifact; no new public tag or stable release. Independent PR CI before acceptance of code; no merge without approval. Windows Native ARP/NDP B.7 explicitly deferred. See [NETWORK_CONTEXT.md](../../NETWORK_CONTEXT.md) and [TESTING.md](../../TESTING.md).
 
 Structured samples also include Npcap version, source/destination, adapter LUID, compartment, interface index and local MAC. A changed context is reported separately from same-context MAC conflict. JSON serialization and disk write run on the save worker. Raw log preserves per-probe route details. The summary is not a physical-identity assertion.
+
+## Preview 2 — maintainer evidence (recorded 2026-12-05)
+
+Exact QA build SHA `a96c88f49de9487a73a93fe65393ff429737e511`, candidate run 46292770124; PR #36 merged. This is the QA artifact, distinct from public Windows Preview 2. Maintainer confirmed IPv4/IPv6 paste and Copy report. Inspect: 6 adapters, 9 capture devices, Npcap 1.82/libpcap 1.10.5; 12 accepted cache rows, 569 omitted (512 unsupported state + 50 invalid address + 1 invalid MAC length + 6 invalid MAC). Inspect 322 ms. Ethernet index 17 explicit local source and on-link gateway: Reply, expected MAC matches cache, Responsive, 19 ms probe call / 33 ms total. Four earlier stale-source attempts returned SourceNotAssigned without a sample. No raw IP/MAC inventory retained. Multiple enumerated adapters alone do not prove multi-NIC active probe acceptance.
+
+| ID | Status | Evidence / next |
+|---|---|---|
+| QA-00 | PASS | QA launch |
+| QA-01 | PASS | IPv4 and IPv6 paste |
+| QA-02 | NOT RUN | Next: Ctrl+C to Notepad |
+| QA-03 | NOT RUN | Ctrl+X |
+| QA-04 | PASS | Maintainer explicitly confirmed Copy report |
+| QA-05 | PASS (prior recorded status) | TXT export; original file not re-inspected in this audit |
+| QA-06 | PASS (Inspect only, prior recorded status) | JSON export; original file not re-inspected |
+| QA-07 | PASS | Hex MAC in copied report |
+| QA-08 | PASS (Inspect) | Build SHA, UTC, interface and Npcap metadata |
+| QA-09 | PARTIAL | Clear report |
+| QA-10 | NOT RUN | Main app Copy IP:Port |
+| QA-11 | PASS | Omission sum 569 |
+| QA-12 | NOT RUN | Save error |
+
+8/13 PASS including scoped and previously recorded results (the raw files were not independently re-inspected); not full acceptance. Multi-NIC 1/4 PASS per prior session status; other interfaces need active evidence. Series NOT RUN; B6-02/03 still pending, B6-10 deferred. Do not infer manual acceptance from CI. No new build required solely for ENG-03; dependency updates are in main, not in the tested artifact.
+
+
+**Provenance:** recovered on 2026-12-08 from the unmerged documentation commit `663b88ce2782f3e08539c7b7f65d6afeb3c4a1a5`; candidate CI and PR #36 merge verified, historical user evidence is not a new execution. C.1 merge does not change the native acceptance status.

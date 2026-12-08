@@ -1,6 +1,6 @@
 # План проверки IP / PORT Scanner
 
-**Область:** [Windows v0.5.0 Preview 1](https://github.com/uzbatsu-beep/IP_PORT/releases/tag/preview-windows-v0.5.0-1) — текущая ручная приёмка, стабильная v0.4.0 остаётся доступна. Windows x64 — основной сценарий; Linux/macOS отложены до стабильного релиза. [Пошаговая матрица D-01–D-20](qa/acceptance/windows-v0.5.0-preview-1.md) дополняет W-01–W-15. Этот файл является **планом проверки**, а не подтверждением, что каждый ручной сценарий выполнен.
+**Область:** [Windows v0.5.0 Preview 1](https://github.com/uzbatsu-beep/IP_PORT/releases/tag/preview-windows-v0.5.0-1) — исходная матрица D-01–D-20; последним публичным prerelease остаётся [Windows Preview 2](https://github.com/uzbatsu-beep/IP_PORT/releases/tag/preview-windows-v0.5.0-2). Приёмка backend ведётся отдельно по [B.6](qa/acceptance/windows-backend-b6.md); стабильная v0.4.0 остаётся доступна. Windows x64 — основной сценарий; Linux/macOS отложены до стабильного релиза. [Пошаговая матрица D-01–D-20](qa/acceptance/windows-v0.5.0-preview-1.md) дополняет W-01–W-15. Этот файл является **планом проверки**, а не подтверждением, что каждый ручной сценарий выполнен.
 
 ## 1. Автоматические проверки
 
@@ -89,11 +89,11 @@ Regression checks for exact/ambiguous NPF adapter matching and scoped cache evid
 
 ## DISC-01.B.5–B.6 (DEC-026)
 
-Offline tests for ARP/NDP solicitation and strict response parsing, checksum/hop limit, truncated ARP, target/exclusion/routed/own-address/broadcast rejection, timeout vs active response, cancellation evidence. No tests send frames on CI. Native Npcap present/absent/denied, IPv4/IPv6, multi-NIC, cancellation latency and sustained stability NOT RUN; record actual results per [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md). Existing performance baseline unchanged.
+Offline tests for ARP/NDP solicitation and strict response parsing, checksum/hop limit, truncated ARP, target/exclusion/routed/own-address/broadcast rejection, timeout vs active response, cancellation evidence. No tests send frames on CI. Native manual cases have partial evidence; absence/denied, full multi-NIC, cancellation latency and sustained stability remain pending; record actual results per [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md). Existing performance baseline unchanged.
 
 ## B.6 practical test instructions
 
-After successful candidate and PR CI, download `ip_port_scanner-x86_64-pc-windows-msvc` from the exact candidate run Artifacts. Extract ZIP. In PowerShell in the extracted directory run `.\ip_port_scanner.exe --backend-qa`. Ordinary startup tests existing TCP/UDP without Npcap. In QA mode use Inspect and Copy report, then enter a known authorized on-link target IP, optional local source, and Probe. Test IPv4/IPv6 separately; link-local IPv6 requires numeric zone from adapter list. Use an unused on-link address for timeout and request Cancel during a longer wait. Repeated manual single probes and different sources provide initial stability/multi-NIC evidence; full range comparison and global scheduling remain C/F. Missing driver, access errors and unsupported links must be reported, not converted to timeout. Record each case PASS/FAIL/BLOCKED/NOT RUN, exact SHA and Windows/Npcap versions; no manual test claimed passed.
+After successful candidate and PR CI, download `ip_port_scanner-x86_64-pc-windows-msvc` from the exact candidate run Artifacts. Extract ZIP. In PowerShell in the extracted directory run `.\ip_port_scanner.exe --backend-qa`. Ordinary startup tests existing TCP/UDP without Npcap. In QA mode use Inspect and Copy report, then enter a known authorized on-link target IP, optional local source, and Probe. Test IPv4/IPv6 separately; link-local IPv6 requires numeric zone from adapter list. Use an unused on-link address for timeout and request Cancel during a longer wait. Repeated manual single probes and different sources provide initial stability/multi-NIC evidence; full range comparison and global scheduling remain C/F. Missing driver, access errors and unsupported links must be reported, not converted to timeout. Record each case PASS/FAIL/BLOCKED/NOT RUN, exact SHA and Windows/Npcap versions; actual manual results are maintained in the backend acceptance record.
 
 ## B.6.1 QA Preview 2 (DEC-027)
 
@@ -194,6 +194,10 @@ Native DEN-06.1–06.7 acceptance is still unconfirmed despite PR #48 merge and 
 | CO-C1.3 | Same route reuses context; distinct route/unresolved contexts do not merge; exclusion and outside scope rejected; no host on registering a target | Offline unit tests |
 | CO-C1.4 | Cancel, fail, complete, drop signal workers; wrong-session/late observation cannot mutate store; existing evidence retained | Offline unit tests |
 | CO-C1.5 | Existing scan pipeline, UI, profiles, exports, 100k virtualization and performance thresholds retained | Existing full CI |
-| CO-C1.6 | Five required exact-head candidate checks and independent PR CI | Pending candidate validation |
+| CO-C1.6 | Five required exact-head candidate checks and independent PR CI | PASS — #227 and #228, 5/5 each |
 
 No external network probes in C.1 tests; existing localhost DNS test also covers the shared exclusion path. Native Windows/B.6, DEN-06 and SET-07 acceptance remain unconfirmed; CI does not substitute for native evidence.
+
+C.1 automated acceptance: six new regression tests passed, including shared exclusions and deliberate scanner repeats; both previous failing scanner cases passed on corrected head. [Candidate #227](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/48089016374) and [PR #228](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/48090169097) satisfy CO-C1.1–6 automated evidence for PR #50; no local Rust execution claimed. Manual native QA remains separate.
+
+B.6.1: legacy documentation branch records 8/13 PASS including limited/prior recorded results, one partial; multi-NIC 1/4 prior recorded, series NOT RUN. Preserve provenance and remaining steps in [backend acceptance](qa/acceptance/windows-backend-b6.md). DEN-06 and SET-07 native acceptance still unconfirmed.

@@ -49,3 +49,5 @@ ENG-01.B: the release workflow requires the exact checked-out tag commit to have
 - [ ] Mark as prerelease, not Latest. Manual Windows/equipment QA and Linux/macOS remain pending; disclose in notes. Stable `vX.Y.Z` policy is unchanged.
 
 Preview 1: [release](https://github.com/uzbatsu-beep/IP_PORT/releases/tag/preview-windows-v0.5.0-1), [workflow](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/45889664961), [exact main CI](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/45887472316). These are historical publication facts, not a completed manual acceptance. Stable multi-platform checklist remains open. D-01 verifies downloaded bytes against the manifest, not just asset metadata.
+
+Preview 2: [release](https://github.com/uzbatsu-beep/IP_PORT/releases/tag/preview-windows-v0.5.0-2), [workflow](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/46246611517), [exact main CI](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/46245976511), source `d529161f5cdcc2d1a10bbfd3a35e78c20c4e4051`. This published prerelease differs from the B.6.1 candidate QA artifact and later DEC-029/C.1 builds. No new release or tag authorized by the audit.

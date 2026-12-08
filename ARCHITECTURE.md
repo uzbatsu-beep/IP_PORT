@@ -247,11 +247,10 @@ IP / PORT Scanner — настольный сканер адресов и пор
 
 - **MSRV (Minimum Supported Rust Version):** зафиксирован на `Rust 1.95.0` (`rust-version = "1.95"` в `Cargo.toml`, обусловлен зависимостями экосистемы egui/eframe 0.37). Редакция: `edition = "2024"`.
 - **Автоматический CI пайплайн (`.github/workflows/ci.yml`):**
-  - Шаг `Formatting`: запуск `cargo fmt --check` на `ubuntu-latest`.
-  - Шаг `Test & Clippy`: матрица по целевым операционным системам (`ubuntu-latest`, `windows-latest`, `macos-latest`).
-    На Linux автоматически устанавливаются зависимости `libxkbcommon-dev`, `libwayland-dev`, `libgl1-mesa-dev`, `libx11-dev`, `libxcursor-dev`, `libxi-dev`, `libxrandr-dev`.
-    Выполняются `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets`, а также сборка релизного артефакта `cargo build --release` с выгрузкой в actions artifacts.
-  - Шаг `MSRV`: проверка компиляции `cargo check --all-targets` на строго зафиксированной версии компилятора `dtolnay/rust-toolchain@1.95.0`.
+  - `Formatting`: pinned Rustfmt, Markdown, locked metadata и инженерные скрипты на Ubuntu; диагностика исправлений только для review.
+  - `Test & Clippy`: Windows x64, pinned Rust 1.100.0, `cargo clippy --locked --all-targets -- -D warnings`, функциональные и изолированные performance tests, optimized Performance QA и locked release build с артефактами. Linux/macOS — отдельный Cross-platform Acceptance перед стабильным выпуском.
+  - `Minimum Supported Rust Version`: `cargo +1.95.0 check --locked --all-targets` на Windows.
+  - `Dependency Audit`: закреплённые cargo-audit/cargo-deny, проверка lockfile и политики; `Quality Gate` требует успеха всех четырёх заданий. Candidate push и независимый PR CI по точному SHA.
 - **Автоматический релизный пайплайн (`.github/workflows/release.yml`):**
   - Запускается по тегам `v*.*.*`.
   - Матричная кросс-компиляция под 4 целевые платформы:
@@ -260,7 +259,7 @@ IP / PORT Scanner — настольный сканер адресов и пор
     - macOS Apple Silicon (`aarch64-apple-darwin`) -> `.tar.gz`
     - macOS Intel (`x86_64-apple-darwin`) -> `.tar.gz`
   - Упаковывает бинарные файлы вместе с `README.md`, `LICENSE` и `CHANGELOG.md`.
-  - Вычисляет контрольные суммы `SHA256SUMS.txt` и публикует GitHub Release через `softprops/action-gh-release@v2`.
+  - Вычисляет контрольные суммы `SHA256SUMS.txt` и публикует GitHub Release через закреплённый SHA `softprops/action-gh-release` (v3.0.5).
 - Руководство по установке, зависимостям и шагам сборки доступно в [PACKAGING.md](PACKAGING.md).
 - История изменений проекта ведётся по стандарту Keep a Changelog в [CHANGELOG.md](CHANGELOG.md).
 

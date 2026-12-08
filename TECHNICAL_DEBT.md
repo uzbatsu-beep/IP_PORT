@@ -20,3 +20,10 @@ DEC-020, состояние на 2026-11-27; исходный commit `0c9108b5bc
 | TD-14 | Ручная приёмка | NOT RUN, статус P0/P1 неизвестен до испытаний | D-01–D-20; подтверждённые дефекты в Issues и D4 |
 
 Источники: [audit](qa/ENG-01.D-AUDIT.md), [baseline](qa/baselines/v0.5.0-eng-01/README.md), [Windows acceptance](qa/acceptance/windows-v0.5.0-preview-1.md), [DEPENDENCIES](DEPENDENCIES.md). Не закрывать долг по одному зелёному CI.
+
+## Контроль 2026-12-08
+
+- TD-07: ENG-03 #38 merged; live Rustfmt repair artifact observed at CI #220, later #221/#222 passed. Local pinned toolchain remains unavailable in authoring environment.
+- TD-08: Rulesets API returned an empty list; `main.protected=false`; branch-protection endpoint returned 403 for integration. Enforcement remains unconfirmed; owner action, no automatic settings change.
+- TD-14: Native B.6 and B.6.1 partial; recovered earlier evidence in [backend acceptance](qa/acceptance/windows-backend-b6.md). D-01–D-20, DEN-06 and SET-07 acceptance remain separate. INS-05 7/7 maintainer PASS recorded. C.1 automated checks do not close native QA.
+- Yanked pin-project-lite (#41), IPNet (#40), release action (#39), serde_json security remediation (#45) merged with green exact-head CI; no policy exception. Other TD items remain open absent evidence.

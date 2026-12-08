@@ -68,7 +68,7 @@ Follow the seven independent PRs in [ROADMAP.md](ROADMAP.md) with stage 1 scope/
 
 `ui::scan_progress` owns lifecycle and rolling completion samples; `ui::status_bar` formats bilingual labels and fits a prefix of measured text widths in the existing global bottom panel. State, progress, rate and ETA precede outcomes and stored count. All segments and latest operation message are available on hover even when hidden. `App` continues to own authoritative totals and ProbeCounts; no changes to panel placement or table projections.
 
-DEC-029 stage 6 implements the density/typography token portion of UI-05.2.B across the existing workspace; navigation widths and adaptive geometry policy are deliberately unchanged. Design Lab, remaining localization, unified settings migration (stage 7), persistent layout and native DPI acceptance remain independently tracked. No framework migration or new dependencies.
+DEC-029 stage 6 implements the density/typography token portion of UI-05.2.B across the existing workspace; navigation widths and adaptive geometry policy are deliberately unchanged. Design Lab, remaining localization, persistent layout and native DPI acceptance remain independently tracked; unified settings migration was completed in stage 7 below. No framework migration or new dependencies.
 
 
 DEC-029 stage 7 consolidates only existing live UI preferences in the typed AppSettings owner and versioned settings.json. Legacy migration and the serial background writer live in preferences.rs; theme tokens, navigation logic and layout policy are unchanged. Persistent layout (F), Design Lab, remaining localization and manual Windows acceptance remain separate.

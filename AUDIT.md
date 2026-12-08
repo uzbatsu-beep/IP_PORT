@@ -38,3 +38,20 @@
 Изменения выполнены в изолированной ветке `chore/pr-11-audit-docs-ci-hygiene-v0.4.0`. Публикация `v0.4.0`, его SHA-256 и исходный релизный тег **не изменяются**. До слияния требуются успешные CI, отсутствие повреждённых Markdown-ссылок, проверка изменённых GitHub Actions и отдельное согласование сопровождающего.
 
 Последующие приоритеты — [ROADMAP.md](ROADMAP.md), практическая проверка — [TESTING.md](TESTING.md), выпуск — [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
+
+## Контрольный Git/CI аудит — 2026-12-08
+
+Объект: `main` на `29e39a44d456e3daf95260628621dea5d77fe151` (PR #50 merged). GitHub API: 0 открытых PR, 0 открытых Issues, default main, автоудаление merged-веток включено. Две ветки до создания нового аудит-кандидата; `preflight/docs-audit-2026-12-05` (`663b88ce2782f3e08539c7b7f65d6afeb3c4a1a5`) diverged: +1/−35 commits, уникальный документационный коммит в 9 MD. Не удалён и не слит целиком; факты выборочно сверены и перенесены, включая ранее записанные QA результаты. Отсутствие Issues не означает отсутствие дефектов.
+
+| Область | Фактическое состояние |
+|---|---|
+| DISC-01.B.6.1 / ENG-03 | #36/#38 merged; #37 closed without merge; QA partial, live Rustfmt repair example #220 |
+| Dependencies | #39–41 merged, final [main #171](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/47373058465) PASS; #45 serde_json security fix, [main #197](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/47871527921) PASS |
+| DEC-029 | #42–44/#46–49 merged; stage 5 7/7 maintainer PASS; native DEN-06 and SET-07 unconfirmed |
+| DISC-01.C.1 | #50 merged; [candidate #227](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/48089016374), [PR #228](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/48090169097) 10/10 PASS; code review no findings on exact head; #225/#226 corrected before merge |
+| Main CI | [CI #229](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/48094108751): merged SHA `29e39a44`; all five jobs PASS, including Dependency Audit and Quality Gate. |
+| Git protection | Rulesets API empty, main protected=false, protection endpoint 403; TD-08 remains open |
+| Release | Stable v0.4.0; last public prerelease Preview 2, source d529161f, no stable v0.5.0. Four releases listed, binary hashes not rechecked; full tag listing unavailable via API |
+| Toolchain / lock | Rust 1.100.0, MSRV 1.95; ipnet 2.12.3, pin-project-lite 0.2.19, serde_json 1.0.157 verified in lock; no code or dependency changes in audit |
+
+Документация синхронизирована с фактами, исторические записи не переопределяют текущий статус. Приоритет — [B.6 QA](qa/acceptance/windows-backend-b6.md) и согласование C.2; не активировать новые методы main scanner до подтверждения native QA. D4, multi-NIC, series, DEN-06/SET-07 remain open. Аудит не является построчной ревизией Rust, стендовым испытанием или новым независимым security scan; существующие ветки, теги и настройки защиты не изменены; поправки оформляются в отдельной audit-ветке.
