@@ -369,7 +369,7 @@ pub fn show_confirmation(app: &mut App, ctx: &egui::Context) {
     else {
         return;
     };
-    let lang = app.workspace.language;
+    let lang = app.settings.language;
     let modal = egui::Modal::new(egui::Id::unique("scan_impact_confirmation"));
     let response = modal.show(ctx, |ui| {
         ui.set_max_width(420.0);
@@ -401,7 +401,7 @@ pub fn show_confirmation(app: &mut App, ctx: &egui::Context) {
 }
 
 pub fn show(app: &mut App, ui: &mut Ui) {
-    let lang = app.workspace.language;
+    let lang = app.settings.language;
     egui::Panel::top("workspace_header")
         .resizable(false)
         .show(ui, |ui| {

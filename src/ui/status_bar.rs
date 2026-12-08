@@ -51,7 +51,7 @@ fn fit_prefix(widths: impl IntoIterator<Item = f32>, available: f32, gap: f32) -
 }
 
 fn segments(app: &App, now: Instant) -> Vec<String> {
-    let lang = app.workspace.language;
+    let lang = app.settings.language;
     let metrics = app
         .scan_progress
         .rate_eta(now, app.done_probes, app.total_probes);
@@ -95,7 +95,7 @@ fn segments(app: &App, now: Instant) -> Vec<String> {
 }
 
 fn render(app: &App, ui: &mut Ui, now: Instant) -> usize {
-    let lang = app.workspace.language;
+    let lang = app.settings.language;
     let labels = segments(app, now);
     let neutral = ui.visuals().text_color();
     let colors = [
@@ -209,7 +209,7 @@ mod tests {
             &labels[4..8],
             ["Open 1", "open|filtered 2", "Closed 3", "Timeout 1"]
         );
-        app.workspace.language = Language::Russian;
+        app.settings.language = Language::Russian;
         let labels = segments(&app, now);
         assert_eq!(labels[3], "Осталось —");
         assert_eq!(labels[6], "Закрыто 3");
@@ -233,7 +233,7 @@ mod tests {
         app.scan_progress
             .observe(now + std::time::Duration::from_secs(1), app.done_probes);
         for language in [Language::English, Language::Russian] {
-            app.workspace.language = language;
+            app.settings.language = language;
             for theme in [Theme::Light, Theme::Dark] {
                 for palette in Palette::ALL {
                     let ctx = egui::Context::default();

@@ -10,7 +10,7 @@ use crate::ui::{
 };
 
 pub fn show(app: &mut App, ui: &mut Ui) {
-    let lang = app.workspace.language;
+    let lang = app.settings.language;
     ui.horizontal_wrapped(|ui| {
         components::section_heading(ui, lang.text("Results", "Результаты"));
         let previous = app.view_mode;

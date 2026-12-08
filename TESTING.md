@@ -170,3 +170,16 @@ Maintainer confirmed all seven checklist items for merged PR #47, 7/7 PASS with 
 - DEN-06.5: Keep selection, scan draft, results, counters, active context and virtualized projections; no network or export changes.
 - DEN-06.6: Manual Windows visual/keyboard acceptance: RU/EN, Light/Dark, eight palettes, both densities, 880×560 and DPI 100/125/150/200; inspect long IPv6/vendor labels, scroll reachability, row alignment, dialogs and restart persistence.
 - DEN-06.7: Exact-SHA push and independent PR CI; retain existing 100k performance and Quality Gate; no dependency or lockfile changes. Manual acceptance remains separate.
+
+
+### SET-07 acceptance (pending)
+
+- SET-07.1: Fresh defaults Dark/Blue/Standard/English; unified schema 1 round-trip all 64 theme/palette/density/language combinations.
+- SET-07.2: Migrate both legacy files, either missing, density absent or Compact; preserve originals byte-for-byte; unified values win on subsequent launch.
+- SET-07.3: Corruption, invalid enum, unsupported version, oversized file and blocked directory; no automatic overwrite, explicit recovery preserves bytes, retry after access restored.
+- SET-07.4: Live changes enqueue a serial worker; latest revision wins, quick changes and immediate normal close/reopen persist last accepted values. Check status during saving/failure.
+- SET-07.5: Appearance reset preserves language; full reset restores defaults; retry and explicit recovery in RU/EN, themes/palettes/densities; verify native 880×560 and 100/125/150/200% DPI.
+- SET-07.6: During an authorized test scan, change settings and reset; active scope, counters, results, filter, selection and scan draft remain intact. No extra network probes.
+- SET-07.7: Exact candidate push and independent PR CI all five jobs each; existing functional/100k/optimized performance tests, no changes to dependencies/gates. Native manual acceptance remains separate.
+
+Native DEN-06.1–06.7 acceptance is still unconfirmed despite PR #48 merge and successful CI.

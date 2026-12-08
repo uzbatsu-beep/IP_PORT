@@ -19,6 +19,7 @@ fn main() -> eframe::Result<()> {
         return qa::run();
     }
 
+    let startup = ui::preferences::Startup::load();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1180.0, 760.0])
@@ -30,6 +31,6 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "IP / PORT Scanner",
         options,
-        Box::new(|cc| Ok(Box::new(app::App::new(cc)))),
+        Box::new(move |cc| Ok(Box::new(app::App::new(cc, startup)))),
     )
 }

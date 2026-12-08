@@ -1,9 +1,6 @@
 use super::tokens::{self, Density};
 use egui::{Color32, Stroke, Visuals};
 use serde::{Deserialize, Serialize};
-use std::fs::{self, File, OpenOptions};
-use std::io::{self, Read, Write};
-use std::path::{Path, PathBuf};
 
 const ACCENT_DARK: Color32 = Color32::from_rgb(0x3d, 0x9b, 0xff);
 const SUCCESS: Color32 = Color32::from_rgb(0x4c, 0xc3, 0x8a);
@@ -90,71 +87,6 @@ pub struct Appearance {
     pub palette: Palette,
     #[serde(skip_serializing_if = "Density::is_standard")]
     pub density: Density,
-}
-
-#[derive(Serialize, Deserialize)]
-struct Settings {
-    schema_version: u32,
-    appearance: Appearance,
-}
-
-pub fn settings_path() -> Option<PathBuf> {
-    let dir = crate::oui_store::default_dir()?;
-    Some(dir.parent()?.join("appearance.json"))
-}
-
-pub fn load(path: &Path) -> io::Result<Appearance> {
-    let file = match File::open(path) {
-        Ok(file) => file,
-        Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            return Ok(Appearance::default());
-        }
-        Err(error) => return Err(error),
-    };
-    let mut bytes = Vec::new();
-    file.take(4097).read_to_end(&mut bytes)?;
-    if bytes.len() > 4096 {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "Appearance settings exceed 4 KiB",
-        ));
-    }
-    let settings: Settings = serde_json::from_slice(&bytes).map_err(io::Error::other)?;
-    if settings.schema_version != 1 {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "Unsupported appearance settings version",
-        ));
-    }
-    Ok(settings.appearance)
-}
-
-pub fn save(path: &Path, appearance: Appearance) -> io::Result<()> {
-    let dir = path
-        .parent()
-        .ok_or_else(|| io::Error::other("Missing settings directory"))?;
-    fs::create_dir_all(dir)?;
-    let bytes = serde_json::to_vec_pretty(&Settings {
-        schema_version: 1,
-        appearance,
-    })
-    .map_err(io::Error::other)?;
-    let nonce = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_err(io::Error::other)?
-        .as_nanos();
-    let pending = dir.join(format!(".appearance-{}-{nonce}.tmp", std::process::id()));
-    let mut file = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&pending)?;
-    let result = file.write_all(&bytes).and_then(|_| file.sync_all());
-    drop(file);
-    let result = result.and_then(|_| fs::rename(&pending, path));
-    if result.is_err() {
-        let _ = fs::remove_file(&pending);
-    }
-    result
 }
 
 pub fn accent(ui: &egui::Ui) -> Color32 {
@@ -395,60 +327,4 @@ mod tests {
         }
     }
 
-    #[test]
-    fn settings_round_trip_overwrite_and_corruption() {
-        let nonce = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
-        let dir = std::env::temp_dir().join(format!("ip-port-appearance-{nonce}"));
-        let path = dir.join("appearance.json");
-        assert_eq!(load(&path).unwrap(), Appearance::default());
-        for theme in [Theme::Dark, Theme::Light] {
-            for palette in Palette::ALL {
-                for density in [Density::Standard, Density::Compact] {
-                    let expected = Appearance {
-                        theme,
-                        palette,
-                        density,
-                    };
-                    save(&path, expected).unwrap();
-                    assert_eq!(load(&path).unwrap(), expected);
-                    let json: serde_json::Value =
-                        serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
-                    assert_eq!(json["schema_version"], 1);
-                    assert_eq!(
-                        json["appearance"].get("density").is_none(),
-                        density.is_standard()
-                    );
-                }
-            }
-        }
-        fs::write(
-            &path,
-            br#"{"schema_version":1,"appearance":{"theme":"light","palette":"teal"}}"#,
-        )
-        .unwrap();
-        assert_eq!(
-            load(&path).unwrap(),
-            Appearance {
-                theme: Theme::Light,
-                palette: Palette::Teal,
-                density: Density::Standard
-            }
-        );
-        fs::write(
-            &path,
-            br#"{"schema_version":1,"appearance":{"density":"invalid"}}"#,
-        )
-        .unwrap();
-        assert!(load(&path).is_err());
-        fs::write(&path, b"broken").unwrap();
-        assert!(load(&path).is_err());
-        save(&path, Appearance::default()).unwrap();
-        assert_eq!(load(&path).unwrap(), Appearance::default());
-        fs::write(&path, b"{\"schema_version\":2,\"appearance\":{}}").unwrap();
-        assert!(load(&path).is_err());
-        fs::remove_dir_all(dir).unwrap();
-    }
 }

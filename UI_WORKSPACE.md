@@ -83,3 +83,8 @@ Host Inspector is a read-only three-tab component: Overview (observed IP, cached
 ### DEC-029 stage 6 — DEN-06
 
 Settings → Appearance adds a localized Standard / Compact control. Standard preserves the existing logical-point metrics; Compact uses centralized typography, spacing, control, navigation and fixed row metrics. egui style applies across all routes, toolbar, status and dialogs; flat/grouped results and virtualized inspector share the density row token. Adaptive pane/column widths and semantic colors are unchanged, and OS DPI remains independent. A switch updates the current context and repaints immediately, without restarting or resetting scan/session state. The existing appearance schema v1 stores only nondefault density; missing values default to Standard, and appearance reset also resets density. Stage 7 owns the unified migration. Native manual acceptance pending.
+
+
+### DEC-029 stage 7 — SET-07
+
+Settings now uses one AppSettings owner, one versioned settings.json and one localized save status. Existing appearance controls retain their behavior; language, appearance-only reset, full settings reset, retry and explicit recovery use the same write path. Initial valid legacy values migrate once, leaving both originals intact; invalid input is never silently overwritten. Background writes preserve scan/session state and normal close drains outstanding requests. This does not persist layout, scan draft, filters, selection or history. Native acceptance pending.
