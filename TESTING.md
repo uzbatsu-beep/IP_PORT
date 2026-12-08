@@ -149,7 +149,9 @@ The rate is based on received progress, so event batching and UI stalls may dist
 - POL-04.7: Exact-SHA candidate and PR CI, unchanged result/export/cancel behavior, existing 100k virtualization tests. Maintainer confirmed 7/7 checklist items on 2026-12-07; no individual measurements or additional DPI/field testing claimed.
 
 
-### INS-05 acceptance (pending)
+### INS-05 acceptance (PASS; 2026-12-08)
+
+Maintainer confirmed all seven checklist items for merged PR #47, 7/7 PASS with no remarks. This records the supplied acceptance, not a new independent Windows test run.
 
 - INS-05.1: Overview / Ports / Evidence use the same selected host in Discovery and Devices; retain existing adaptive right or inline placement.
 - INS-05.2: All stored observations of selected IP, including repeats and mixed states; counts and minimum measured RTT exclude silent UDP from RTT; no inferred identity. Storage overflow explicitly limits the summary.
@@ -158,3 +160,13 @@ The rate is based on received progress, so event batching and UI stalls may dist
 - INS-05.5: Selection and tabs survive sort/filter/mode/layout changes; new observations update the same summary; clear/rescan resets and removes stale data.
 - INS-05.6: Native Windows visual checks in RU/EN, both themes, all palettes, 880×560 and DPI; long IPv6/vendor/banner strings; scroll reachability, inline height and clipboard.
 - INS-05.7: Exact-SHA push and PR CI, retained 100k benchmark and no scanner, export, dependency or gate changes. Automated tests are not a substitute for manual acceptance.
+
+### DEN-06 acceptance (pending)
+
+- DEN-06.1: Central logical-point typography/spacing/control/row tokens; Standard retains prior metrics and default.
+- DEN-06.2: Compact reduces density in all six sections, toolbar, status, results (flat/grouped), inspector and dialogs; no semantic color or width-policy changes.
+- DEN-06.3: Settings → Appearance has RU/EN Standard and Compact choices; switching both ways applies live without restart; theme and palette remain independent.
+- DEN-06.4: Schema v1 appearance file preserves Compact; legacy missing density defaults to Standard; Standard omitted; reset restores default; invalid settings follow existing error handling. Unified migration deferred to stage 7.
+- DEN-06.5: Keep selection, scan draft, results, counters, active context and virtualized projections; no network or export changes.
+- DEN-06.6: Manual Windows visual/keyboard acceptance: RU/EN, Light/Dark, eight palettes, both densities, 880×560 and DPI 100/125/150/200; inspect long IPv6/vendor labels, scroll reachability, row alignment, dialogs and restart persistence.
+- DEN-06.7: Exact-SHA push and independent PR CI; retain existing 100k performance and Quality Gate; no dependency or lockfile changes. Manual acceptance remains separate.

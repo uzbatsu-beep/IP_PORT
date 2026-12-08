@@ -6,6 +6,7 @@ use crate::scanner::{PortState, ScanProtocol};
 use crate::ui::{
     components::{self, Tone},
     preferences::Language,
+    tokens,
 };
 
 pub fn show(app: &mut App, ui: &mut Ui) {
@@ -367,6 +368,7 @@ fn render_ports(app: &mut App, ui: &mut Ui, lang: Language) {
     let mut sort = app.projection.settings.sort_column;
     let mut ascending = app.projection.settings.sort_ascending;
     let len = app.visible_indices().len();
+    let row_height = tokens::current(ui).row_height;
     egui::ScrollArea::horizontal()
         .id_salt("ports_horizontal")
         .show(ui, |ui| {
@@ -393,7 +395,7 @@ fn render_ports(app: &mut App, ui: &mut Ui, lang: Language) {
                 }
             }
             table
-                .header(components::TABLE_ROW_HEIGHT, |mut row| {
+                .header(row_height, |mut row| {
                     for (name, key) in [
                         (lang.text("Address", "Адрес"), Some(SortColumn::Address)),
                         (lang.text("Port", "Порт"), Some(SortColumn::Port)),
@@ -424,7 +426,7 @@ fn render_ports(app: &mut App, ui: &mut Ui, lang: Language) {
                     }
                 })
                 .body(|body| {
-                    body.rows(components::TABLE_ROW_HEIGHT, len, |mut row| {
+                    body.rows(row_height, len, |mut row| {
                         let index = app.visible_indices()[row.index()];
                         let entry = app.row(index).clone();
                         row.set_selected(app.selected_endpoint_index() == Some(index));
@@ -459,6 +461,7 @@ fn render_ports(app: &mut App, ui: &mut Ui, lang: Language) {
 
 fn render_devices(app: &mut App, ui: &mut Ui, lang: Language) {
     let len = app.device_rows().len();
+    let row_height = tokens::current(ui).row_height;
     let mut sort = app.projection.settings.host_sort;
     let mut ascending = app.projection.settings.host_sort_ascending;
     egui::ScrollArea::horizontal()
@@ -484,7 +487,7 @@ fn render_devices(app: &mut App, ui: &mut Ui, lang: Language) {
                 }
             }
             table
-                .header(components::TABLE_ROW_HEIGHT, |mut row| {
+                .header(row_height, |mut row| {
                     for (name, key) in [
                         (
                             lang.text("IP / Hostname", "IP / Имя узла"),
@@ -521,7 +524,7 @@ fn render_devices(app: &mut App, ui: &mut Ui, lang: Language) {
                     }
                 })
                 .body(|body| {
-                    body.rows(components::TABLE_ROW_HEIGHT, len, |mut row| {
+                    body.rows(row_height, len, |mut row| {
                         match app.device_rows()[row.index()] {
                             DeviceRow::Host(group_index) => {
                                 let group = &app.host_groups()[group_index];
@@ -764,6 +767,7 @@ mod tests {
                         Appearance {
                             theme,
                             palette: Palette::Blue,
+                            ..Default::default()
                         },
                     );
                     let input = egui::RawInput {
@@ -841,6 +845,7 @@ mod tests {
                     Appearance {
                         theme,
                         palette: Palette::Blue,
+                        ..Default::default()
                     },
                 );
                 let input = egui::RawInput {

@@ -127,3 +127,18 @@ Stage 2 semantics: status reflects UI-observed scan lifecycle (including prepari
 - INS-D05: Copy IP, MAC, hostname and service only when available; retain common endpoint selection and command guards.
 - INS-D06: Read-only presentation of already collected observations and metadata. No new network traffic, dependencies, profile/export schema changes, active discovery, or Asset identity.
 - INS-D07: INS-05.1–05.7 one PR, candidate CI plus independent PR CI; manual Windows acceptance before sign-off, no merge without explicit approval.
+
+### Stage 5 acceptance — INS-05 (2026-12-08)
+
+Maintainer confirmed merged PR #47, INS-05.1–05.7: 7/7 PASS, no remarks.
+
+### Stage 6 approval — DEN-D01–D06 (2026-12-08)
+
+- DEN-D01: Standard / Compact; Standard default.
+- DEN-D02: Unified design tokens, preserving Standard metrics. Compact affects typography, spacing, controls and virtualized row heights, not semantic colors.
+- DEN-D03: Whole workspace across routes, navigation, toolbar, status, tables, inspector and dialogs. Existing adaptive width policy and minimum column widths remain intact.
+- DEN-D04: Switch in Settings → Appearance, live without restart, independent of theme/palette; no changes to scan state or stored observations.
+- DEN-D05: Preserve appearance JSON schema v1; optional `density` value, missing defaults to Standard, Standard omitted, Compact persisted. Existing reset restores default. Unified settings/migration deferred to stage 7.
+- DEN-D06: DEN-06.1–06.7 in one PR; no additions and no merge before review. Preserve scanner, dependencies, profiles, export and gates.
+
+Logical-point metrics: body/heading/monospace fonts 14/20/13 → 13/18/12; table/inspector rows 22 → 18; minimum control height 26 → 24; item spacing 6×4 → 4×3; button padding 8×4 → 6×2. No DPI scaling change.

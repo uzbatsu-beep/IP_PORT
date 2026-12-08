@@ -54,21 +54,25 @@ impl Section {
 }
 
 fn item(ui: &mut Ui, icon: Icon, name: &str, expanded: bool, active: bool) -> bool {
+    let metrics = super::tokens::current(ui);
     let label = if expanded {
         format!("    {name}")
     } else {
         String::new()
     };
     let response = ui.add_sized(
-        [ui.available_width(), 32.0],
+        [ui.available_width(), metrics.nav_height],
         egui::Button::new(RichText::new(label)).selected(active),
     );
     let center = if expanded {
-        egui::pos2(response.rect.left() + 16.0, response.rect.center().y)
+        egui::pos2(
+            response.rect.left() + metrics.nav_icon_offset,
+            response.rect.center().y,
+        )
     } else {
         response.rect.center()
     };
-    let rect = egui::Rect::from_center_size(center, egui::vec2(20.0, 20.0));
+    let rect = egui::Rect::from_center_size(center, egui::vec2(metrics.nav_icon, metrics.nav_icon));
     let color = if active {
         super::theme::accent(ui)
     } else {
@@ -92,7 +96,7 @@ pub fn show(app: &mut App, ui: &mut Ui) -> Option<Section> {
         .default_size(width)
         .size_range(width..=width)
         .show(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 4.0;
+            ui.spacing_mut().item_spacing.y = super::tokens::current(ui).small_gap;
             if item(
                 ui,
                 Icon::Menu,

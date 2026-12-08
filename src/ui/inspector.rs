@@ -395,6 +395,7 @@ fn ports(
     action: &mut Option<Action>,
 ) {
     let selected = app.selected_endpoint_index();
+    let row_height = super::tokens::current(ui).row_height;
     let initial_height = ui.available_height();
     if let Some(index) = selected {
         egui::CollapsingHeader::new(
@@ -415,61 +416,56 @@ fn ports(
     egui::ScrollArea::vertical()
         .id_salt(id)
         .max_height(height)
-        .show_rows(
-            ui,
-            components::TABLE_ROW_HEIGHT,
-            host.indices.len(),
-            |ui, range| {
-                for pos in range {
-                    let index = host.indices[pos];
-                    let row = app.row(index);
-                    ui.horizontal(|ui| {
-                        let response = ui.selectable_label(
-                            selected == Some(index),
-                            format!("{}/{}", row.port_text, row.protocol_text),
-                        );
-                        if response.clicked() {
-                            *action = Some(Action::Select(index));
+        .show_rows(ui, row_height, host.indices.len(), |ui, range| {
+            for pos in range {
+                let index = host.indices[pos];
+                let row = app.row(index);
+                ui.horizontal(|ui| {
+                    let response = ui.selectable_label(
+                        selected == Some(index),
+                        format!("{}/{}", row.port_text, row.protocol_text),
+                    );
+                    if response.clicked() {
+                        *action = Some(Action::Select(index));
+                    }
+                    let tooltip = format!(
+                        "{} · {} · {}\n{}\n{}: {}",
+                        row.state_text,
+                        row.raw.service,
+                        row.latency_text,
+                        service_evidence(row, lang),
+                        lang.text("Banner", "Баннер"),
+                        row.raw.banner.as_deref().unwrap_or("—")
+                    );
+                    response.on_hover_text(tooltip.as_str()).context_menu(|ui| {
+                        if ui
+                            .button(lang.text("Copy service", "Копировать сервис"))
+                            .clicked()
+                        {
+                            *action = Some(Action::Copy(row.raw.service.clone()));
+                            ui.close();
                         }
-                        let tooltip = format!(
-                            "{} · {} · {}\n{}\n{}: {}",
-                            row.state_text,
-                            row.raw.service,
-                            row.latency_text,
-                            service_evidence(row, lang),
-                            lang.text("Banner", "Баннер"),
-                            row.raw.banner.as_deref().unwrap_or("—")
-                        );
-                        response.on_hover_text(tooltip.as_str()).context_menu(|ui| {
-                            if ui
-                                .button(lang.text("Copy service", "Копировать сервис"))
-                                .clicked()
-                            {
-                                *action = Some(Action::Copy(row.raw.service.clone()));
-                                ui.close();
-                            }
-                        });
-                        let tone = if row.raw.state == PortState::Open {
-                            Tone::Success
-                        } else {
-                            Tone::Warning
-                        };
-                        ui.add(
-                            egui::Label::new(components::semantic_text(
-                                ui,
-                                format!(
-                                    "{} · {} · {}",
-                                    row.state_text, row.raw.service, row.latency_text
-                                ),
-                                tone,
-                            ))
-                            .truncate(),
-                        )
-                        .on_hover_text(tooltip);
                     });
-                }
-            },
-        );
+                    let tone = if row.raw.state == PortState::Open {
+                        Tone::Success
+                    } else {
+                        Tone::Warning
+                    };
+                    ui.add(
+                        egui::Label::new(components::semantic_text(
+                            ui,
+                            format!(
+                                "{} · {} · {}",
+                                row.state_text, row.raw.service, row.latency_text
+                            ),
+                            tone,
+                        ))
+                        .truncate(),
+                    )
+                    .on_hover_text(tooltip);
+                });
+            }
+        });
 }
 
 pub fn show(app: &mut App, ui: &mut Ui, lang: Language, max_height: f32) {
@@ -605,27 +601,33 @@ mod tests {
                     super::super::theme::Theme::Light,
                     super::super::theme::Theme::Dark,
                 ] {
-                    app.workspace.inspector_tab = tab;
-                    let ctx = egui::Context::default();
-                    super::super::theme::apply_appearance(
-                        &ctx,
-                        super::super::theme::Appearance {
-                            theme,
+                    for density in [
+                        super::super::tokens::Density::Standard,
+                        super::super::tokens::Density::Compact,
+                    ] {
+                        app.workspace.inspector_tab = tab;
+                        let ctx = egui::Context::default();
+                        super::super::theme::apply_appearance(
+                            &ctx,
+                            super::super::theme::Appearance {
+                                theme,
+                                density,
+                                ..Default::default()
+                            },
+                        );
+                        let input = egui::RawInput {
+                            screen_rect: Some(egui::Rect::from_min_size(
+                                egui::Pos2::ZERO,
+                                egui::vec2(280.0, 560.0),
+                            )),
                             ..Default::default()
-                        },
-                    );
-                    let input = egui::RawInput {
-                        screen_rect: Some(egui::Rect::from_min_size(
-                            egui::Pos2::ZERO,
-                            egui::vec2(280.0, 560.0),
-                        )),
-                        ..Default::default()
-                    };
-                    let mut out = ctx.run_ui(input, |ui| show(&mut app, ui, lang, 160.0));
-                    out.textures_delta.clear();
-                    assert!(!out.shapes.is_empty());
-                    assert_eq!(app.selected_endpoint_index(), Some(0));
-                    assert_eq!(app.results().host_observations(ip).unwrap().indices, [0, 1]);
+                        };
+                        let mut out = ctx.run_ui(input, |ui| show(&mut app, ui, lang, 160.0));
+                        out.textures_delta.clear();
+                        assert!(!out.shapes.is_empty());
+                        assert_eq!(app.selected_endpoint_index(), Some(0));
+                        assert_eq!(app.results().host_observations(ip).unwrap().indices, [0, 1]);
+                    }
                 }
             }
         }

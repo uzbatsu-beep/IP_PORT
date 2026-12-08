@@ -121,7 +121,7 @@ fn render(app: &App, ui: &mut Ui, now: Instant) -> usize {
         theme::error(ui),
         neutral,
     ];
-    let font = FontId::proportional(13.0);
+    let font = FontId::proportional(super::tokens::current(ui).status_font);
     let galleys: Vec<_> = labels
         .iter()
         .zip(colors)
@@ -237,7 +237,14 @@ mod tests {
             for theme in [Theme::Light, Theme::Dark] {
                 for palette in Palette::ALL {
                     let ctx = egui::Context::default();
-                    crate::ui::theme::apply_appearance(&ctx, Appearance { theme, palette });
+                    crate::ui::theme::apply_appearance(
+                        &ctx,
+                        Appearance {
+                            theme,
+                            palette,
+                            ..Default::default()
+                        },
+                    );
                     let mut previous = 0;
                     for width in [880.0, 1180.0, 1920.0] {
                         let input = egui::RawInput {

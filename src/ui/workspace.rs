@@ -156,27 +156,33 @@ mod tests {
         ));
         app.select_endpoint(0);
         let ctx = egui::Context::default();
-        crate::ui::theme::apply(&ctx);
-        for expanded in [false, true] {
-            app.workspace.expanded = expanded;
-            for mode in [ResultsViewMode::GroupedByHost, ResultsViewMode::Flat] {
-                app.view_mode = mode;
-                for section in [Section::Discovery, Section::Devices, Section::Settings] {
-                    select_section(&mut app, section);
-                    for width in [880.0, 1180.0, 1440.0, 1920.0] {
-                        let input = egui::RawInput {
-                            screen_rect: Some(egui::Rect::from_min_size(
-                                egui::Pos2::ZERO,
-                                egui::vec2(width, 560.0),
-                            )),
-                            ..Default::default()
-                        };
-                        let mut output = ctx.run_ui(input, |ui| app.update_ui(ui));
-                        output.textures_delta.clear();
-                        assert!(!output.shapes.is_empty());
-                        assert_eq!(app.selected_endpoint_index(), Some(0));
-                        assert_eq!(app.results().len(), 1);
-                        assert_eq!(app.refresh_input_preview().unwrap(), expected_scope);
+        for density in [
+            crate::ui::tokens::Density::Standard,
+            crate::ui::tokens::Density::Compact,
+        ] {
+            app.appearance.density = density;
+            crate::ui::theme::apply_appearance(&ctx, app.appearance);
+            for expanded in [false, true] {
+                app.workspace.expanded = expanded;
+                for mode in [ResultsViewMode::GroupedByHost, ResultsViewMode::Flat] {
+                    app.view_mode = mode;
+                    for section in [Section::Discovery, Section::Devices, Section::Settings] {
+                        select_section(&mut app, section);
+                        for width in [880.0, 1180.0, 1440.0, 1920.0] {
+                            let input = egui::RawInput {
+                                screen_rect: Some(egui::Rect::from_min_size(
+                                    egui::Pos2::ZERO,
+                                    egui::vec2(width, 560.0),
+                                )),
+                                ..Default::default()
+                            };
+                            let mut output = ctx.run_ui(input, |ui| app.update_ui(ui));
+                            output.textures_delta.clear();
+                            assert!(!output.shapes.is_empty());
+                            assert_eq!(app.selected_endpoint_index(), Some(0));
+                            assert_eq!(app.results().len(), 1);
+                            assert_eq!(app.refresh_input_preview().unwrap(), expected_scope);
+                        }
                     }
                 }
             }
@@ -193,27 +199,33 @@ mod tests {
                 crate::ui::theme::Theme::Light,
                 crate::ui::theme::Theme::Dark,
             ] {
-                let ctx = egui::Context::default();
-                crate::ui::theme::apply_appearance(
-                    &ctx,
-                    crate::ui::theme::Appearance {
-                        theme,
+                for density in [
+                    crate::ui::tokens::Density::Standard,
+                    crate::ui::tokens::Density::Compact,
+                ] {
+                    let ctx = egui::Context::default();
+                    crate::ui::theme::apply_appearance(
+                        &ctx,
+                        crate::ui::theme::Appearance {
+                            theme,
+                            density,
+                            ..Default::default()
+                        },
+                    );
+                    app.workspace.pending_start = Some(toolbar::ScanContext::from_app(&mut app));
+                    let input = egui::RawInput {
+                        screen_rect: Some(egui::Rect::from_min_size(
+                            egui::Pos2::ZERO,
+                            egui::vec2(880.0, 560.0),
+                        )),
                         ..Default::default()
-                    },
-                );
-                app.workspace.pending_start = Some(toolbar::ScanContext::from_app(&mut app));
-                let input = egui::RawInput {
-                    screen_rect: Some(egui::Rect::from_min_size(
-                        egui::Pos2::ZERO,
-                        egui::vec2(880.0, 560.0),
-                    )),
-                    ..Default::default()
-                };
-                let mut output = ctx.run_ui(input, |ui| app.update_ui(ui));
-                output.textures_delta.clear();
-                assert!(!output.shapes.is_empty());
-                assert!(app.workspace.pending_start.is_some());
-                assert!(!app.is_running());
+                    };
+                    let mut output = ctx.run_ui(input, |ui| app.update_ui(ui));
+                    output.textures_delta.clear();
+                    assert!(!output.shapes.is_empty());
+                    assert!(app.workspace.pending_start.is_some());
+                    assert!(!app.is_running());
+                }
             }
         }
     }
@@ -228,25 +240,35 @@ mod tests {
             Duration::from_millis(1),
         ));
         app.select_endpoint(0);
-        for language in [Language::English, Language::Russian] {
-            app.workspace.language = language;
-            for section in Section::ALL {
-                select_section(&mut app, section);
-                for width in [880.0, 1180.0, 1920.0] {
-                    let ctx = egui::Context::default();
-                    crate::ui::theme::apply(&ctx);
-                    let input = egui::RawInput {
-                        screen_rect: Some(egui::Rect::from_min_size(
-                            egui::Pos2::ZERO,
-                            egui::vec2(width, 760.0),
-                        )),
-                        ..Default::default()
-                    };
-                    let mut output = ctx.run_ui(input, |ui| app.update_ui(ui));
-                    output.textures_delta.clear();
-                    assert!(!output.shapes.is_empty());
-                    assert_eq!(app.selected_endpoint_index(), Some(0));
-                    assert_eq!(app.results().len(), 1);
+        let ctx = egui::Context::default();
+        let expected_scope = app.refresh_input_preview().unwrap();
+        for density in [
+            crate::ui::tokens::Density::Standard,
+            crate::ui::tokens::Density::Compact,
+            crate::ui::tokens::Density::Standard,
+        ] {
+            app.appearance.density = density;
+            crate::ui::theme::apply_appearance(&ctx, app.appearance);
+            for language in [Language::English, Language::Russian] {
+                app.workspace.language = language;
+                for section in Section::ALL {
+                    select_section(&mut app, section);
+                    for width in [880.0, 1180.0, 1920.0] {
+                        let input = egui::RawInput {
+                            screen_rect: Some(egui::Rect::from_min_size(
+                                egui::Pos2::ZERO,
+                                egui::vec2(width, 560.0),
+                            )),
+                            ..Default::default()
+                        };
+                        let mut output = ctx.run_ui(input, |ui| app.update_ui(ui));
+                        output.textures_delta.clear();
+                        assert!(!output.shapes.is_empty());
+                        assert_eq!(app.selected_endpoint_index(), Some(0));
+                        assert_eq!(app.results().len(), 1);
+                        assert_eq!(app.appearance.density, density);
+                        assert_eq!(app.refresh_input_preview().unwrap(), expected_scope);
+                    }
                 }
             }
         }

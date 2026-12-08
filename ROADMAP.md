@@ -407,8 +407,8 @@ New sequence approved by maintainer, superseding only the prior UI execution ord
 | 2 | Status bar with rate, ETA and outcomes | Merged #43; native manual evidence pending |
 | 3 | Differentiated virtualized host/endpoint rows | Merged #44; maintainer confirmed acceptance |
 | 4 | Three-step Discovery, Safe OT / Standard / Fast IT / Manual, explicit SNMP payload flag | Merged #46; CI 10/10, maintainer confirmed 7/7 acceptance |
-| 5 | Observed host inspector card and source evidence | Candidate; CI and manual acceptance required |
-| 6 | Density and typography tokens, standard appearance preserved | Planned |
+| 5 | Observed host inspector card and source evidence | Merged #47; maintainer confirmed 7/7 PASS, no remarks (2026-12-08) |
+| 6 | Density and typography tokens, standard appearance preserved | Approved DEN-D01–D06; candidate, CI and manual acceptance required |
 | 7 | Unified Settings and non-destructive schema-versioned migration | Planned |
 
 See [UI_WORKSPACE.md](UI_WORKSPACE.md) and [DECISIONS.md](DECISIONS.md). No scanner or dependency changes in stage 1; 100k virtualization, current profile/export semantics and Quality Gate retained.

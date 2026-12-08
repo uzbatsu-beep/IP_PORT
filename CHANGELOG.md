@@ -9,6 +9,12 @@
 
 ## [Unreleased]
 
+### DEC-029 — Stage 6: Design tokens and density
+- Standard/Compact logical-point token sets; retain existing Standard metrics and all semantic colors.
+- Live localized density selector in Appearance, shared styles and virtualized table/inspector row heights; preserve adaptive widths and scan state.
+- Compatible appearance JSON v1 optional density; Standard default and reset, Compact persisted; unified migration deferred.
+- Stage 5 PR #47 maintainer acceptance recorded: 7/7 PASS, no remarks.
+
 ### DEC-029 — Stage 5: Host Inspector
 - Three read-only tabs for observed host overview, all retained endpoint observations and explicit evidence/source status; adaptive right/inline placement and copy actions.
 - IP-keyed derived index and counts, minimum measured RTT, virtualized port list independent of filters; no duplicate observation store or new network probes.
