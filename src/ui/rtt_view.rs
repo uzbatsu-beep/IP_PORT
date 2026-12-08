@@ -220,7 +220,7 @@ pub fn show_rtt_panel(_app: &mut App, stats: &RttStats, ui: &mut Ui) {
                 );
             });
 
-            ui.add_space(4.0);
+            ui.add_space(super::tokens::current(ui).small_gap);
 
             // Горизонтальный составной прогресс-бар распределения
             let bar_height = 6.0;
@@ -252,7 +252,7 @@ pub fn show_rtt_panel(_app: &mut App, stats: &RttStats, ui: &mut Ui) {
                 current_x += seg_width;
             }
 
-            ui.add_space(6.0);
+            ui.add_space(super::tokens::current(ui).medium_gap);
 
             // Столбчатая мини-гистограмма по 5 корзинам
             let max_bucket_count = stats

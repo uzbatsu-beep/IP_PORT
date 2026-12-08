@@ -1,7 +1,7 @@
 use egui::{RichText, Ui};
 
 use crate::app::{App, StatusLevel};
-use crate::ui::{components, discovery, theme};
+use crate::ui::{components, discovery, theme, tokens};
 
 pub fn show_appearance(app: &mut App, ui: &mut Ui) {
     let lang = app.workspace.language;
@@ -32,6 +32,11 @@ pub fn show_appearance(app: &mut App, ui: &mut Ui) {
                         ui.selectable_value(&mut app.appearance.palette, palette, palette.label());
                     }
                 });
+            ui.label(lang.text("Density", "Плотность интерфейса"));
+            ui.horizontal_wrapped(|ui| {
+                ui.selectable_value(&mut app.appearance.density, tokens::Density::Standard, lang.text("Standard", "Стандартная"));
+                ui.selectable_value(&mut app.appearance.density, tokens::Density::Compact, lang.text("Compact", "Компактная"));
+            });
             let reset = ui
                 .button(lang.text("Reset appearance", "Сброс оформления"))
                 .clicked();
@@ -54,19 +59,20 @@ pub fn show_appearance(app: &mut App, ui: &mut Ui) {
 }
 
 pub fn show(app: &mut App, ui: &mut Ui) {
-    ui.add_space(4.0);
+    ui.add_space(tokens::current(ui).small_gap);
     let lang = app.workspace.language;
     components::section_heading(ui, lang.text("Discovery", "Обнаружение"));
-    ui.add_space(12.0);
+    ui.add_space(tokens::current(ui).heading_gap);
 
     let running = app.is_running();
     ui.add_enabled_ui(!running && app.workspace.pending_start.is_none(), |ui| {
         components::section_heading(ui, lang.text("1. Scan scope", "1. Область сканирования"));
-        ui.add_space(8.0);
+        ui.add_space(tokens::current(ui).section_gap);
         ui.horizontal(|ui| {
             ui.label(RichText::new(lang.text("Network interface (Source IP)", "Сетевой интерфейс (исходный IP)")).strong());
-            let response = ui.add_sized([24.0, 24.0], egui::Button::new(""));
-            let rect = egui::Rect::from_center_size(response.rect.center(), egui::vec2(16.0, 16.0));
+            let metrics = tokens::current(ui);
+            let response = ui.add_sized([metrics.refresh_size; 2], egui::Button::new(""));
+            let rect = egui::Rect::from_center_size(response.rect.center(), egui::vec2(metrics.refresh_icon, metrics.refresh_icon));
             super::icons::paint(
                 ui.painter(),
                 rect,
@@ -155,7 +161,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             }
         }
 
-        ui.add_space(8.0);
+        ui.add_space(tokens::current(ui).section_gap);
         ui.label(RichText::new(lang.text("Targets", "Цели")).strong());
         ui.add(
             egui::TextEdit::multiline(&mut app.targets_input)
@@ -170,7 +176,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             ),
         );
 
-        ui.add_space(8.0);
+        ui.add_space(tokens::current(ui).section_gap);
         egui::CollapsingHeader::new(RichText::new(lang.text("Exclude targets (safety scope)", "Исключения сканирования")).strong())
             .default_open(false)
             .show(ui, |ui| {
@@ -218,7 +224,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             );
         }
 
-        ui.add_space(8.0);
+        ui.add_space(tokens::current(ui).section_gap);
         ui.label(RichText::new(lang.text("Ports", "Порты")).strong());
         ui.add(
             egui::TextEdit::singleline(&mut app.ports_input)
@@ -235,11 +241,11 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         ui.add_enabled(app.protocol == crate::scanner::ScanProtocol::Udp, egui::Checkbox::new(&mut app.snmp_probe, "SNMP GetRequest (UDP/161)"))
             .on_hover_text(lang.text("Enabled: SNMP v2c GetRequest (community public). Disabled: generic one-byte UDP probe. Does not change selected ports.", "Вкл.: SNMP v2c GetRequest (community public). Выкл.: обычная однобайтная UDP-проба. Список портов не меняется."));
 
-        ui.add_space(8.0);
+        ui.add_space(tokens::current(ui).section_gap);
         egui::CollapsingHeader::new(lang.text("Advanced settings", "Расширенные настройки"))
             .default_open(false)
             .show(ui, |ui| {
-                ui.add_space(8.0);
+                ui.add_space(tokens::current(ui).section_gap);
                 ui.label(RichText::new(lang.text("Connection timeout", "Тайм-аут соединения")).strong());
                 ui.add(
                     egui::Slider::new(&mut app.timeout_ms, 50..=5000)
@@ -247,19 +253,19 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                         .logarithmic(true),
                 );
 
-                ui.add_space(4.0);
+                ui.add_space(tokens::current(ui).small_gap);
                 ui.label(RichText::new(lang.text("Concurrency", "Параллелизм")).strong());
                 ui.add(egui::Slider::new(&mut app.concurrency, 1..=1024).logarithmic(true));
                 ui.label(RichText::new(lang.text("Parallel connection attempts", "Параллельные попытки соединения")).weak().small());
 
-                ui.add_space(8.0);
+                ui.add_space(tokens::current(ui).section_gap);
                 ui.checkbox(&mut app.banner_grabbing, lang.text("Grab service banners", "Читать баннеры сервисов"))
                     .on_hover_text(
                         "Read service greetings or send probe to identify confirmed services (SSH, HTTP, FTP, etc.)",
                     );
 
                 if app.banner_grabbing {
-                    ui.add_space(4.0);
+                    ui.add_space(tokens::current(ui).small_gap);
                     ui.label(RichText::new(lang.text("Banner timeout", "Тайм-аут баннера")).strong());
                     ui.add(
                         egui::Slider::new(&mut app.banner_timeout_ms, 100..=5000)
@@ -278,7 +284,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             app.workspace.discovery.policy = discovery::Policy::Manual;
         }
 
-        ui.add_space(8.0);
+        ui.add_space(tokens::current(ui).section_gap);
         egui::CollapsingHeader::new(RichText::new(lang.text("Host identification", "Идентификация узлов")).strong())
             .default_open(false)
             .show(ui, |ui| {
@@ -345,12 +351,12 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     });
 
     let preview = app.refresh_input_preview().map_err(str::to_owned);
-    ui.add_space(8.0);
+    ui.add_space(tokens::current(ui).section_gap);
     discovery::show_scope(app, &preview, ui, lang);
-    ui.add_space(10.0);
+    ui.add_space(tokens::current(ui).large_gap);
 
     if !app.status.is_empty() {
-        ui.add_space(6.0);
+        ui.add_space(tokens::current(ui).medium_gap);
         let status_text = components::status_text(ui, &app.status, app.status_level);
         if let Some(path) = &app.last_export_path
             && app.status.starts_with("Saved ")
@@ -429,7 +435,7 @@ fn summary(app: &App, ui: &mut Ui) {
             }
         });
 
-    ui.add_space(6.0);
+    ui.add_space(tokens::current(ui).medium_gap);
     ui.add(
         egui::ProgressBar::new(app.progress_fraction())
             .text(app.progress_text())
@@ -476,7 +482,7 @@ pub fn show_oui(app: &mut App, ui: &mut Ui) {
 }
 
 pub fn show_services(app: &mut App, ui: &mut Ui) {
-    ui.add_space(8.0);
+    ui.add_space(tokens::current(ui).section_gap);
     egui::CollapsingHeader::new(RichText::new("Services database").small().strong())
         .default_open(false)
         .show(ui, |ui| {

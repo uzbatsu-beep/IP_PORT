@@ -266,7 +266,7 @@ pub fn show_inspector_toolbar(app: &mut App, ui: &mut Ui) {
     let banner = entry.raw.banner.as_deref();
     let web_url = web_url_for(ip, port, service, banner);
 
-    ui.add_space(4.0);
+    ui.add_space(super::tokens::current(ui).small_gap);
     crate::ui::components::surface(ui).show(ui, |ui| {
         ui.horizontal_wrapped(|ui| {
             ui.label(RichText::new("Selected:").strong().small());

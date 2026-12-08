@@ -1,3 +1,4 @@
+use super::tokens::{self, Density};
 use egui::{Color32, Stroke, Visuals};
 use serde::{Deserialize, Serialize};
 use std::fs::{self, File, OpenOptions};
@@ -87,6 +88,8 @@ impl Palette {
 pub struct Appearance {
     pub theme: Theme,
     pub palette: Palette,
+    #[serde(skip_serializing_if = "Density::is_standard")]
+    pub density: Density,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -234,19 +237,24 @@ pub fn apply_appearance(ctx: &egui::Context, appearance: Appearance) {
     };
     ctx.set_visuals_of(theme, visuals(appearance));
     ctx.set_theme(preference);
+    tokens::set_density(ctx, appearance.density);
+    let metrics = appearance.density.tokens();
+    // Restore the original egui button font when returning to Standard.
+    let default_button = egui::Style::default().text_styles[&egui::TextStyle::Button].clone();
     ctx.all_styles_mut(|style| {
-        style.spacing.item_spacing = egui::vec2(6.0, 4.0);
-        style.spacing.button_padding = egui::vec2(8.0, 4.0);
-        style.spacing.interact_size.y = 26.0;
+        style.spacing.item_spacing = metrics.item_spacing;
+        style.spacing.button_padding = metrics.button_padding;
+        style.spacing.interact_size.y = metrics.control_height;
+        style.text_styles.insert(egui::TextStyle::Button, if appearance.density.is_standard() { default_button.clone() } else { egui::FontId::proportional(metrics.body_font) });
         style
             .text_styles
-            .insert(egui::TextStyle::Heading, egui::FontId::proportional(20.0));
+            .insert(egui::TextStyle::Heading, egui::FontId::proportional(metrics.heading_font));
         style
             .text_styles
-            .insert(egui::TextStyle::Body, egui::FontId::proportional(14.0));
+            .insert(egui::TextStyle::Body, egui::FontId::proportional(metrics.body_font));
         style
             .text_styles
-            .insert(egui::TextStyle::Monospace, egui::FontId::monospace(13.0));
+            .insert(egui::TextStyle::Monospace, egui::FontId::monospace(metrics.monospace_font));
     });
     ctx.request_repaint();
 }
@@ -281,7 +289,7 @@ mod tests {
     fn all_appearances_have_readable_text_and_accents() {
         for theme in [Theme::Dark, Theme::Light] {
             for palette in Palette::ALL {
-                let v = visuals(Appearance { theme, palette });
+                let v = visuals(Appearance { theme, palette, ..Default::default() });
                 assert_eq!(v.dark_mode, theme == Theme::Dark);
                 for background in [v.panel_fill, v.window_fill, v.selection.bg_fill] {
                     assert!(contrast(v.text_color(), background) >= 4.5);
@@ -290,6 +298,7 @@ mod tests {
                 let default = visuals(Appearance {
                     theme,
                     palette: Palette::Blue,
+                    ..Default::default()
                 });
                 assert_eq!(v.error_fg_color, default.error_fg_color);
                 assert_eq!(v.warn_fg_color, default.warn_fg_color);
@@ -301,7 +310,7 @@ mod tests {
     fn impact_text_contrast_on_panels_and_windows() {
         for theme in [Theme::Dark, Theme::Light] {
             for palette in Palette::ALL {
-                let v = visuals(Appearance { theme, palette });
+                let v = visuals(Appearance { theme, palette, ..Default::default() });
                 for background in [v.panel_fill, v.window_fill] {
                     for foreground in [
                         success_color(v.dark_mode),
@@ -310,6 +319,37 @@ mod tests {
                     ] {
                         assert!(contrast(foreground, background) >= 4.5);
                     }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn density_switch_restores_standard_and_preserves_palette() {
+        let ctx = egui::Context::default();
+        for theme in [Theme::Dark, Theme::Light] {
+            for palette in Palette::ALL {
+                let appearance = Appearance { theme, palette, density: Density::Standard };
+                let expected = visuals(appearance);
+                for density in [Density::Standard, Density::Compact, Density::Standard] {
+                    apply_appearance(&ctx, Appearance { density, ..appearance });
+                    let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+                        let metrics = density.tokens();
+                        assert_eq!(tokens::current(ui), metrics);
+                        assert_eq!(ui.spacing().item_spacing, metrics.item_spacing);
+                        assert_eq!(ui.spacing().button_padding, metrics.button_padding);
+                        assert_eq!(ui.spacing().interact_size.y, metrics.control_height);
+                        assert_eq!(ui.style().text_styles[&egui::TextStyle::Body].size, metrics.body_font);
+                        assert_eq!(ui.style().text_styles[&egui::TextStyle::Heading].size, metrics.heading_font);
+                        assert_eq!(ui.style().text_styles[&egui::TextStyle::Monospace].size, metrics.monospace_font);
+                        assert_eq!(ui.visuals().hyperlink_color, expected.hyperlink_color);
+                        assert_eq!(ui.visuals().warn_fg_color, expected.warn_fg_color);
+                        assert_eq!(ui.visuals().error_fg_color, expected.error_fg_color);
+                        if density.is_standard() {
+                            assert_eq!(ui.style().text_styles[&egui::TextStyle::Button], egui::Style::default().text_styles[&egui::TextStyle::Button]);
+                        }
+                    });
+                    output.textures_delta.clear();
                 }
             }
         }
@@ -326,11 +366,20 @@ mod tests {
         assert_eq!(load(&path).unwrap(), Appearance::default());
         for theme in [Theme::Dark, Theme::Light] {
             for palette in Palette::ALL {
-                let expected = Appearance { theme, palette };
-                save(&path, expected).unwrap();
-                assert_eq!(load(&path).unwrap(), expected);
+                for density in [Density::Standard, Density::Compact] {
+                    let expected = Appearance { theme, palette, density };
+                    save(&path, expected).unwrap();
+                    assert_eq!(load(&path).unwrap(), expected);
+                    let json: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+                    assert_eq!(json["schema_version"], 1);
+                    assert_eq!(json["appearance"].get("density").is_none(), density.is_standard());
+                }
             }
         }
+        fs::write(&path, br#"{"schema_version":1,"appearance":{"theme":"light","palette":"teal"}}"#).unwrap();
+        assert_eq!(load(&path).unwrap(), Appearance { theme: Theme::Light, palette: Palette::Teal, density: Density::Standard });
+        fs::write(&path, br#"{"schema_version":1,"appearance":{"density":"invalid"}}"#).unwrap();
+        assert!(load(&path).is_err());
         fs::write(&path, b"broken").unwrap();
         assert!(load(&path).is_err());
         save(&path, Appearance::default()).unwrap();

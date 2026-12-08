@@ -405,7 +405,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
     egui::Panel::top("workspace_header")
         .resizable(false)
         .show(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = 3.0;
+            ui.spacing_mut().item_spacing.y = super::tokens::current(ui).toolbar_gap;
             controls(app, ui, lang);
             let plan = if app.is_running() {
                 app.active_scan_context

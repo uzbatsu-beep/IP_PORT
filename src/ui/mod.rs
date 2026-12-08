@@ -15,6 +15,7 @@ pub mod scan_progress;
 pub mod sidebar;
 pub mod status_bar;
 pub mod theme;
+pub mod tokens;
 pub mod toolbar;
 pub mod views;
 pub mod workspace;

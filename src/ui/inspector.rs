@@ -395,6 +395,7 @@ fn ports(
     action: &mut Option<Action>,
 ) {
     let selected = app.selected_endpoint_index();
+    let row_height = super::tokens::current(ui).row_height;
     let initial_height = ui.available_height();
     if let Some(index) = selected {
         egui::CollapsingHeader::new(
@@ -417,7 +418,7 @@ fn ports(
         .max_height(height)
         .show_rows(
             ui,
-            components::TABLE_ROW_HEIGHT,
+            row_height,
             host.indices.len(),
             |ui, range| {
                 for pos in range {
@@ -605,12 +606,14 @@ mod tests {
                     super::super::theme::Theme::Light,
                     super::super::theme::Theme::Dark,
                 ] {
+                    for density in [super::super::tokens::Density::Standard, super::super::tokens::Density::Compact] {
                     app.workspace.inspector_tab = tab;
                     let ctx = egui::Context::default();
                     super::super::theme::apply_appearance(
                         &ctx,
                         super::super::theme::Appearance {
                             theme,
+                            density,
                             ..Default::default()
                         },
                     );
@@ -626,6 +629,7 @@ mod tests {
                     assert!(!out.shapes.is_empty());
                     assert_eq!(app.selected_endpoint_index(), Some(0));
                     assert_eq!(app.results().host_observations(ip).unwrap().indices, [0, 1]);
+                    }
                 }
             }
         }

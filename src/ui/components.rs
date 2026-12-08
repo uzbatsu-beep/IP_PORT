@@ -1,11 +1,8 @@
 //! Shared visual building blocks. Keep scanner behavior in the calling views.
 use egui::{Button, Color32, Frame, RichText, Stroke, Ui};
 
-use super::theme;
+use super::{theme, tokens};
 use crate::app::StatusLevel;
-
-pub const TABLE_ROW_HEIGHT: f32 = 22.0;
-pub const SECTION_GAP: f32 = 8.0;
 
 #[derive(Clone, Copy)]
 pub enum Tone {
@@ -64,9 +61,10 @@ pub fn secondary_button(text: &str) -> Button<'static> {
 }
 
 pub fn surface(ui: &Ui) -> Frame {
+    let (x, y) = tokens::current(ui).surface_margin;
     Frame::group(ui.style())
         .fill(ui.visuals().faint_bg_color)
-        .inner_margin(egui::Margin::symmetric(10, 8))
+        .inner_margin(egui::Margin::symmetric(x, y))
         .corner_radius(6.0)
 }
 
@@ -75,13 +73,13 @@ pub fn section_heading(ui: &mut Ui, title: &str) {
 }
 
 pub fn section_divider(ui: &mut Ui) {
-    ui.add_space(SECTION_GAP);
+    ui.add_space(tokens::current(ui).section_gap);
     ui.separator();
-    ui.add_space(SECTION_GAP);
+    ui.add_space(tokens::current(ui).section_gap);
 }
 
 pub fn empty_state(ui: &mut Ui, message: &str) {
-    ui.add_space(40.0);
+    ui.add_space(tokens::current(ui).empty_gap);
     ui.vertical_centered(|ui| {
         ui.label(RichText::new(message).weak());
     });
@@ -121,7 +119,7 @@ mod tests {
         for theme in [Theme::Light, Theme::Dark] {
             for palette in Palette::ALL {
                 let ctx = egui::Context::default();
-                theme::apply_appearance(&ctx, Appearance { theme, palette });
+                theme::apply_appearance(&ctx, Appearance { theme, palette, ..Default::default() });
                 let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
                     section_heading(ui, "Test");
                     let _ = ui.add(primary_button(ui, "Start"));
