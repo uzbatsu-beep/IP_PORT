@@ -190,7 +190,7 @@ Native DEN-06.1–06.7 acceptance is still unconfirmed despite PR #48 merge and 
 | ID | Scenario | Evidence |
 |---|---|---|
 | CO-C1.1 | Unique session IDs, settings snapshot, non-reusable terminal state and one-shot preparation | Offline unit tests |
-| CO-C1.2 | Shared scope excludes direct and DNS-resolved IPs, preserves order, deduplicates, rejects excluded-only and cancelled preparation; existing scope limit | Unit tests, existing scanner regressions |
+| CO-C1.2 | Shared scope excludes direct and DNS-resolved IPs, preserves order and deliberate scanner repeats; coordinator deduplicates its host scope, rejects excluded-only and cancelled preparation; existing scope limit | Unit tests, existing scanner regressions |
 | CO-C1.3 | Same route reuses context; distinct route/unresolved contexts do not merge; exclusion and outside scope rejected; no host on registering a target | Offline unit tests |
 | CO-C1.4 | Cancel, fail, complete, drop signal workers; wrong-session/late observation cannot mutate store; existing evidence retained | Offline unit tests |
 | CO-C1.5 | Existing scan pipeline, UI, profiles, exports, 100k virtualization and performance thresholds retained | Existing full CI |

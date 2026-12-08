@@ -1,12 +1,11 @@
 //! Strict, non-expanding exclusions applied after forward DNS resolution.
 //! Excluded hosts never enter the port-probe queue.
 use ipnet::IpNet;
-use std::collections::HashSet;
 use std::net::{IpAddr, Ipv4Addr};
 use std::time::Duration;
 use tokio_util::sync::CancellationToken;
 
-use crate::targets::{MAX_TARGETS, TargetList, resolve_targets_with_cancel};
+use crate::targets::{TargetList, resolve_targets_with_cancel};
 
 pub const MAX_EXCLUSION_RULES: usize = 4_096;
 
@@ -98,16 +97,9 @@ pub async fn resolve_scan_targets(
     let Some(mut resolved) = resolve_targets_with_cancel(targets, timeout, cancel).await? else {
         return Ok(None);
     };
-    if cancel.is_cancelled() {
-        return Ok(None);
-    }
-    if resolved.len() > MAX_TARGETS {
-        return Err(format!(
-            "Too many targets after DNS resolution: limit is {MAX_TARGETS} addresses per scan"
-        ));
-    }
-    let mut seen = HashSet::new();
-    resolved.retain(|ip| !exclusions.contains(ip) && seen.insert(*ip));
+    // Preserve the existing scanner's ordered work list, including deliberate
+    // repeats from programmatic TargetList input.
+    resolved.retain(|ip| !exclusions.contains(ip));
     if resolved.is_empty() {
         return Err("All resolved targets match exclusion rules".to_owned());
     }
@@ -119,7 +111,7 @@ mod tests {
     use super::*;
 
     #[tokio::test]
-    async fn resolved_scope_deduplicates_preserves_order_and_excludes() {
+    async fn resolved_scope_preserves_order_repeats_and_exclusions() {
         let targets = TargetList::from_ips(
             ["192.0.2.2", "192.0.2.1", "192.0.2.2", "2001:db8::1"]
                 .map(|ip| ip.parse().unwrap())
@@ -135,10 +127,8 @@ mod tests {
         .await
         .unwrap()
         .unwrap();
-        assert_eq!(
-            resolved,
-            ["192.0.2.2", "2001:db8::1"].map(|ip| ip.parse::<IpAddr>().unwrap())
-        );
+        let expected = ["192.0.2.2", "192.0.2.2", "2001:db8::1"];
+        assert_eq!(resolved, expected.map(|ip| ip.parse::<IpAddr>().unwrap()));
     }
 
     #[tokio::test]

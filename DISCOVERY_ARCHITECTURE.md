@@ -62,7 +62,7 @@ See [ROADMAP.md](ROADMAP.md). D must enrich own adapter MAC, preserve source pro
 
 ## DEC-030 — C.1 coordinator foundation
 
-`DiscoveryCoordinator` is the single owner of a session's immutable settings, resolved targets, context registry and host store. It allocates process-unique checked SessionIds. The existing scanner target parser/DNS resolver and exclusions are exposed through shared library modules (binary re-exports preserve imports); both paths call `scope::resolve_scan_targets`. Scope is resolved once before Running; deduplication preserves first occurrence and exclusions apply after DNS. Existing parsed IP scope is unchanged; explicit scoped IPv6 input is not added here. A per-session membership index is held by the coordinator only.
+`DiscoveryCoordinator` is the single owner of a session's immutable settings, resolved targets, context registry and host store. It allocates process-unique checked SessionIds. The existing scanner target parser/DNS resolver and exclusions are exposed through shared library modules (binary re-exports preserve imports); both paths call `scope::resolve_scan_targets`. Scope is resolved once before Running; exclusions apply after DNS. The shared function preserves deliberate repeated programmatic targets for the existing scanner. Only the coordinator deduplicates its own ordered host scope, preserving the first occurrence. Existing parsed IP scope is unchanged; explicit scoped IPv6 input is not added here. A per-session membership index is held by the coordinator only.
 
 ```mermaid
 flowchart TD

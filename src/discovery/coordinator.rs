@@ -142,7 +142,7 @@ impl DiscoveryCoordinator {
             self.cancel();
             return Err(CoordinatorError::Inactive(SessionState::Cancelled));
         }
-        let resolved = match resolved {
+        let mut resolved = match resolved {
             Ok(Some(ips)) => ips,
             Err(message) => {
                 self.state = SessionState::Failed;
@@ -154,7 +154,15 @@ impl DiscoveryCoordinator {
                 return Err(CoordinatorError::Inactive(SessionState::Cancelled));
             }
         };
-        let admitted = resolved.iter().copied().collect();
+        let mut admitted = HashSet::new();
+        resolved.retain(|ip| admitted.insert(*ip));
+        if admitted.len() > MAX_TARGETS {
+            self.state = SessionState::Failed;
+            self.cancel.cancel();
+            return Err(CoordinatorError::Scope(format!(
+                "Too many targets after DNS resolution: limit is {MAX_TARGETS} addresses per scan"
+            )));
+        }
         if self.cancel.is_cancelled() {
             self.cancel();
             return Err(CoordinatorError::Inactive(SessionState::Cancelled));
@@ -284,9 +292,10 @@ mod tests {
 
     async fn prepared() -> DiscoveryCoordinator {
         let mut session = DiscoveryCoordinator::new(DiscoverySettings::default()).unwrap();
+        let ips = vec![ip("192.0.2.1"), ip("192.0.2.2"), ip("192.0.2.1")];
         session
             .prepare(
-                &TargetList::from_ips(vec![ip("192.0.2.1"), ip("192.0.2.2")]),
+                &TargetList::from_ips(ips),
                 &Exclusions::parse("192.0.2.2").unwrap(),
             )
             .await
