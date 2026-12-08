@@ -70,9 +70,17 @@ pub struct DiscoveryCoordinator {
 
 impl DiscoveryCoordinator {
     pub fn new(settings: DiscoverySettings) -> Result<Self, CoordinatorError> {
-        let id = NEXT_SESSION
-            .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |id| id.checked_add(1))
-            .map_err(|_| CoordinatorError::SessionIdExhausted)?;
+        let ordering = Ordering::Relaxed;
+        let mut id = NEXT_SESSION.load(ordering);
+        loop {
+            let Some(next) = id.checked_add(1) else {
+                return Err(CoordinatorError::SessionIdExhausted);
+            };
+            match NEXT_SESSION.compare_exchange_weak(id, next, ordering, ordering) {
+                Ok(_) => break,
+                Err(actual) => id = actual,
+            }
+        }
         let session = SessionId(id);
         Ok(Self {
             session,
