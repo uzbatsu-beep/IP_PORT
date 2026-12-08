@@ -237,7 +237,14 @@ mod tests {
             for theme in [Theme::Light, Theme::Dark] {
                 for palette in Palette::ALL {
                     let ctx = egui::Context::default();
-                    crate::ui::theme::apply_appearance(&ctx, Appearance { theme, palette, ..Default::default() });
+                    crate::ui::theme::apply_appearance(
+                        &ctx,
+                        Appearance {
+                            theme,
+                            palette,
+                            ..Default::default()
+                        },
+                    );
                     let mut previous = 0;
                     for width in [880.0, 1180.0, 1920.0] {
                         let input = egui::RawInput {

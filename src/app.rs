@@ -3039,7 +3039,11 @@ mod tests {
         for theme in [Theme::Light, Theme::Dark] {
             for palette in Palette::ALL {
                 let ctx = egui::Context::default();
-                app.appearance = Appearance { theme, palette, ..Default::default() };
+                app.appearance = Appearance {
+                    theme,
+                    palette,
+                    ..Default::default()
+                };
                 crate::ui::theme::apply_appearance(&ctx, app.appearance);
                 for mode in [ResultsViewMode::Flat, ResultsViewMode::GroupedByHost] {
                     app.view_mode = mode;

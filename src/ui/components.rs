@@ -119,7 +119,14 @@ mod tests {
         for theme in [Theme::Light, Theme::Dark] {
             for palette in Palette::ALL {
                 let ctx = egui::Context::default();
-                theme::apply_appearance(&ctx, Appearance { theme, palette, ..Default::default() });
+                theme::apply_appearance(
+                    &ctx,
+                    Appearance {
+                        theme,
+                        palette,
+                        ..Default::default()
+                    },
+                );
                 let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
                     section_heading(ui, "Test");
                     let _ = ui.add(primary_button(ui, "Start"));

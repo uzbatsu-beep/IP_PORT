@@ -65,7 +65,10 @@ fn item(ui: &mut Ui, icon: Icon, name: &str, expanded: bool, active: bool) -> bo
         egui::Button::new(RichText::new(label)).selected(active),
     );
     let center = if expanded {
-        egui::pos2(response.rect.left() + metrics.nav_icon_offset, response.rect.center().y)
+        egui::pos2(
+            response.rect.left() + metrics.nav_icon_offset,
+            response.rect.center().y,
+        )
     } else {
         response.rect.center()
     };

@@ -34,8 +34,16 @@ pub fn show_appearance(app: &mut App, ui: &mut Ui) {
                 });
             ui.label(lang.text("Density", "Плотность интерфейса"));
             ui.horizontal_wrapped(|ui| {
-                ui.selectable_value(&mut app.appearance.density, tokens::Density::Standard, lang.text("Standard", "Стандартная"));
-                ui.selectable_value(&mut app.appearance.density, tokens::Density::Compact, lang.text("Compact", "Компактная"));
+                ui.selectable_value(
+                    &mut app.appearance.density,
+                    tokens::Density::Standard,
+                    lang.text("Standard", "Стандартная"),
+                );
+                ui.selectable_value(
+                    &mut app.appearance.density,
+                    tokens::Density::Compact,
+                    lang.text("Compact", "Компактная"),
+                );
             });
             let reset = ui
                 .button(lang.text("Reset appearance", "Сброс оформления"))

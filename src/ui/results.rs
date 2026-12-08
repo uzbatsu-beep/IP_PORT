@@ -845,7 +845,7 @@ mod tests {
                     Appearance {
                         theme,
                         palette: Palette::Blue,
-                            ..Default::default()
+                        ..Default::default()
                     },
                 );
                 let input = egui::RawInput {

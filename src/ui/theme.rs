@@ -245,16 +245,26 @@ pub fn apply_appearance(ctx: &egui::Context, appearance: Appearance) {
         style.spacing.item_spacing = metrics.item_spacing;
         style.spacing.button_padding = metrics.button_padding;
         style.spacing.interact_size.y = metrics.control_height;
-        style.text_styles.insert(egui::TextStyle::Button, if appearance.density.is_standard() { default_button.clone() } else { egui::FontId::proportional(metrics.body_font) });
-        style
-            .text_styles
-            .insert(egui::TextStyle::Heading, egui::FontId::proportional(metrics.heading_font));
-        style
-            .text_styles
-            .insert(egui::TextStyle::Body, egui::FontId::proportional(metrics.body_font));
-        style
-            .text_styles
-            .insert(egui::TextStyle::Monospace, egui::FontId::monospace(metrics.monospace_font));
+        style.text_styles.insert(
+            egui::TextStyle::Button,
+            if appearance.density.is_standard() {
+                default_button.clone()
+            } else {
+                egui::FontId::proportional(metrics.body_font)
+            },
+        );
+        style.text_styles.insert(
+            egui::TextStyle::Heading,
+            egui::FontId::proportional(metrics.heading_font),
+        );
+        style.text_styles.insert(
+            egui::TextStyle::Body,
+            egui::FontId::proportional(metrics.body_font),
+        );
+        style.text_styles.insert(
+            egui::TextStyle::Monospace,
+            egui::FontId::monospace(metrics.monospace_font),
+        );
     });
     ctx.request_repaint();
 }
@@ -289,7 +299,11 @@ mod tests {
     fn all_appearances_have_readable_text_and_accents() {
         for theme in [Theme::Dark, Theme::Light] {
             for palette in Palette::ALL {
-                let v = visuals(Appearance { theme, palette, ..Default::default() });
+                let v = visuals(Appearance {
+                    theme,
+                    palette,
+                    ..Default::default()
+                });
                 assert_eq!(v.dark_mode, theme == Theme::Dark);
                 for background in [v.panel_fill, v.window_fill, v.selection.bg_fill] {
                     assert!(contrast(v.text_color(), background) >= 4.5);
@@ -310,7 +324,11 @@ mod tests {
     fn impact_text_contrast_on_panels_and_windows() {
         for theme in [Theme::Dark, Theme::Light] {
             for palette in Palette::ALL {
-                let v = visuals(Appearance { theme, palette, ..Default::default() });
+                let v = visuals(Appearance {
+                    theme,
+                    palette,
+                    ..Default::default()
+                });
                 for background in [v.panel_fill, v.window_fill] {
                     for foreground in [
                         success_color(v.dark_mode),
@@ -329,24 +347,46 @@ mod tests {
         let ctx = egui::Context::default();
         for theme in [Theme::Dark, Theme::Light] {
             for palette in Palette::ALL {
-                let appearance = Appearance { theme, palette, density: Density::Standard };
+                let appearance = Appearance {
+                    theme,
+                    palette,
+                    density: Density::Standard,
+                };
                 let expected = visuals(appearance);
                 for density in [Density::Standard, Density::Compact, Density::Standard] {
-                    apply_appearance(&ctx, Appearance { density, ..appearance });
+                    apply_appearance(
+                        &ctx,
+                        Appearance {
+                            density,
+                            ..appearance
+                        },
+                    );
                     let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
                         let metrics = density.tokens();
                         assert_eq!(tokens::current(ui), metrics);
                         assert_eq!(ui.spacing().item_spacing, metrics.item_spacing);
                         assert_eq!(ui.spacing().button_padding, metrics.button_padding);
                         assert_eq!(ui.spacing().interact_size.y, metrics.control_height);
-                        assert_eq!(ui.style().text_styles[&egui::TextStyle::Body].size, metrics.body_font);
-                        assert_eq!(ui.style().text_styles[&egui::TextStyle::Heading].size, metrics.heading_font);
-                        assert_eq!(ui.style().text_styles[&egui::TextStyle::Monospace].size, metrics.monospace_font);
+                        assert_eq!(
+                            ui.style().text_styles[&egui::TextStyle::Body].size,
+                            metrics.body_font
+                        );
+                        assert_eq!(
+                            ui.style().text_styles[&egui::TextStyle::Heading].size,
+                            metrics.heading_font
+                        );
+                        assert_eq!(
+                            ui.style().text_styles[&egui::TextStyle::Monospace].size,
+                            metrics.monospace_font
+                        );
                         assert_eq!(ui.visuals().hyperlink_color, expected.hyperlink_color);
                         assert_eq!(ui.visuals().warn_fg_color, expected.warn_fg_color);
                         assert_eq!(ui.visuals().error_fg_color, expected.error_fg_color);
                         if density.is_standard() {
-                            assert_eq!(ui.style().text_styles[&egui::TextStyle::Button], egui::Style::default().text_styles[&egui::TextStyle::Button]);
+                            assert_eq!(
+                                ui.style().text_styles[&egui::TextStyle::Button],
+                                egui::Style::default().text_styles[&egui::TextStyle::Button]
+                            );
                         }
                     });
                     output.textures_delta.clear();
@@ -367,18 +407,41 @@ mod tests {
         for theme in [Theme::Dark, Theme::Light] {
             for palette in Palette::ALL {
                 for density in [Density::Standard, Density::Compact] {
-                    let expected = Appearance { theme, palette, density };
+                    let expected = Appearance {
+                        theme,
+                        palette,
+                        density,
+                    };
                     save(&path, expected).unwrap();
                     assert_eq!(load(&path).unwrap(), expected);
-                    let json: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+                    let json: serde_json::Value =
+                        serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
                     assert_eq!(json["schema_version"], 1);
-                    assert_eq!(json["appearance"].get("density").is_none(), density.is_standard());
+                    assert_eq!(
+                        json["appearance"].get("density").is_none(),
+                        density.is_standard()
+                    );
                 }
             }
         }
-        fs::write(&path, br#"{"schema_version":1,"appearance":{"theme":"light","palette":"teal"}}"#).unwrap();
-        assert_eq!(load(&path).unwrap(), Appearance { theme: Theme::Light, palette: Palette::Teal, density: Density::Standard });
-        fs::write(&path, br#"{"schema_version":1,"appearance":{"density":"invalid"}}"#).unwrap();
+        fs::write(
+            &path,
+            br#"{"schema_version":1,"appearance":{"theme":"light","palette":"teal"}}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            load(&path).unwrap(),
+            Appearance {
+                theme: Theme::Light,
+                palette: Palette::Teal,
+                density: Density::Standard
+            }
+        );
+        fs::write(
+            &path,
+            br#"{"schema_version":1,"appearance":{"density":"invalid"}}"#,
+        )
+        .unwrap();
         assert!(load(&path).is_err());
         fs::write(&path, b"broken").unwrap();
         assert!(load(&path).is_err());
