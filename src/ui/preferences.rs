@@ -64,7 +64,11 @@ fn read_versioned<T: DeserializeOwned>(path: &Path) -> io::Result<Option<T>> {
         return Err(invalid("Settings file exceeds 4 KiB"));
     }
     let value: serde_json::Value = serde_json::from_slice(&bytes).map_err(invalid)?;
-    if value.get("schema_version").and_then(serde_json::Value::as_u64) != Some(1) {
+    if value
+        .get("schema_version")
+        .and_then(serde_json::Value::as_u64)
+        != Some(1)
+    {
         return Err(invalid("Unsupported settings schema"));
     }
     serde_json::from_value(value).map(Some).map_err(invalid)
@@ -130,7 +134,9 @@ impl Startup {
                     Ok(None) => {}
                     Err(error) => errors.push(format!("appearance.json: {error}")),
                 }
-                match read_versioned::<LegacyLanguage>(&path.with_file_name("workspace-language.json")) {
+                match read_versioned::<LegacyLanguage>(
+                    &path.with_file_name("workspace-language.json"),
+                ) {
                     Ok(Some(old)) => {
                         startup.values.language = old.language;
                         startup.migrate = true;
@@ -155,14 +161,20 @@ fn unique_path(path: &Path, suffix: &str) -> io::Result<PathBuf> {
         .duration_since(std::time::UNIX_EPOCH)
         .map_err(io::Error::other)?
         .as_nanos();
-    Ok(path.with_file_name(format!("settings-{}-{nonce}-{sequence}.{suffix}", std::process::id())))
+    Ok(path.with_file_name(format!(
+        "settings-{}-{nonce}-{sequence}.{suffix}",
+        std::process::id()
+    )))
 }
 
 fn preserve_invalid(path: &Path) -> io::Result<()> {
     // Explicit recovery only. Preserve even unsupported/oversized files byte for byte.
     let mut source = File::open(path)?;
     let backup = unique_path(path, "backup.json")?;
-    let mut target = OpenOptions::new().write(true).create_new(true).open(&backup)?;
+    let mut target = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&backup)?;
     let result = io::copy(&mut source, &mut target).and_then(|_| target.sync_all());
     drop(target);
     if result.is_err() {
@@ -179,14 +191,20 @@ fn save(path: &Path, values: AppSettings, recover: bool) -> io::Result<()> {
         }
         Err(error) => return Err(error),
     }
-    let dir = path.parent().ok_or_else(|| io::Error::other("Missing settings directory"))?;
+    let dir = path
+        .parent()
+        .ok_or_else(|| io::Error::other("Missing settings directory"))?;
     fs::create_dir_all(dir)?;
     let bytes = serde_json::to_vec_pretty(&SettingsFile {
         schema_version: 1,
         values,
-    }).map_err(io::Error::other)?;
+    })
+    .map_err(io::Error::other)?;
     let pending = unique_path(path, "tmp")?;
-    let mut file = OpenOptions::new().write(true).create_new(true).open(&pending)?;
+    let mut file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&pending)?;
     let result = file.write_all(&bytes).and_then(|_| file.sync_all());
     drop(file);
     let result = result.and_then(|_| fs::rename(&pending, path));
@@ -214,26 +232,28 @@ impl Worker {
     fn start(path: PathBuf, ctx: egui::Context) -> io::Result<Self> {
         let (tx, rx) = mpsc::channel::<Request>();
         let (result_tx, result_rx) = mpsc::channel();
-        let thread = thread::Builder::new().name("settings-save".to_owned()).spawn(move || {
-            while let Ok(mut latest) = rx.recv() {
-                // Coalesce bursts, retaining an explicitly authorized recovery.
-                for mut next in rx.try_iter() {
-                    next.recover |= latest.recover;
-                    latest = next;
-                }
-                let status = match save(&path, latest.values, latest.recover) {
-                    Ok(()) => SaveStatus::Saved,
-                    Err(error) if error.kind() == io::ErrorKind::InvalidData => {
-                        SaveStatus::RecoveryRequired(error.to_string())
+        let thread = thread::Builder::new()
+            .name("settings-save".to_owned())
+            .spawn(move || {
+                while let Ok(mut latest) = rx.recv() {
+                    // Coalesce bursts, retaining an explicitly authorized recovery.
+                    for mut next in rx.try_iter() {
+                        next.recover |= latest.recover;
+                        latest = next;
                     }
-                    Err(error) => SaveStatus::Failed(error.to_string()),
-                };
-                if result_tx.send((latest.revision, status)).is_err() {
-                    break;
+                    let status = match save(&path, latest.values, latest.recover) {
+                        Ok(()) => SaveStatus::Saved,
+                        Err(error) if error.kind() == io::ErrorKind::InvalidData => {
+                            SaveStatus::RecoveryRequired(error.to_string())
+                        }
+                        Err(error) => SaveStatus::Failed(error.to_string()),
+                    };
+                    if result_tx.send((latest.revision, status)).is_err() {
+                        break;
+                    }
+                    ctx.request_repaint();
                 }
-                ctx.request_repaint();
-            }
-        })?;
+            })?;
         Ok(Self {
             requests: Some(tx),
             completions: result_rx,
@@ -287,8 +307,20 @@ impl Persistence {
             return;
         }
         self.revision += 1;
-        self.status = match self.worker.as_ref().and_then(|worker| worker.requests.as_ref()) {
-            Some(tx) if tx.send(Request { revision: self.revision, values, recover }).is_ok() => {
+        self.status = match self
+            .worker
+            .as_ref()
+            .and_then(|worker| worker.requests.as_ref())
+        {
+            Some(tx)
+                if tx
+                    .send(Request {
+                        revision: self.revision,
+                        values,
+                        recover,
+                    })
+                    .is_ok() =>
+            {
                 SaveStatus::Saving
             }
             _ => SaveStatus::Failed("Settings save worker unavailable".to_owned()),
@@ -333,7 +365,11 @@ mod tests {
 
     fn custom() -> AppSettings {
         AppSettings {
-            appearance: Appearance { theme: Theme::Light, palette: Palette::Teal, density: Density::Compact },
+            appearance: Appearance {
+                theme: Theme::Light,
+                palette: Palette::Teal,
+                density: Density::Compact,
+            },
             language: Language::Russian,
         }
     }
@@ -342,13 +378,23 @@ mod tests {
     fn round_trip_all_preferences_and_default() {
         let dir = Temp::new();
         let path = dir.settings();
-        assert_eq!(Startup::from_path(path.clone()).values, AppSettings::default());
+        assert_eq!(
+            Startup::from_path(path.clone()).values,
+            AppSettings::default()
+        );
         assert!(!path.exists());
         for theme in [Theme::Dark, Theme::Light] {
             for palette in Palette::ALL {
                 for density in [Density::Standard, Density::Compact] {
                     for language in [Language::English, Language::Russian] {
-                        let settings = AppSettings { appearance: Appearance { theme, palette, density }, language };
+                        let settings = AppSettings {
+                            appearance: Appearance {
+                                theme,
+                                palette,
+                                density,
+                            },
+                            language,
+                        };
                         save(&path, settings, false).unwrap();
                         assert_eq!(Startup::from_path(path.clone()).values, settings);
                     }
@@ -386,7 +432,17 @@ mod tests {
         let path = dir.settings();
         let appearance = dir.0.join("appearance.json");
         let language = dir.0.join("workspace-language.json");
-        fs::write(&appearance, br#"{"schema_version":1,"appearance":{"theme":"light","palette":"teal"}}"#).unwrap();
+        fs::write(&language, br#"{"schema_version":1,"language":"russian"}"#).unwrap();
+        let startup = Startup::from_path(path.clone());
+        assert!(startup.migrate);
+        assert_eq!(startup.values.language, Language::Russian);
+        assert_eq!(startup.values.appearance, Appearance::default());
+        fs::remove_file(&language).unwrap();
+        fs::write(
+            &appearance,
+            br#"{"schema_version":1,"appearance":{"theme":"light","palette":"teal"}}"#,
+        )
+        .unwrap();
         let startup = Startup::from_path(path.clone());
         assert!(startup.migrate);
         assert_eq!(startup.values.appearance.density, Density::Standard);
@@ -396,9 +452,15 @@ mod tests {
         assert!(!startup.migrate);
         assert_eq!(startup.values.appearance.theme, Theme::Light);
         let mut persistence = Persistence::start(startup, &egui::Context::default());
-        assert!(matches!(persistence.status, SaveStatus::RecoveryRequired(_)));
+        assert!(matches!(
+            persistence.status,
+            SaveStatus::RecoveryRequired(_)
+        ));
         persistence.request(custom(), false);
-        assert!(matches!(persistence.status, SaveStatus::RecoveryRequired(_)));
+        assert!(matches!(
+            persistence.status,
+            SaveStatus::RecoveryRequired(_)
+        ));
         assert!(!path.exists());
         persistence.request(custom(), true);
         drop(persistence);
@@ -408,7 +470,12 @@ mod tests {
 
     #[test]
     fn corrupt_or_future_unified_is_preserved_until_explicit_recovery() {
-        for bytes in [b"broken".to_vec(), br#"{"schema_version":99,"appearance":{},"language":"english"}"#.to_vec(), vec![b'x'; 4097]] {
+        for bytes in [
+            b"broken".to_vec(),
+            br#"{"schema_version":1,"appearance":{},"language":"invalid"}"#.to_vec(),
+            br#"{"schema_version":99,"appearance":{},"language":"english"}"#.to_vec(),
+            vec![b'x'; 4097],
+        ] {
             let dir = Temp::new();
             let path = dir.settings();
             fs::write(&path, &bytes).unwrap();
@@ -418,8 +485,16 @@ mod tests {
             assert_eq!(fs::read(&path).unwrap(), bytes);
             save(&path, custom(), true).unwrap();
             assert_eq!(Startup::from_path(path).values, custom());
-            let backup = fs::read_dir(&dir.0).unwrap().filter_map(Result::ok)
-                .find(|entry| entry.file_name().to_string_lossy().ends_with(".backup.json")).unwrap();
+            let backup = fs::read_dir(&dir.0)
+                .unwrap()
+                .filter_map(Result::ok)
+                .find(|entry| {
+                    entry
+                        .file_name()
+                        .to_string_lossy()
+                        .ends_with(".backup.json")
+                })
+                .unwrap();
             assert_eq!(fs::read(backup.path()).unwrap(), bytes);
         }
     }
@@ -428,7 +503,8 @@ mod tests {
     fn latest_snapshot_survives_shutdown_and_failed_write_can_retry() {
         let dir = Temp::new();
         let path = dir.settings();
-        let mut persistence = Persistence::start(Startup::from_path(path.clone()), &egui::Context::default());
+        let mut persistence =
+            Persistence::start(Startup::from_path(path.clone()), &egui::Context::default());
         for _ in 0..32 {
             persistence.request(custom(), false);
             persistence.request(AppSettings::default(), false);
@@ -439,7 +515,10 @@ mod tests {
 
         let blocked = dir.0.join("blocked");
         let target = blocked.join("settings.json");
-        let mut persistence = Persistence::start(Startup::from_path(target.clone()), &egui::Context::default());
+        let mut persistence = Persistence::start(
+            Startup::from_path(target.clone()),
+            &egui::Context::default(),
+        );
         fs::write(&blocked, b"not a directory").unwrap();
         persistence.request(custom(), false);
         wait_for_save(&mut persistence);
@@ -455,7 +534,10 @@ mod tests {
     fn wait_for_save(persistence: &mut Persistence) {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
         while persistence.status == SaveStatus::Saving {
-            assert!(std::time::Instant::now() < deadline, "settings worker timed out");
+            assert!(
+                std::time::Instant::now() < deadline,
+                "settings worker timed out"
+            );
             thread::sleep(std::time::Duration::from_millis(5));
             persistence.poll();
         }

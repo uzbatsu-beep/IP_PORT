@@ -1665,7 +1665,12 @@ mod tests {
 
     #[test]
     fn settings_changes_and_resets_preserve_running_session() {
-        use crate::ui::{commands::{self, AppCommand}, preferences::{AppSettings, Language}, theme::{Palette, Theme}, tokens::Density};
+        use crate::ui::{
+            commands::{self, AppCommand},
+            preferences::{AppSettings, Language},
+            theme::{Palette, Theme},
+            tokens::Density,
+        };
         let mut app = App::default_state();
         let ctx = egui::Context::default();
         app.targets_input = "192.0.2.1-10".to_owned();
@@ -1674,7 +1679,8 @@ mod tests {
         let active = app.active_scan_context.clone();
         let (tx, _terminal, cancel) = attach_mock_scan(&mut app);
         tx.blocking_send(ScanEvent::Started { total: 20 }).unwrap();
-        tx.blocking_send(ScanEvent::Open(sample_result(1, 80, "http", 3))).unwrap();
+        tx.blocking_send(ScanEvent::Open(sample_result(1, 80, "http", 3)))
+            .unwrap();
         app.drain_events_with_budget(10);
         app.select_endpoint(0);
         app.projection.settings.results_filter = "http".to_owned();

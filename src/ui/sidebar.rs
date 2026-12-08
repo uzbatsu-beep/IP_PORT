@@ -29,7 +29,11 @@ pub fn show_appearance(app: &mut App, ui: &mut Ui) {
                 .selected_text(app.settings.appearance.palette.label())
                 .show_ui(ui, |ui| {
                     for palette in theme::Palette::ALL {
-                        ui.selectable_value(&mut app.settings.appearance.palette, palette, palette.label());
+                        ui.selectable_value(
+                            &mut app.settings.appearance.palette,
+                            palette,
+                            palette.label(),
+                        );
                     }
                 });
             ui.label(lang.text("Density", "Плотность интерфейса"));
