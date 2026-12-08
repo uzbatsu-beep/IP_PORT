@@ -4,43 +4,17 @@ use egui::Ui;
 use crate::app::{App, ResultsViewMode};
 use crate::ui::navigation::Section;
 pub use crate::ui::preferences::Language;
-use crate::ui::{inspector, layout, navigation, preferences, results, sidebar, toolbar, views};
+use crate::ui::{inspector, layout, navigation, results, sidebar, toolbar, views};
 
 #[derive(Default)]
 pub struct Workspace {
     pub section: Section,
-    pub language: Language,
     pub expanded: bool,
     pub manual_bind: bool,
     pub knowledge_query: String,
     pub discovery: crate::ui::discovery::DiscoveryState,
     pub inspector_tab: inspector::Tab,
     pub pending_start: Option<toolbar::ScanContext>,
-    preference_path: Option<std::path::PathBuf>,
-    pub preference_error: Option<String>,
-}
-
-impl Workspace {
-    pub fn restore_preferences(&mut self) {
-        self.preference_path = preferences::path();
-        if let Some(path) = &self.preference_path {
-            match preferences::load(path) {
-                Ok(language) => self.language = language,
-                Err(error) => self.preference_error = Some(error.to_string()),
-            }
-        } else {
-            self.preference_error = Some("Settings directory unavailable".to_owned());
-        }
-    }
-
-    pub fn save_language(&mut self) {
-        self.preference_error = match &self.preference_path {
-            Some(path) => preferences::save(path, self.language)
-                .err()
-                .map(|error| error.to_string()),
-            None => Some("Settings directory unavailable".to_owned()),
-        };
-    }
 }
 
 pub fn initial_view() -> ResultsViewMode {
@@ -52,7 +26,7 @@ fn select_section(app: &mut App, section: Section) {
 }
 
 pub fn show(app: &mut App, ui: &mut Ui) {
-    let language = app.workspace.language;
+    let language = app.settings.language;
 
     toolbar::show(app, ui);
 
@@ -160,8 +134,8 @@ mod tests {
             crate::ui::tokens::Density::Standard,
             crate::ui::tokens::Density::Compact,
         ] {
-            app.appearance.density = density;
-            crate::ui::theme::apply_appearance(&ctx, app.appearance);
+            app.settings.appearance.density = density;
+            crate::ui::theme::apply_appearance(&ctx, app.settings.appearance);
             for expanded in [false, true] {
                 app.workspace.expanded = expanded;
                 for mode in [ResultsViewMode::GroupedByHost, ResultsViewMode::Flat] {
@@ -194,7 +168,7 @@ mod tests {
         let mut app = App::default_state();
         app.concurrency = 257;
         for language in [Language::English, Language::Russian] {
-            app.workspace.language = language;
+            app.settings.language = language;
             for theme in [
                 crate::ui::theme::Theme::Light,
                 crate::ui::theme::Theme::Dark,
@@ -247,10 +221,10 @@ mod tests {
             crate::ui::tokens::Density::Compact,
             crate::ui::tokens::Density::Standard,
         ] {
-            app.appearance.density = density;
-            crate::ui::theme::apply_appearance(&ctx, app.appearance);
+            app.settings.appearance.density = density;
+            crate::ui::theme::apply_appearance(&ctx, app.settings.appearance);
             for language in [Language::English, Language::Russian] {
-                app.workspace.language = language;
+                app.settings.language = language;
                 for section in Section::ALL {
                     select_section(&mut app, section);
                     for width in [880.0, 1180.0, 1920.0] {
@@ -266,7 +240,7 @@ mod tests {
                         assert!(!output.shapes.is_empty());
                         assert_eq!(app.selected_endpoint_index(), Some(0));
                         assert_eq!(app.results().len(), 1);
-                        assert_eq!(app.appearance.density, density);
+                        assert_eq!(app.settings.appearance.density, density);
                         assert_eq!(app.refresh_input_preview().unwrap(), expected_scope);
                     }
                 }

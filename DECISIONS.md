@@ -142,3 +142,15 @@ Maintainer confirmed merged PR #47, INS-05.1–05.7: 7/7 PASS, no remarks.
 - DEN-D06: DEN-06.1–06.7 in one PR; no additions and no merge before review. Preserve scanner, dependencies, profiles, export and gates.
 
 Logical-point metrics: body/heading/monospace fonts 14/20/13 → 13/18/12; table/inspector rows 22 → 18; minimum control height 26 → 24; item spacing 6×4 → 4×3; button padding 8×4 → 6×2. No DPI scaling change.
+
+### Stage 7 approval — SET-D01–D07 (2026-12-08)
+
+Maintainer approved SET-D01–D07 and SET-07.1–07.7, no additions, one PR and no merge before explicit review. Stage 6 PR #48 merged; exact candidate/PR CI 10/10 and main CI #218 5/5, native manual acceptance remains unconfirmed.
+
+- SET-D01: One typed `AppSettings` owner and versioned `settings.json` (schema 1) containing theme, palette, density and language.
+- SET-D02: On absence of the unified file, load both legacy files independently, preserving valid values and defaults for missing fields. Migrate once; never modify or remove legacy originals. A valid unified file takes precedence.
+- SET-D03: Read initial configuration before GUI startup. Serial background writes with coalesced snapshots and revision-aware completion; atomic same-directory replacement after sync. Drain accepted writes on normal shutdown; no disk waits during UI frames.
+- SET-D04: Invalid, oversized or unknown-version files are not automatically overwritten. Show recovery status; retain valid legacy counterpart. Explicit recovery preserves an invalid unified file in a unique backup before replacement; fail without replacement if backup cannot be made. Read/access errors remain visible. No fallback to stale legacy values when a unified file exists but is invalid.
+- SET-D05: One save status, retry and explicit recovery; separate appearance-only and all-settings reset. Live application and RU/EN labels.
+- SET-D06: Only existing appearance/language preferences. No profile, scan input, session, history, layout persistence, scanner, export, dependency or gate changes.
+- SET-D07: SET-07.1–07.7 one PR, exact-candidate and independent PR CI, native acceptance separate; no merge before explicit authorization.

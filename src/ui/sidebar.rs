@@ -4,11 +4,11 @@ use crate::app::{App, StatusLevel};
 use crate::ui::{components, discovery, theme, tokens};
 
 pub fn show_appearance(app: &mut App, ui: &mut Ui) {
-    let lang = app.workspace.language;
+    let lang = app.settings.language;
     egui::CollapsingHeader::new(lang.text("Appearance", "Внешний вид"))
         .default_open(true)
         .show(ui, |ui| {
-            let mut selected_theme = app.appearance.theme;
+            let mut selected_theme = app.settings.appearance.theme;
             ui.horizontal(|ui| {
                 ui.selectable_value(
                     &mut selected_theme,
@@ -21,26 +21,30 @@ pub fn show_appearance(app: &mut App, ui: &mut Ui) {
                     lang.text("Dark", "Тёмная"),
                 );
             });
-            if selected_theme != app.appearance.theme {
+            if selected_theme != app.settings.appearance.theme {
                 super::commands::execute(app, ui.ctx(), super::commands::AppCommand::ToggleTheme);
             }
-            let previous = app.appearance;
+            let previous = app.settings.appearance;
             egui::ComboBox::from_id_salt("appearance_palette")
-                .selected_text(app.appearance.palette.label())
+                .selected_text(app.settings.appearance.palette.label())
                 .show_ui(ui, |ui| {
                     for palette in theme::Palette::ALL {
-                        ui.selectable_value(&mut app.appearance.palette, palette, palette.label());
+                        ui.selectable_value(
+                            &mut app.settings.appearance.palette,
+                            palette,
+                            palette.label(),
+                        );
                     }
                 });
             ui.label(lang.text("Density", "Плотность интерфейса"));
             ui.horizontal_wrapped(|ui| {
                 ui.selectable_value(
-                    &mut app.appearance.density,
+                    &mut app.settings.appearance.density,
                     tokens::Density::Standard,
                     lang.text("Standard", "Стандартная"),
                 );
                 ui.selectable_value(
-                    &mut app.appearance.density,
+                    &mut app.settings.appearance.density,
                     tokens::Density::Compact,
                     lang.text("Compact", "Компактная"),
                 );
@@ -49,26 +53,16 @@ pub fn show_appearance(app: &mut App, ui: &mut Ui) {
                 .button(lang.text("Reset appearance", "Сброс оформления"))
                 .clicked();
             if reset {
-                app.appearance = theme::Appearance::default();
-            }
-            if previous != app.appearance || reset {
-                app.save_appearance(ui.ctx());
-            }
-            if let Some(error) = &app.appearance_error {
-                ui.label(RichText::new(error).color(theme::error(ui)).small());
-                if ui
-                    .button(lang.text("Retry save", "Повторить сохранение"))
-                    .clicked()
-                {
-                    app.save_appearance(ui.ctx());
-                }
+                app.reset_appearance(ui.ctx());
+            } else if previous != app.settings.appearance {
+                app.save_settings(ui.ctx(), false);
             }
         });
 }
 
 pub fn show(app: &mut App, ui: &mut Ui) {
     ui.add_space(tokens::current(ui).small_gap);
-    let lang = app.workspace.language;
+    let lang = app.settings.language;
     components::section_heading(ui, lang.text("Discovery", "Обнаружение"));
     ui.add_space(tokens::current(ui).heading_gap);
 
@@ -391,7 +385,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
 }
 
 fn summary(app: &App, ui: &mut Ui) {
-    let lang = app.workspace.language;
+    let lang = app.settings.language;
     components::section_heading(
         ui,
         lang.text("Last / active scan", "Последнее / активное сканирование"),

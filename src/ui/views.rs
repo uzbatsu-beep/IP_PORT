@@ -6,7 +6,7 @@ use super::{components, knowledge, navigation::Section, rtt_view, sidebar};
 use crate::app::App;
 
 pub fn show(section: Section, app: &mut App, ui: &mut Ui) {
-    let language = app.workspace.language;
+    let language = app.settings.language;
     egui::ScrollArea::vertical().show(ui, |ui| {
         components::section_heading(ui, section.name(language));
         match section {
@@ -65,29 +65,57 @@ pub fn show(section: Section, app: &mut App, ui: &mut Ui) {
             Section::Settings => {
                 sidebar::show_appearance(app, ui);
                 ui.label(language.text("Shell language", "Язык оболочки"));
-                let previous = app.workspace.language;
+                let previous = app.settings.language;
                 ui.horizontal(|ui| {
                     ui.selectable_value(
-                        &mut app.workspace.language,
+                        &mut app.settings.language,
                         super::preferences::Language::English,
                         "EN",
                     );
                     ui.selectable_value(
-                        &mut app.workspace.language,
+                        &mut app.settings.language,
                         super::preferences::Language::Russian,
                         "RU",
                     );
                 });
-                if previous != app.workspace.language {
-                    app.workspace.save_language();
+                if previous != app.settings.language {
+                    app.save_settings(ui.ctx(), false);
                 }
-                if let Some(error) = &app.workspace.preference_error {
-                    ui.label(RichText::new(error).color(super::theme::error(ui)));
-                    if ui
-                        .button(language.text("Retry save", "Повторить сохранение"))
-                        .clicked()
-                    {
-                        app.workspace.save_language();
+                let language = app.settings.language;
+                if ui.button(language.text("Reset all settings", "Сброс всех настроек")).clicked() {
+                    app.reset_settings(ui.ctx());
+                }
+                use super::preferences::SaveStatus;
+                match &app.settings_persistence.status {
+                    SaveStatus::Defaults => {
+                        ui.label(language.text("Default settings (not saved yet)", "Настройки по умолчанию (ещё не сохранены)"));
+                    }
+                    SaveStatus::Saved => {
+                        ui.label(language.text("Settings saved", "Настройки сохранены"));
+                    }
+                    SaveStatus::Saving => {
+                        ui.horizontal(|ui| {
+                            ui.spinner();
+                            ui.label(language.text("Saving settings…", "Сохранение настроек…"));
+                        });
+                    }
+                    SaveStatus::Failed(error) => {
+                        ui.label(RichText::new(language.text("Settings not saved", "Настройки не сохранены")).color(super::theme::error(ui)));
+                        ui.label(error);
+                        if ui.button(language.text("Retry save", "Повторить сохранение")).clicked() {
+                            app.save_settings(ui.ctx(), false);
+                        }
+                    }
+                    SaveStatus::RecoveryRequired(error) => {
+                        ui.label(RichText::new(language.text("Settings recovery required", "Требуется восстановление настроек")).color(super::theme::error(ui)));
+                        ui.label(error);
+                        ui.label(language.text(
+                            "Original legacy files are kept; an invalid settings.json is backed up before replacement.",
+                            "Старые файлы сохраняются; повреждённый settings.json копируется перед заменой.",
+                        ));
+                        if ui.button(language.text("Recover and save", "Восстановить и сохранить")).clicked() {
+                            app.save_settings(ui.ctx(), true);
+                        }
                     }
                 }
                 ui.label(language.text(

@@ -365,3 +365,8 @@ The UI receives Started, Progress and terminal events using the existing bounded
 ## DEC-029 Stage 6 — Design tokens and density
 
 `ui::tokens` defines typed Standard/Compact logical-point metrics. `Appearance` owns the density preference alongside theme/palette; `apply_appearance` mirrors it into the egui context, applies style and requests repaint. Shared UI components, navigation, Discovery, toolbar/status and virtualized result/inspector rows consume these metrics. Standard preserves prior values, including the egui default button font; adaptive layout width and semantic color behavior remain unchanged. The existing appearance JSON v1 has optional density (missing → Standard, Standard omitted). No unified settings migration until stage 7. No changes to scanner, authoritative stores, projections, selection, profile/export schemas or dependencies.
+
+
+## DEC-029 Stage 7 — Unified settings
+
+`App::settings` is the live typed UI preference owner. Theme and workspace routes consume its appearance and language fields; runtime scan and view state stay in their original owners. `ui::preferences` owns bounded versioned reads, legacy migration, atomic replacement and the serial save worker. Load before the window opens; settings edits apply immediately and enqueue snapshots without disk I/O in GUI frames. Coalesce pending edits, accept completion only for the newest revision, and drain on normal shutdown. Do not write a damaged/newer unified schema without explicit recovery and a preserved backup. Legacy files are immutable migration inputs; no scan data or credentials are persisted. Layout persistence remains independently tracked.

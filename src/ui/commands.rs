@@ -70,11 +70,11 @@ pub fn execute(app: &mut App, ctx: &egui::Context, action: AppCommand) {
         AppCommand::ExportHtml => app.export_html(),
         AppCommand::OpenSettings => app.workspace.section = Section::Settings,
         AppCommand::ToggleTheme => {
-            app.appearance.theme = match app.appearance.theme {
+            app.settings.appearance.theme = match app.settings.appearance.theme {
                 Theme::Light => Theme::Dark,
                 Theme::Dark => Theme::Light,
             };
-            app.save_appearance(ctx);
+            app.save_settings(ctx, false);
         }
     }
 }
@@ -89,7 +89,7 @@ pub fn confirm_start(app: &mut App) {
     {
         app.start_scan();
     } else {
-        app.show_toast(app.workspace.language.text(
+        app.show_toast(app.settings.language.text(
             "Scan draft changed. Review it and start again.",
             "Параметры изменились. Проверьте их и запустите снова.",
         ));

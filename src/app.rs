@@ -243,9 +243,8 @@ struct LiveFrameProbe {
 pub struct App {
     pub active_scan_context: Option<ui::toolbar::ScanContext>,
     pub workspace: ui::workspace::Workspace,
-    pub appearance: ui::theme::Appearance,
-    appearance_path: Option<PathBuf>,
-    pub appearance_error: Option<String>,
+    pub settings: ui::preferences::AppSettings,
+    pub settings_persistence: ui::preferences::Persistence,
     pub targets_input: String,
     pub ports_input: String,
     pub bind_addr_input: String,
@@ -302,20 +301,12 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+    pub fn new(cc: &eframe::CreationContext<'_>, startup: ui::preferences::Startup) -> Self {
         let mut app = Self::default_state();
         app.view_mode = ui::workspace::initial_view();
-        app.workspace.restore_preferences();
-        app.appearance_path = ui::theme::settings_path();
-        if let Some(path) = &app.appearance_path {
-            match ui::theme::load(path) {
-                Ok(appearance) => app.appearance = appearance,
-                Err(error) => app.appearance_error = Some(format!("Settings: {error}")),
-            }
-        } else {
-            app.appearance_error = Some("Settings directory is unavailable".to_owned());
-        }
-        ui::theme::apply_appearance(&cc.egui_ctx, app.appearance);
+        app.settings = startup.values;
+        app.settings_persistence = ui::preferences::Persistence::start(startup, &cc.egui_ctx);
+        ui::theme::apply_appearance(&cc.egui_ctx, app.settings.appearance);
         app.start_oui_restore();
         app
     }
@@ -335,9 +326,8 @@ impl App {
         Self {
             active_scan_context: None,
             workspace: ui::workspace::Workspace::default(),
-            appearance: ui::theme::Appearance::default(),
-            appearance_path: None,
-            appearance_error: None,
+            settings: ui::preferences::AppSettings::default(),
+            settings_persistence: ui::preferences::Persistence::default(),
             targets_input,
             ports_input,
             bind_addr_input,
@@ -390,14 +380,19 @@ impl App {
         }
     }
 
-    pub fn save_appearance(&mut self, ctx: &egui::Context) {
-        ui::theme::apply_appearance(ctx, self.appearance);
-        self.appearance_error = match &self.appearance_path {
-            Some(path) => ui::theme::save(path, self.appearance)
-                .err()
-                .map(|error| format!("Cannot save appearance: {error}")),
-            None => Some("Settings directory is unavailable".to_owned()),
-        };
+    pub fn save_settings(&mut self, ctx: &egui::Context, recover: bool) {
+        ui::theme::apply_appearance(ctx, self.settings.appearance);
+        self.settings_persistence.request(self.settings, recover);
+    }
+
+    pub fn reset_appearance(&mut self, ctx: &egui::Context) {
+        self.settings.appearance = ui::theme::Appearance::default();
+        self.save_settings(ctx, false);
+    }
+
+    pub fn reset_settings(&mut self, ctx: &egui::Context) {
+        self.settings = ui::preferences::AppSettings::default();
+        self.save_settings(ctx, false);
     }
 
     #[allow(dead_code)]
@@ -982,7 +977,7 @@ impl App {
     }
 
     pub fn progress_text(&self) -> String {
-        let lang = self.workspace.language;
+        let lang = self.settings.language;
         if self.total_probes == 0 && !self.is_running() {
             return lang.text("Idle", "Готово").to_owned();
         }
@@ -1434,6 +1429,7 @@ impl App {
 
 impl App {
     pub fn update_ui(&mut self, ui: &mut egui::Ui) {
+        self.settings_persistence.poll();
         self.poll_export_task(ui.ctx());
         self.poll_oui_task(ui.ctx());
         #[cfg(test)]
@@ -1665,6 +1661,51 @@ mod tests {
         let (_terminal_tx, terminal_rx) = std::sync::mpsc::channel();
         let cancel = CancellationToken::new();
         Ok(ScanHandle::from_channels(rx, terminal_rx, cancel))
+    }
+
+    #[test]
+    fn settings_changes_and_resets_preserve_running_session() {
+        use crate::ui::{
+            commands::{self, AppCommand},
+            preferences::{AppSettings, Language},
+            theme::{Palette, Theme},
+            tokens::Density,
+        };
+        let mut app = App::default_state();
+        let ctx = egui::Context::default();
+        app.targets_input = "192.0.2.1-10".to_owned();
+        app.ports_input = "80,502".to_owned();
+        app.active_scan_context = Some(ui::toolbar::ScanContext::from_app(&mut app));
+        let active = app.active_scan_context.clone();
+        let (tx, _terminal, cancel) = attach_mock_scan(&mut app);
+        tx.blocking_send(ScanEvent::Started { total: 20 }).unwrap();
+        tx.blocking_send(ScanEvent::Open(sample_result(1, 80, "http", 3)))
+            .unwrap();
+        app.drain_events_with_budget(10);
+        app.select_endpoint(0);
+        app.projection.settings.results_filter = "http".to_owned();
+        let before = app.refresh_input_preview().unwrap();
+        let counters = (app.done_probes, app.total_probes);
+        let selected = app.selected_endpoint_index();
+        app.settings.language = Language::Russian;
+        app.settings.appearance.palette = Palette::Teal;
+        app.settings.appearance.density = Density::Compact;
+        app.save_settings(&ctx, false);
+        commands::execute(&mut app, &ctx, AppCommand::ToggleTheme);
+        assert_eq!(app.settings.appearance.theme, Theme::Light);
+        app.reset_appearance(&ctx);
+        assert_eq!(app.settings.language, Language::Russian);
+        assert_eq!(app.settings.appearance, AppSettings::default().appearance);
+        app.reset_settings(&ctx);
+        assert_eq!(app.settings, AppSettings::default());
+        assert_eq!(app.refresh_input_preview().unwrap(), before);
+        assert_eq!(app.active_scan_context, active);
+        assert_eq!(app.selected_endpoint_index(), selected);
+        assert_eq!(app.results().len(), 1);
+        assert_eq!(app.projection.settings.results_filter, "http");
+        assert_eq!((app.done_probes, app.total_probes), counters);
+        assert!(app.is_running());
+        assert!(!cancel.is_cancelled());
     }
 
     #[test]
@@ -3039,12 +3080,12 @@ mod tests {
         for theme in [Theme::Light, Theme::Dark] {
             for palette in Palette::ALL {
                 let ctx = egui::Context::default();
-                app.appearance = Appearance {
+                app.settings.appearance = Appearance {
                     theme,
                     palette,
                     ..Default::default()
                 };
-                crate::ui::theme::apply_appearance(&ctx, app.appearance);
+                crate::ui::theme::apply_appearance(&ctx, app.settings.appearance);
                 for mode in [ResultsViewMode::Flat, ResultsViewMode::GroupedByHost] {
                     app.view_mode = mode;
                     let output =

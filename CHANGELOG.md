@@ -9,6 +9,12 @@
 
 ## [Unreleased]
 
+### DEC-029 — Stage 7: Unified settings and migration
+- Single typed settings owner and versioned settings.json for theme, palette, density and language; non-destructive migration from both legacy files.
+- Sequential background persistence, revision-aware completion, retry, explicit safe recovery and separate appearance/full reset; live settings and scan session retained.
+- Regression tests for migration, corruption, unknown schema, write failure, latest snapshot, reset and active session; Windows manual acceptance pending.
+- Record stage 6 PR #48 merge and exact-head CI; native DEN-06 acceptance still pending.
+
 ### DEC-029 — Stage 6: Design tokens and density
 - Standard/Compact logical-point token sets; retain existing Standard metrics and all semantic colors.
 - Live localized density selector in Appearance, shared styles and virtualized table/inspector row heights; preserve adaptive widths and scan state.
