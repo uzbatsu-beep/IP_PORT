@@ -1,12 +1,11 @@
 pub mod interfaces;
 pub mod presets;
 pub mod probe;
-pub mod scope;
 pub mod services;
-pub mod targets;
 pub mod udp;
 
 pub use interfaces::NetworkInterfaceInfo;
+pub use ip_port_scanner::{scope, targets};
 pub use targets::TargetList;
 pub use udp::{PortState, ScanProtocol};
 
@@ -421,8 +420,9 @@ where
     P: Fn(IpAddr, u16, Duration) -> Fut + Send + Sync + 'static,
     Fut: Future<Output = probe::ProbeOutcome> + Send + 'static,
 {
-    let mut resolved_targets = match targets::resolve_targets_with_cancel(
+    let resolved_targets = match scope::resolve_scan_targets(
         &config.targets,
+        &config.exclusions,
         targets::DEFAULT_DNS_TIMEOUT,
         &cancel,
     )
@@ -438,11 +438,6 @@ where
         }
     };
 
-    // Apply scope blacklist after DNS A/AAAA resolution as well as direct IP input.
-    resolved_targets.retain(|ip| !config.exclusions.contains(ip));
-    if resolved_targets.is_empty() {
-        return Err("All resolved targets match exclusion rules".to_owned());
-    }
     let total = checked_total(resolved_targets.len(), config.ports.len())?;
 
     if tx.send(ScanEvent::Started { total }).await.is_err() {

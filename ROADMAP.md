@@ -351,7 +351,7 @@ Separate PRs A–F, Windows-first. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARC
 |---|---|---|
 | DISC-01.A | Host identity/store, evidence fusion, discovery configuration contracts, tests, IEEE download staging helper | Merged (#31); PR CI passed; runtime integration pending |
 | DISC-01.B | Interface/route context, Windows native neighbor discovery + Npcap capability/dependency and lab validation | B.1–B.2 merged (#33); B.3–B.4 merged (#34); B.5–B.6 merged (#35), native QA partial; B.6.1 QA tooling merged (#36); manual acceptance partial; see [NETWORK_CONTEXT.md](NETWORK_CONTEXT.md) |
-| DISC-01.C | ICMP, TCP/UDP response evidence, coordinator, modes, scope and cancellation | Planned |
+| DISC-01.C | ICMP, TCP/UDP response evidence, coordinator, modes, scope and cancellation | C.1 authorized; candidate under validation; C.2–C.6 planned |
 | DISC-01.D | MAC/PTR/OUI enrichment, IEEE startup/manual/automatic refresh and protocol evidence | Planned |
 | DISC-01.E | Host-aware projection/selection, UI status/filters/inspector and export integration | Planned |
 | DISC-01.F | HD-P01–10, Windows/OT acceptance and comparison against reference scanners | Planned |
@@ -409,6 +409,22 @@ New sequence approved by maintainer, superseding only the prior UI execution ord
 | 4 | Three-step Discovery, Safe OT / Standard / Fast IT / Manual, explicit SNMP payload flag | Merged #46; CI 10/10, maintainer confirmed 7/7 acceptance |
 | 5 | Observed host inspector card and source evidence | Merged #47; maintainer confirmed 7/7 PASS, no remarks (2026-12-08) |
 | 6 | Density and typography tokens, standard appearance preserved | Merged #48; candidate + PR CI 10/10; main CI 5/5; native manual acceptance pending |
-| 7 | Unified Settings and non-destructive schema-versioned migration | SET-D01–D07 approved; candidate and acceptance pending |
+| 7 | Unified Settings and non-destructive schema-versioned migration | Merged #49; candidate + PR CI 10/10; main CI #223 passed; native manual acceptance pending |
 
 See [UI_WORKSPACE.md](UI_WORKSPACE.md) and [DECISIONS.md](DECISIONS.md). No scanner or dependency changes in stage 1; 100k virtualization, current profile/export semantics and Quality Gate retained.
+
+
+## DISC-01.C — staged coordinator integration (DEC-030)
+
+Maintainer authorized C.1 on 2026-12-08. Scope for this PR only; subsequent increments require review. Existing DEC-022/024 contracts remain authoritative. B.6 native Windows QA remains partial and is a gate before activating new discovery methods in the main scanner.
+
+| Increment | Scope | State |
+|---|---|---|
+| C.1 | Single session owner, shared resolved scope, context identity, cancellation and observation admission | Candidate under validation |
+| C.2 | Native IPv4/IPv6 ICMP implementation | Proposed |
+| C.3 | Neighbor cache and active ARP/NDP integration, route refresh and bounded workers | Proposed; native QA prerequisite |
+| C.4 | Existing TCP/UDP response evidence, no extra probes | Proposed |
+| C.5 | Modes, method controls and all-target/detected-only port policy | Proposed |
+| C.6 | Integration, cancellation/diagnostics and regression acceptance | Proposed |
+
+No new active methods, automatic probing, GUI changes, release, dependency or gate changes in C.1. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARCHITECTURE.md) and [TESTING.md](TESTING.md).
