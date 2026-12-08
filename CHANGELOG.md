@@ -9,6 +9,11 @@
 
 ## [Unreleased]
 
+### DEC-029 — Stage 5: Host Inspector
+- Three read-only tabs for observed host overview, all retained endpoint observations and explicit evidence/source status; adaptive right/inline placement and copy actions.
+- IP-keyed derived index and counts, minimum measured RTT, virtualized port list independent of filters; no duplicate observation store or new network probes.
+- Regression tests for missing/ambiguous evidence, selection, reset and host indices; stage 4 acceptance recorded from PR #46.
+
 ### DEC-029 — Stage 4: Discovery policies
 - Three Discovery blocks, Safe OT startup (32/1500 ms), Standard (256/800 ms), Fast IT (512/400 ms) and Manual tuning; no implicit scope changes.
 - Explicit UDP/161 SNMP opt-in, disabled by default; generic UDP fallback, high-impact confirmation and optional JSON v1 flag with legacy default off.

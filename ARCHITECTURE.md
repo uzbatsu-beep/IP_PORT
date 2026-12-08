@@ -356,3 +356,8 @@ The pure `ui::impact` classifier consumes cached `ScopePreview`, original IPv4 /
 ## DEC-029 Stage 2 — scan telemetry presentation
 
 The UI receives Started, Progress and terminal events using the existing bounded event drain. `ui::scan_progress` consumes monotonic completed-count deltas once per batch, expires samples after five seconds and computes rate and ETA independently of results storage, filtering or enrichment. Started replaces the provisional total; stopping and terminal events suppress ETA and terminal events discard rolling history while preserving authoritative counters. The same UI estimate is reused by the existing progress views. Scanner event schema, scheduling, UDP semantics, storage and exports are unchanged.
+
+
+## DEC-029 Stage 5 — Host Inspector
+
+`ResultsStore` remains the single owner of raw observations. An IP-keyed derived index stores row indices, retained Open/Open|Filtered counts and minimum measured Open RTT; accepted append and clear update it without cloning observations. Repeated endpoints stay distinct; overflow is excluded from summaries. Inspector uses O(1) host lookup and virtualized rows, independent of filtered projection; no per-frame full-store scan. `SelectionState` remains authoritative and resolves endpoint IDs. `ui::inspector` renders cached HostInfo, immutable ScanContext enrichment flags and per-host pending/overdue state; missing data remain unknown. No new network or file I/O, scanner changes, exports, dependencies or runtime HostStore integration.

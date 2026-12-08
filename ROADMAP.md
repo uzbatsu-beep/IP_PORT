@@ -406,8 +406,8 @@ New sequence approved by maintainer, superseding only the prior UI execution ord
 | 1 | Planned scope summary, impact classification and high-impact confirmation | Merged #42; native manual evidence pending |
 | 2 | Status bar with rate, ETA and outcomes | Merged #43; native manual evidence pending |
 | 3 | Differentiated virtualized host/endpoint rows | Merged #44; maintainer confirmed acceptance |
-| 4 | Three-step Discovery, Safe OT / Standard / Fast IT / Manual, explicit SNMP payload flag | Candidate; CI and manual acceptance required |
-| 5 | Observed host inspector card and source evidence | Planned |
+| 4 | Three-step Discovery, Safe OT / Standard / Fast IT / Manual, explicit SNMP payload flag | Merged #46; CI 10/10, maintainer confirmed 7/7 acceptance |
+| 5 | Observed host inspector card and source evidence | Candidate; CI and manual acceptance required |
 | 6 | Density and typography tokens, standard appearance preserved | Planned |
 | 7 | Unified Settings and non-destructive schema-versioned migration | Planned |
 

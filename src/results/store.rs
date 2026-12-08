@@ -1,4 +1,8 @@
 //! Single owner of immutable scan observations and derived row text.
+use std::collections::HashMap;
+use std::net::IpAddr;
+use std::time::Duration;
+
 use crate::scanner::{PortState, ScanResult};
 
 pub const MAX_STORED_RESULTS: usize = 100_000;
@@ -74,9 +78,36 @@ pub(crate) fn contains_ascii_case_insensitive(haystack: &str, needle_lower: &str
     })
 }
 
+/// Index and summary of retained observations for one IP in the current session.
+/// Observations, including repeated endpoints, remain owned by ResultsStore.
+#[derive(Default)]
+pub struct HostObservations {
+    pub indices: Vec<usize>,
+    pub open: usize,
+    pub open_filtered: usize,
+    pub min_rtt: Option<Duration>,
+}
+
+impl HostObservations {
+    fn insert(&mut self, index: usize, observation: &ScanResult) {
+        self.indices.push(index);
+        match observation.state {
+            PortState::Open => {
+                self.open += 1;
+                self.min_rtt = Some(
+                    self.min_rtt
+                        .map_or(observation.rtt, |rtt| rtt.min(observation.rtt)),
+                );
+            }
+            PortState::OpenFiltered => self.open_filtered += 1,
+        }
+    }
+}
+
 #[derive(Default)]
 pub struct ResultsStore {
     rows: Vec<ResultRow>,
+    by_host: HashMap<IpAddr, HostObservations>,
     generation: u64,
     revision: u64,
     dropped: usize,
@@ -92,6 +123,10 @@ impl ResultsStore {
             generation: self.generation,
             index: self.rows.len(),
         };
+        self.by_host
+            .entry(observation.ip)
+            .or_default()
+            .insert(id.index, &observation);
         self.rows.push(ResultRow::from_result(observation));
         self.revision = self
             .revision
@@ -102,6 +137,7 @@ impl ResultsStore {
 
     pub fn clear(&mut self) {
         self.rows.clear();
+        self.by_host.clear();
         self.dropped = 0;
         self.generation = self
             .generation
@@ -149,6 +185,10 @@ impl ResultsStore {
         self.rows.iter().map(|row| &row.raw)
     }
 
+    pub fn host_observations(&self, ip: IpAddr) -> Option<&HostObservations> {
+        self.by_host.get(&ip)
+    }
+
     pub fn rows(&self) -> &[ResultRow] {
         &self.rows
     }
@@ -172,6 +212,36 @@ mod tests {
             "http",
             Duration::from_millis(2),
         )
+    }
+
+    #[test]
+    fn host_index_counts_all_observations_and_excludes_silent_rtt() {
+        let mut store = ResultsStore::default();
+        let ip = IpAddr::V4(Ipv4Addr::LOCALHOST);
+        let mut silent = observation(161);
+        silent.state = PortState::OpenFiltered;
+        silent.rtt = Duration::ZERO;
+        store.insert(silent).unwrap();
+        store.insert(observation(80)).unwrap();
+        store.insert(observation(80)).unwrap();
+        let mut other = observation(443);
+        other.ip = "2001:db8::1".parse().unwrap();
+        store.insert(other).unwrap();
+        let host = store.host_observations(ip).unwrap();
+        assert_eq!(host.indices, [0, 1, 2]);
+        assert_eq!((host.open, host.open_filtered), (2, 1));
+        assert_eq!(host.min_rtt, Some(Duration::from_millis(2)));
+        assert_eq!(
+            store
+                .host_observations("2001:db8::1".parse().unwrap())
+                .unwrap()
+                .indices,
+            [3]
+        );
+        store.clear();
+        assert!(store.host_observations(ip).is_none());
+        store.insert(observation(443)).unwrap();
+        assert_eq!(store.host_observations(ip).unwrap().indices, [0]);
     }
 
     #[test]
@@ -216,6 +286,11 @@ mod tests {
         assert_eq!(store.dropped(), 1);
         assert_eq!(store.revision(), revision);
         assert_eq!(store.len(), MAX_STORED_RESULTS);
+        let host = store
+            .host_observations(IpAddr::V4(Ipv4Addr::LOCALHOST))
+            .unwrap();
+        assert_eq!(host.indices.len(), MAX_STORED_RESULTS);
+        assert_eq!(host.open, MAX_STORED_RESULTS);
         let snapshot = store.snapshot();
         assert_eq!(snapshot.len(), MAX_STORED_RESULTS);
         assert_eq!(snapshot[0].port, 1);

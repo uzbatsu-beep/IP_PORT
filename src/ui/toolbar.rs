@@ -25,6 +25,10 @@ pub struct ScanContext {
 }
 
 impl ScanContext {
+    pub fn enrichment_enabled(&self) -> (bool, bool) {
+        (self.resolve_ptr, self.read_neighbor_cache)
+    }
+
     pub fn from_app(app: &mut App) -> Self {
         let plan = app.scan_impact();
         Self {

@@ -116,3 +116,14 @@ Stage 2 semantics: status reflects UI-observed scan lifecycle (including prepari
 - POL-D04: Explicit SNMP opt-in, off by default. UDP/161 off uses existing generic one-byte payload; on uses existing v2c GetRequest with community public. Other probes unchanged. High impact when the flag is on and UDP/161 is selected. Include the flag in the immutable launch/confirmation snapshot.
 - POL-D05: Optional boolean `snmp_probe` in JSON profile v1; absent means false, even after an enabled profile. Preserve existing profile values and load as Manual. False omitted on save; older strict readers may reject profiles with the new true field.
 - POL-D06: POL-04.1–04.7 in one PR; no additions or merge before review. Preserve result store, exports, cancellation, dependency graph and gates.
+
+
+### Stage 5 approval — INS-D01–D07 (2026-12-07)
+
+- INS-D01: Host Inspector with Overview / Ports / Evidence tabs. Overview shows observed IP, PTR, MAC, OUI owner, known cache adapter records, retained observation counts and minimum measured RTT. Ports lists all retained observations for the selected IP, including repeats; selected endpoint shows service, state, RTT and banner.
+- INS-D02: All current-session retained observations, independent of main table filters. One authoritative ResultsStore; append-only IP index and counters, cleared with the store; no full scan per frame. Virtualize the inspector's port list.
+- INS-D03: Explicit sources and states; distinguish TCP connect, UDP reply, silence, port dictionary, scanner service evidence, PTR, OS ARP/NDP cache and IEEE OUI. UDP replies do not validate application protocols. Missing, disabled, pending, overdue, error and ambiguous states only when supported by data; settings from the immutable scan context, not edited draft. No model or physical identity inference.
+- INS-D04: Keep existing right/inline width policy and bounded inline height; tab selection shared across placement.
+- INS-D05: Copy IP, MAC, hostname and service only when available; retain common endpoint selection and command guards.
+- INS-D06: Read-only presentation of already collected observations and metadata. No new network traffic, dependencies, profile/export schema changes, active discovery, or Asset identity.
+- INS-D07: INS-05.1–05.7 one PR, candidate CI plus independent PR CI; manual Windows acceptance before sign-off, no merge without explicit approval.
