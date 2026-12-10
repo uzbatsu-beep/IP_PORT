@@ -10,7 +10,7 @@ keywords = ["port-scanner", "network", "tcp", "udp", "egui"]
 categories = ["network-programming", "gui"]
 
 [dependencies]
-eframe = { version = "0.37", default-features = false, features = [
+eframe = { version = "0.38", default-features = false, features = [
     "default_fonts",
     "clipboard",
     "glow",
