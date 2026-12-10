@@ -17,7 +17,7 @@ eframe = { version = "0.37", default-features = false, features = [
     "wayland",
     "x11",
 ] }
-egui = "0.37"
+egui = "0.38"
 egui_extras = "0.37"
 get_if_addrs = "0.5"
 dns-lookup = "4.0"
