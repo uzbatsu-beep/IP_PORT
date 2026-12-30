@@ -9,6 +9,9 @@
 
 ## [Unreleased]
 
+### DEP-01.4 — GUI compatibility
+- Upgrade `eframe`, `egui` and `egui_extras` together to 0.38.1. Map density spacing to the new table margins to preserve virtual row positions. Keep the same bundled font notices and scope the license exception to the verified package version.
+
 ### DEP-01.1 — Serde recovery
 - Update `serde`, `serde_core` and `serde_derive` from yanked 1.0.229 to 1.0.230. Keep `serde_json` 1.0.157, profile v1 and settings schema 1 unchanged.
 

@@ -27,7 +27,7 @@ allow = [
 # Scoped permission for the existing bundled fonts, not a global allowance.
 # Original upstream notices are distributed in third-party/epaint_default_fonts/.
 exceptions = [
-    { crate = "epaint_default_fonts@=0.37.0", allow = ["OFL-1.1", "Ubuntu-font-1.0"] },
+    { crate = "epaint_default_fonts@=0.38.1", allow = ["OFL-1.1", "Ubuntu-font-1.0"] },
 ]
 
 [bans]

@@ -201,3 +201,9 @@ No external network probes in C.1 tests; existing localhost DNS test also covers
 C.1 automated acceptance: six new regression tests passed, including shared exclusions and deliberate scanner repeats; both previous failing scanner cases passed on corrected head. [Candidate #227](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/48089016374) and [PR #228](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/48090169097) satisfy CO-C1.1–6 automated evidence for PR #50; no local Rust execution claimed. Manual native QA remains separate.
 
 B.6.1: legacy documentation branch records 8/13 PASS including limited/prior recorded results, one partial; multi-NIC 1/4 prior recorded, series NOT RUN. Preserve provenance and remaining steps in [backend acceptance](qa/acceptance/windows-backend-b6.md). DEN-06 and SET-07 native acceptance still unconfirmed.
+
+## DEP-01.4 — GUI migration acceptance
+
+- Check that the locked graph contains one version each of eframe, egui and egui_extras. Verify the scoped font exception against the package and include the seven notices in the Windows artifact.
+- Run the headless density-switch test and the virtual table stride regression with 100,000 rows at 880×560. Check both the functional and optimized performance jobs.
+- Native Windows (pending): Standard → Compact → Standard on both themes, all eight palettes, RU/EN and 100/125/150/200% DPI. Check both results views, scroll to selection near the end, sort, expand/collapse, resize columns, inspect host tabs and check the scope grids for clipping. Restart to verify settings and exercise legacy migration with disposable files. Record the build SHA, observed results and exceptions. Automated checks alone do not close DEN-06 or SET-07.

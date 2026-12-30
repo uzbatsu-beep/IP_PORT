@@ -1,8 +1,8 @@
 # Third-party font notices
 
-IP_PORT uses egui 0.37.0 and its epaint_default_fonts 0.37.0 dependency with the default fonts feature. The application license remains MIT; the bundled font files retain their upstream terms.
+IP_PORT uses egui 0.38.1 and its epaint_default_fonts 0.38.1 dependency with the default fonts feature. The application license remains MIT; the bundled font files retain their upstream terms.
 
-Upstream: [egui 0.37.0 font directory](https://github.com/emilk/egui/tree/841a328ba2dd8f6996beb7189ebb7fc00e668a2a/crates/epaint_default_fonts/fonts). Upstream commit: `841a328ba2dd8f6996beb7189ebb7fc00e668a2a`.
+Upstream: [egui 0.38.1 font directory](https://github.com/emilk/egui/tree/4c9460b644b27168d16fdadf646f4390aab2250f/crates/epaint_default_fonts/fonts). Upstream commit: `4c9460b644b27168d16fdadf646f4390aab2250f`.
 
 The original upstream notice files are included in [third-party/epaint_default_fonts](third-party/epaint_default_fonts/):
 
