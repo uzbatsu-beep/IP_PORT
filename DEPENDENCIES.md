@@ -32,3 +32,11 @@ PR #39/#40 initially failed cargo-deny on existing yanked pin-project-lite 0.2.1
 ## 2026-12-07 — serde_json security remediation (#45)
 
 PR #44 candidate/PR dependency audit detected RUSTSEC-2026-0649 and RUSTSEC-2026-0650 in existing serde_json 1.0.154. PR #45 updated only serde_json to 1.0.157 in manifest/lockfile. Candidate [#195](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/47866160580), PR [#196](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/47867440695) and main [#197](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/47871527921) succeeded. At audited main 29e39a44, resolved versions pin-project-lite 0.2.19, ipnet 2.12.3, serde_json 1.0.157 verified from Cargo.lock. C.1 candidate/PR dependency audits passed; no new exceptions or version changes. Not a fresh independent advisory scan.
+
+## DEP-01 — Dependency Recovery & GUI Compatibility (2026-12-30)
+
+At main `50e7d2e4`, the lockfile still selected the yanked 1.0.229 releases of `serde`, `serde_core` and `serde_derive`. All six open dependency PRs failed the same policy check, including [#58](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/51574804077/job/159402253447), which changes only the release workflow.
+
+DEP-01.1 raises the direct Serde requirement to 1.0.230 and updates the three locked versions and checksums from the crates.io index. Their normal dependency edges are unchanged. Keep `serde_json` 1.0.157 and `yanked = "deny"`. Check locked builds on Rust 1.100.0 and MSRV 1.95.0, the settings, profile and export regression tests, and both dependency reports. Native Windows acceptance remains separate.
+
+After integration, refresh #57 (Tokio), #58 (release action) and #52 (Windows bindings) against the corrected base and verify each head. Review #53–55 together because their individual upgrades mix egui 0.37 and 0.38 types. Verify the bundled fonts and notices for the exact new version before changing the scoped exception. No blanket license allowance or automatic merge.
