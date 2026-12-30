@@ -9,6 +9,9 @@
 
 ## [Unreleased]
 
+### DEP-01.1 — Serde recovery
+- Update `serde`, `serde_core` and `serde_derive` from yanked 1.0.229 to 1.0.230. Keep `serde_json` 1.0.157, profile v1 and settings schema 1 unchanged.
+
 ### DEC-030 — DISC-01.C.1: Discovery coordinator foundation
 - Shared target resolution and exclusion path, session-local immutable settings/scope, checked unique IDs and typed lifecycle.
 - Context-bound observation tickets, single HostStore owner, cooperative cancellation and rejection of late/wrong-session evidence; no new active network probes or GUI activation.

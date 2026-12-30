@@ -430,3 +430,12 @@ Maintainer authorized C.1 on 2026-12-08. Scope for this PR only; subsequent incr
 No new active methods, automatic probing, GUI changes, release, dependency or gate changes in C.1. See [DISCOVERY_ARCHITECTURE.md](DISCOVERY_ARCHITECTURE.md) and [TESTING.md](TESTING.md).
 
 **Status 2026-12-08:** DEC-029 implementation PRs #42–44, #46–49 merged; stage 5 INS-05 acceptance 7/7 recorded, stages 6–7 manual acceptance unconfirmed. DISC-01.C.1 merged; next proposed functional increment C.2 (native ICMP IPv4/IPv6) requires separate approval. Complete outstanding B.6 QA before activating new discovery methods in the main scanner: QA-02 Ctrl+C, remaining tooling, multi-NIC, serial probes and missing/denied Npcap cases. No new infrastructure track or release authorized. See [AUDIT.md](AUDIT.md) and [backend acceptance](qa/acceptance/windows-backend-b6.md).
+
+## DEP-01 — Dependency Recovery & GUI Compatibility (2026-12-30)
+
+- DEP-01.1 — restore the Serde family and verify serialization compatibility. See [dependency audit](DEPENDENCIES.md).
+- DEP-01.2–01.3 — refresh #57 and #58 separately, then verify #52 including native Windows compatibility.
+- DEP-01.4 — replace the split GUI proposals #53–55 with one coordinated migration and review font licensing, localization, density, DPI and 100k-row performance.
+- DEP-01.5 — group related GUI updates in Dependabot. DEP-01.QA closes only after CI and separate manual evidence are reviewed.
+
+This maintenance track leaves DISC-01.C.2 and all outstanding Windows acceptance decisions unchanged.
