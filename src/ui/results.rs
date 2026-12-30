@@ -774,7 +774,10 @@ mod tests {
                     });
                 assert!((2..40).contains(&tops.len()));
                 for pair in tops.windows(2) {
-                    assert_eq!(pair[1] - pair[0], metrics.row_height + metrics.item_spacing.y);
+                    assert_eq!(
+                        pair[1] - pair[0],
+                        metrics.row_height + metrics.item_spacing.y
+                    );
                 }
             });
             output.textures_delta.clear();
