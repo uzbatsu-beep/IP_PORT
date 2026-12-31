@@ -245,7 +245,7 @@ IP / PORT Scanner — настольный сканер адресов и пор
 
 ## Непрерывная интеграция, выпуск и платформенная поддержка
 
-- **MSRV (Minimum Supported Rust Version):** зафиксирован на `Rust 1.95.0` (`rust-version = "1.95"` в `Cargo.toml`, обусловлен зависимостями экосистемы egui/eframe 0.37). Редакция: `edition = "2024"`.
+- **MSRV (Minimum Supported Rust Version):** зафиксирован на `Rust 1.95.0` (`rust-version = "1.95"` в `Cargo.toml`, обусловлен зависимостями экосистемы egui/eframe 0.38.1). Редакция: `edition = "2024"`.
 - **Автоматический CI пайплайн (`.github/workflows/ci.yml`):**
   - `Formatting`: pinned Rustfmt, Markdown, locked metadata и инженерные скрипты на Ubuntu; диагностика исправлений только для review.
   - `Test & Clippy`: Windows x64, pinned Rust 1.100.0, `cargo clippy --locked --all-targets -- -D warnings`, функциональные и изолированные performance tests, optimized Performance QA и locked release build с артефактами. Linux/macOS — отдельный Cross-platform Acceptance перед стабильным выпуском.

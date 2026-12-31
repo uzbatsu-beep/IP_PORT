@@ -175,6 +175,16 @@ pub fn apply_appearance(ctx: &egui::Context, appearance: Appearance) {
     let default_button = egui::Style::default().text_styles[&egui::TextStyle::Button].clone();
     ctx.all_styles_mut(|style| {
         style.spacing.item_spacing = metrics.item_spacing;
+        // egui_extras 0.38 adds cell margins to the inner row height. Keep the
+        // old row stride, including Compact's odd three-point vertical gap.
+        let x = metrics.item_spacing.x as i8;
+        let y = metrics.item_spacing.y as i8;
+        style.visuals.table.cell_margin = egui::Margin {
+            left: x / 2,
+            right: x - x / 2,
+            top: y / 2,
+            bottom: y - y / 2,
+        };
         style.spacing.button_padding = metrics.button_padding;
         style.spacing.interact_size.y = metrics.control_height;
         style.text_styles.insert(
@@ -297,6 +307,9 @@ mod tests {
                         let metrics = density.tokens();
                         assert_eq!(tokens::current(ui), metrics);
                         assert_eq!(ui.spacing().item_spacing, metrics.item_spacing);
+                        let table = &ui.visuals().table;
+                        assert_eq!(table.cell_margin.sum(), metrics.item_spacing);
+                        assert_eq!(table.row_stroke.width, 0.0);
                         assert_eq!(ui.spacing().button_padding, metrics.button_padding);
                         assert_eq!(ui.spacing().interact_size.y, metrics.control_height);
                         assert_eq!(

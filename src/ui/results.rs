@@ -741,6 +741,50 @@ mod tests {
     }
 
     #[test]
+    fn virtual_table_preserves_row_stride_across_density_changes() {
+        use crate::ui::tokens::Density;
+
+        let ctx = egui::Context::default();
+        for density in [Density::Standard, Density::Compact, Density::Standard] {
+            theme::apply_appearance(
+                &ctx,
+                Appearance {
+                    density,
+                    ..Default::default()
+                },
+            );
+            let input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(880.0, 560.0),
+                )),
+                ..Default::default()
+            };
+            let mut output = ctx.run_ui(input, |ui| {
+                let metrics = tokens::current(ui);
+                let mut tops = Vec::new();
+                TableBuilder::new(ui)
+                    .column(Column::remainder())
+                    .body(|body| {
+                        body.rows(metrics.row_height, 100_000, |mut row| {
+                            row.col(|ui| {
+                                tops.push(ui.max_rect().top());
+                            });
+                        });
+                    });
+                assert!((2..40).contains(&tops.len()));
+                for pair in tops.windows(2) {
+                    assert_eq!(
+                        pair[1] - pair[0],
+                        metrics.row_height + metrics.item_spacing.y
+                    );
+                }
+            });
+            output.textures_delta.clear();
+        }
+    }
+
+    #[test]
     fn endpoint_status_colors_render_in_both_views_and_languages() {
         let ip = IpAddr::V4(Ipv4Addr::LOCALHOST);
         let mut app = App::default_state();

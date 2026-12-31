@@ -40,3 +40,9 @@ At main `50e7d2e4`, the lockfile still selected the yanked 1.0.229 releases of `
 DEP-01.1 raises the direct Serde requirement to 1.0.230 and updates the three locked versions and checksums from the crates.io index. Their normal dependency edges are unchanged. Keep `serde_json` 1.0.157 and `yanked = "deny"`. Check locked builds on Rust 1.100.0 and MSRV 1.95.0, the settings, profile and export regression tests, and both dependency reports. Native Windows acceptance remains separate.
 
 After integration, refresh #57 (Tokio), #58 (release action) and #52 (Windows bindings) against the corrected base and verify each head. Review #53–55 together because their individual upgrades mix egui 0.37 and 0.38 types. Verify the bundled fonts and notices for the exact new version before changing the scoped exception. No blanket license allowance or automatic merge.
+
+### DEP-01.4 — egui 0.38.1 compatibility
+
+The three GUI crates move together. The previous split proposals #53–55 installed incompatible UI types. Use the 0.38.1 patch release for the 0.38 migration and retain the explicit eframe features and Rust 1.95 MSRV. Check the locked graph for a single version of each egui-family crate.
+
+The [upstream 0.38.1 font package](https://github.com/emilk/egui/blob/4c9460b644b27168d16fdadf646f4390aab2250f/crates/epaint_default_fonts/Cargo.toml) retains the same license expression. Git blob IDs for every file in its fonts directory match 0.37.0. The seven distributed notice files match upstream, including the root MIT and Apache licenses. Update only the existing exact-version exception for this package. See [font notices](THIRD_PARTY_NOTICES.md) and [acceptance](TESTING.md).
