@@ -27,7 +27,7 @@ IP / PORT Scanner — настольный TCP/UDP-сканер сетевых �
 Кроссплатформенное приложение для сканирования IP-адресов, TCP- и UDP-портов с современным интерфейсом на Rust.
 
 ![Rust](https://img.shields.io/badge/Rust-1.95%2B-orange)
-![egui](https://img.shields.io/badge/GUI-egui%200.37-blue)
+![egui](https://img.shields.io/badge/GUI-egui%200.38.1-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 ## Возможности
