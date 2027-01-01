@@ -433,9 +433,11 @@ No new active methods, automatic probing, GUI changes, release, dependency or ga
 
 ## DEP-01 — Dependency Recovery & GUI Compatibility (2026-12-30)
 
-- DEP-01.1 — restore the Serde family and verify serialization compatibility. See [dependency audit](DEPENDENCIES.md).
-- DEP-01.2–01.3 — refresh #57 and #58 separately, then verify #52 including native Windows compatibility.
-- DEP-01.4 — replace the split GUI proposals #53–55 with one coordinated migration and review font licensing, localization, density, DPI and 100k-row performance.
-- DEP-01.5 — group related GUI updates in Dependabot. DEP-01.QA closes only after CI and separate manual evidence are reviewed.
+**Status 2027-01-01** — [main CI #272](https://github.com/uzbatsu-beep/IP_PORT/actions/runs/53109651961) passed 5/5 on `0ff62017`.
 
-This maintenance track leaves DISC-01.C.2 and all outstanding Windows acceptance decisions unchanged.
+- DEP-01.1–01.3 — merged Serde recovery (#59), the release action (#58), Tokio (#57) and Windows bindings (#52). Follow-up patches #62 and #63 are included in the tested build. See the [dependency audit](DEPENDENCIES.md).
+- DEP-01.4 — merged the coordinated egui 0.38.1 update (#60). Dependabot closed the superseded proposals #53–55. [DEP-01.4B Windows x64 acceptance](qa/acceptance/windows-dep-01.md) passed 8/8 with no remarks.
+- DEP-01.5 — merged the Dependabot group in #61. Check the next eligible GUI update to confirm grouping in practice.
+- DEP-01.QA — the remaining manual serialization checks from [#59](https://github.com/uzbatsu-beep/IP_PORT/pull/59) cover profile v1 loading, saving and reloading, plus CSV, JSON and HTML exports.
+
+The full DEN-06, SET-07 and B.6 acceptance tracks remain open. DISC-01.C.2 still requires separate approval.
