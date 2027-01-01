@@ -10,6 +10,8 @@
 ## [Unreleased]
 
 ### DEP-01.4 — GUI compatibility
+
+- Record [DEP-01.4B Windows x64 acceptance](qa/acceptance/windows-dep-01.md) on 2027-01-01. All eight manual checks passed on `0ff62017` with no remarks.
 - Upgrade `eframe`, `egui` and `egui_extras` together to 0.38.1. Map density spacing to the new table margins to preserve virtual row positions. Keep the same bundled font notices and scope the license exception to the verified package version.
 
 ### DEP-01.1 — Serde recovery
